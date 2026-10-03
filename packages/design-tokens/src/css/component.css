@@ -1,0 +1,52 @@
+/* =============================================================================
+   TIER 3 — COMPONENT
+   =============================================================================
+   Values one component family needs that the semantic tier should not
+   carry: a radius role, a table row tint, an interactive-hover wash. These
+   reference the semantic and primitive tiers, never the other way round.
+   ============================================================================= */
+
+:root {
+  /* ── Radius roles ────────────────────────────────────────────────────────
+     Named for what they are for, so a future "flat" preset can rewrite the
+     scale once instead of hunting call sites. */
+  --radius-card: var(--radius-lg);
+  --radius-input: var(--radius-md);
+  --radius-button: var(--radius-md);
+  --radius-dialog: var(--radius-xl);
+  --radius-badge: 9999px;
+  --radius-popover: var(--radius-lg);
+  --radius-tooltip: var(--radius-sm);
+
+  /* ── Table ───────────────────────────────────────────────────────────────
+     Overwritten at runtime by a density preset (see `density.css`). */
+  --table-cell-py: 0.625rem;
+  --table-header-h: 2.5rem;
+  --table-header: var(--surface-muted);
+
+  /* Row hover. Neutral on purpose: a brand-tinted wash across a whole row
+     reads as "selected" rather than "under the cursor", and it shifts every
+     status badge sitting on top of it. */
+  --table-row-hover: var(--neutral-98);
+
+  /* The count chip on a filled pill — an active tab, and anything else
+     sitting on `--primary`. Grey rather than white: white is the loudest
+     thing available and reads as a hole punched through the pill, while a
+     couple of steps down still separates cleanly and sits quieter. Opaque,
+     because any alpha would show the brand color through and stop being
+     grey. */
+  --pill-badge: var(--neutral-88);
+
+  /* A wash of the brand color over the surface — mixed in `oklab`, not
+     `oklch`: `oklch` is polar and interpolates hue, which produces a
+     visibly wrong tint whenever the surface it mixes toward has no real
+     hue (pure white/black). `oklab` is rectangular, so this is correct
+     regardless of what `--surface` resolves to. */
+  --interactive-hover: color-mix(in oklab, var(--primary) 10%, var(--surface));
+  --interactive-hover-strong: color-mix(in oklab, var(--primary) 14%, var(--surface));
+}
+
+.dark {
+  --table-row-hover: var(--neutral-25);
+  --pill-badge: var(--neutral-34);
+}

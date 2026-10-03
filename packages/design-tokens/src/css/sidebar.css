@@ -1,0 +1,69 @@
+/* =============================================================================
+   SIDEBAR SKINS
+   =============================================================================
+   The sidebar is painted with the same semantic tokens as the rest of the
+   app (`bg-background`, `text-foreground`, `bg-primary`, …). Tailwind's
+   `@theme inline` resolves those to `var(--…)` at the use site, so
+   redefining the variables on the sidebar root re-colors the whole panel
+   without touching a single component.
+
+   `flat` deliberately declares nothing: it inherits the app theme.
+
+   Read by `app-sidebar`/`app-shell` in `@ozwals/platform-ui`.
+   ============================================================================= */
+
+/* Ink — a dark panel that stays dark in both themes, with the brand color
+   reserved for the active row. */
+[data-sidebar-skin="ink"] {
+  --background: var(--ink-23);
+  --surface: var(--ink-23);
+  --surface-muted: var(--ink-20);
+  --surface-elevated: var(--ink-28);
+  --foreground: var(--ink-fg);
+  --muted: var(--alpha-white-9);
+  --muted-foreground: var(--ink-fg-muted);
+  --border: var(--alpha-white-10);
+  --border-strong: var(--alpha-white-20);
+  --secondary: var(--alpha-white-12);
+  --secondary-foreground: var(--ink-fg);
+  --interactive-hover: var(--alpha-white-8);
+  --interactive-hover-strong: var(--alpha-white-15);
+}
+
+/* Brand — the panel takes the product's primary color and the active row
+   inverts to a light chip so it still reads as selected.
+
+   token-exempt: the `white`/`black` keywords below are load-bearing — a
+   hex equivalent supplies a real (0) hue in an `oklch` mix and drags the
+   result toward pink; a keyword's hue is genuinely missing and carries
+   over from the other operand instead. */
+[data-sidebar-skin="brand"],
+[data-sidebar-skin="gradient"] {
+  --background: var(--primary);
+  --surface: var(--primary);
+  --surface-muted: color-mix(in oklch, var(--primary) 88%, black);
+  --surface-elevated: color-mix(in oklch, var(--primary) 88%, white);
+  --foreground: var(--primary-foreground);
+  --muted: color-mix(in oklch, var(--primary-foreground) 14%, transparent);
+  --muted-foreground: color-mix(in oklch, var(--primary-foreground) 74%, transparent);
+  --border: color-mix(in oklch, var(--primary-foreground) 18%, transparent);
+  --border-strong: color-mix(in oklch, var(--primary-foreground) 30%, transparent);
+  --secondary: color-mix(in oklch, var(--primary-foreground) 16%, transparent);
+  --secondary-foreground: var(--primary-foreground);
+  --interactive-hover: color-mix(in oklch, var(--primary-foreground) 12%, transparent);
+  --interactive-hover-strong: color-mix(in oklch, var(--primary-foreground) 20%, transparent);
+  --ring: var(--primary-foreground);
+}
+
+/* Gradient — the brand skin with a vertical fade so a tall sidebar is not
+   one solid slab of color.
+
+   token-exempt: same reason as the brand skin above. */
+[data-sidebar-skin="gradient"] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--primary) 88%, white) 0%,
+    var(--primary) 45%,
+    color-mix(in oklch, var(--primary) 78%, black) 100%
+  );
+}

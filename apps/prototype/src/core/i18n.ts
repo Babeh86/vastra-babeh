@@ -1,0 +1,75 @@
+/**
+ * Semua teks UI lewat i18next. Satu namespace per area:
+ *   common    — komponen bersama (@ozwals/ui, @ozwals/platform-ui)
+ *   app       — shell prototipe: menu, beranda, login, akun demo
+ *   customers — modul Pelanggan
+ *   mfg       — modul Manufaktur
+ *   gallery   — galeri komponen (/design-system)
+ * Modul baru: tambah `locales/{en,id}/<ns>.json` lalu daftarkan di `bundles` di bawah.
+ *
+ * Kedua bahasa dibundel langsung (file kecil) supaya tidak ada kedipan
+ * bahasa lain saat halaman pertama dibuka.
+ */
+import { ensureI18n, i18next, LANGUAGE_STORAGE_KEY, languageDefinition, type SupportedLanguage } from "@ozwals/i18n";
+import commonEn from "../locales/en/common.json";
+import commonId from "../locales/id/common.json";
+import appEn from "../locales/en/app.json";
+import appId from "../locales/id/app.json";
+import customersEn from "../locales/en/customers.json";
+import customersId from "../locales/id/customers.json";
+import mfgEn from "../locales/en/mfg.json";
+import mfgId from "../locales/id/mfg.json";
+import galleryEn from "../locales/en/gallery.json";
+import galleryId from "../locales/id/gallery.json";
+// new:module imports
+
+const bundles = {
+  en: {
+    common: commonEn,
+    app: appEn,
+    customers: customersEn,
+    mfg: mfgEn,
+    gallery: galleryEn,
+    // new:module en
+  },
+  id: {
+    common: commonId,
+    app: appId,
+    customers: customersId,
+    mfg: mfgId,
+    gallery: galleryId,
+    // new:module id
+  },
+};
+
+export const namespaces = Object.keys(bundles.en) as (keyof typeof bundles.en)[];
+
+// Presentasi ke klien Indonesia: default Bahasa Indonesia, kecuali pengguna sudah memilih.
+try {
+  if (!localStorage.getItem(LANGUAGE_STORAGE_KEY)) localStorage.setItem(LANGUAGE_STORAGE_KEY, "id");
+} catch {
+  // ignore
+}
+
+ensureI18n({ defaultNS: "common", ns: namespaces, resources: bundles });
+
+export async function changeLanguage(language: SupportedLanguage) {
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // ignore
+  }
+  await i18next.changeLanguage(language);
+}
+
+/** BCP 47 tag for Intl formatting of the active language, e.g. `id-ID`. */
+export function activeIntlLocale(): string {
+  const lang = (i18next.language ?? "id") as SupportedLanguage;
+  try {
+    return languageDefinition(lang).intl;
+  } catch {
+    return "id-ID";
+  }
+}
+
+export { i18next };

@@ -1,0 +1,31 @@
+/* =============================================================================
+   DENSITY
+   =============================================================================
+   Two modes, answering a question about the *device*, not about taste:
+   `compact` is keyboard-and-mouse, `cozy` is touch — the difference that
+   matters is the hit target (32px is comfortable with a cursor and unusable
+   with a thumb).
+
+   Defaults live on `:root` so a page without the attribute still gets
+   compact, which is what a desk browser should have.
+   ============================================================================= */
+
+:root,
+[data-density="compact"] {
+  /* A control and the input beside it share a height. */
+  --control-h: 2.25rem;
+  --control-h-sm: 2rem;
+  --hit-min: 2rem;
+  --field-gap: var(--space-2);
+  --section-gap: var(--space-5);
+}
+
+[data-density="cozy"] {
+  --control-h: 2.75rem;
+  --control-h-sm: 2.5rem;
+  /* 44px — the floor for a thumb target, including icon-only controls and
+     row actions. */
+  --hit-min: 2.75rem;
+  --field-gap: var(--space-3);
+  --section-gap: var(--space-6);
+}

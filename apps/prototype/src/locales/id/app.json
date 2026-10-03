@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "workspace": "Ruang kerja",
+    "home": "Beranda",
+    "master": "Master data",
+    "customers": "Pelanggan",
+    "manufacturing": "Manufaktur",
+    "mfgWo": "Work order",
+    "mfgTerminal": "Terminal operator",
+    "mfgFloor": "Lantai produksi",
+    "mfgAndon": "Andon (TV)",
+    "mfgQuality": "Quality control",
+    "mfgBatch": "Batch & lot",
+    "developer": "Pengembang",
+    "gallery": "Galeri komponen"
+  },
+  "home": {
+    "greeting": "Halo, {{name}}",
+    "subtitle": "Mau mengerjakan apa hari ini?"
+  },
+  "login": {
+    "demoMode": "Mode demo — data tersimpan di browser ini.",
+    "resetDemo": "Reset data demo",
+    "emailPlaceholder": "nama@perusahaan.com",
+    "emailRequired": "Email wajib diisi",
+    "emailInvalid": "Email tidak valid",
+    "passwordRequired": "Kata sandi wajib diisi",
+    "failed": "Tidak dapat masuk. Silakan coba lagi."
+  },
+  "demo": {
+    "admin": {
+      "label": "Admin",
+      "desc": "Semua akses"
+    },
+    "sales": {
+      "label": "Sales",
+      "desc": "Hanya melihat data pelanggan"
+    },
+    "operator": {
+      "label": "Operator produksi",
+      "desc": "Terminal operator, kitting, lapor hasil"
+    },
+    "qc": {
+      "label": "QC",
+      "desc": "Inspeksi & quality"
+    }
+  }
+}

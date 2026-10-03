@@ -1,0 +1,92 @@
+{
+  "title": "Component gallery",
+  "subtitle": "Everything from @ozwals/ui and @ozwals/platform-ui. Switch the colour preset in Customize appearance or via VITE_THEME.",
+  "nav": "Components",
+  "sections": {
+    "dasar": "Basics",
+    "angka": "Numbers & status",
+    "form": "Forms",
+    "dokumen": "Documents",
+    "grafik": "Charts & KPI",
+    "struktur": "Structure & matrix",
+    "builder": "Form builder",
+    "chat": "Chat",
+    "media": "Camera",
+    "launchpad": "Launchpad",
+    "manufaktur": "Manufacturing"
+  },
+  "desc": {
+    "angka": "Money is always a decimal string (Decimal), never a number.",
+    "form": "Fields are wired to react-hook-form; a server 422 error shows under the field.",
+    "dokumen": "ERP document patterns: status flow, activity trail, totals.",
+    "builder": "Surveys, inspection checklists, custom intake forms.",
+    "chat": "Discussion on documents, tickets or internal messages.",
+    "media": "Needs HTTPS or localhost. Front camera = selfie/attendance, rear = goods evidence.",
+    "launchpad": "Home shortcuts + all-apps modal (searchable, Enter opens the first match).",
+    "manufaktur": "Short examples. See every component in real use in the Manufacturing module (conveyor plant data)."
+  },
+  "samples": {
+    "info": "Information for the user.",
+    "warning": "Stock below minimum.",
+    "danger": "Failed to save the document.",
+    "emptyTitle": "No data yet",
+    "emptyDesc": "Add the first record.",
+    "period": "Period",
+    "unitSales": "Unit sales per month",
+    "people": "{{count}} people",
+    "vacantHead": "Head not yet assigned"
+  },
+  "chat": {
+    "placeholder": "Write a message…",
+    "send": "Send"
+  },
+  "camera": {
+    "open": "Open camera",
+    "retry": "Retake",
+    "result": "Captured photo"
+  },
+  "mfgLinks": {
+    "work-orders": "Work orders (Kanban, Routing, BOM, Kitting, Drawing, Work instruction, Label)",
+    "terminal": "Operator terminal (Timer, Keypad)",
+    "shop-floor": "Shop floor (Machines, OEE, Timeline, Line rate, Capacity)",
+    "andon": "Andon / Wallboard",
+    "quality": "Quality (SPC, Pareto, Measurement)",
+    "batches": "Batch & lot (Recipe, Batch record, Yield, Genealogy)"
+  },
+  "tiles": {
+    "so": "Sales",
+    "po": "Purchasing",
+    "inv": "Inventory",
+    "dlv": "Delivery",
+    "fin": "Finance",
+    "cus": "Customers",
+    "doc": "Documents",
+    "aud": "Audit",
+    "pay": "Payments",
+    "pkg": "Products"
+  },
+  "kpi": {
+    "sales": "Sales this month",
+    "openOrders": "Open orders",
+    "due": "Overdue",
+    "rating": "Rating"
+  },
+  "doc": {
+    "quotation": "Quotation",
+    "order": "Order",
+    "delivery": "Delivery",
+    "invoice": "Invoice",
+    "payment": "Payment",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "vat": "VAT 11%",
+    "total": "Total"
+  },
+  "gauge": {
+    "title": "Q4 target achievement",
+    "subtitle": "Achieved vs awaiting approval",
+    "of100": "of 100",
+    "achieved": "Achieved",
+    "pending": "Pending"
+  }
+}

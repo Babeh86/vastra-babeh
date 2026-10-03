@@ -1,0 +1,457 @@
+/**
+ * Shared Tailwind v4 theme preset.
+ *
+ * Tailwind v4 has no JS config object for theme values — the "config" is
+ * this CSS file. `@theme inline` declares each Tailwind design token as a
+ * reference to a `var(--...)` custom property from `@ozwals/design-tokens`
+ * rather than a literal value, so changing a token file changes every
+ * consuming app without touching this preset.
+ *
+ * Usage: an app's global stylesheet imports the design tokens cascade
+ * (for the `var(--...)` definitions) and then this file (for the Tailwind
+ * utility mapping), e.g.:
+ *
+ *   @import "@ozwals/design-tokens/css/index.css";
+ *   @import "@ozwals/config/tailwind/theme.css";
+ *
+ * and the app's `vite.config.ts` registers `@tailwindcss/vite` so `@import
+ * "tailwindcss"` (pulled in below) is processed at build time.
+ */
+@import "tailwindcss";
+
+/*
+ * Tailwind v4's automatic content detection only scans downward from the
+ * consuming app's own project root — it does not
+ * follow the pnpm workspace symlinks under `node_modules/@ozwals/*` back
+ * out to the real package source. Without these, any Tailwind utility
+ * class used only inside a shared component package (packages/ui,
+ * packages/platform-ui) never gets generated: the component still
+ * renders, but with literally zero styling (verified: a production build
+ * before this fix had 0 occurrences of `.bg-primary`/`.inline-flex` in
+ * the compiled CSS, even though `packages/ui/src/button.tsx` uses both).
+ * Paths are relative to this file's own location
+ * (packages/config/src/tailwind/theme.css).
+ */
+@source "../../../ui/src";
+@source "../../../platform-ui/src";
+@source "../../../auth/src";
+
+/*
+ * Every app under `apps/` is scanned explicitly too, so a class used only in
+ * a workspace-sibling app is still generated. Paths are relative to this file.
+ */
+@source "../../../../apps/*/src";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+
+  /* The type steps below Tailwind's own scale live in `primitive.css`, on
+     `:root` — which Tailwind never reads. Without this mapping `text-micro`,
+     `text-mini`, `text-dense`, `text-display` and `tracking-label` produced
+     no rule at all: every element that asked for them silently inherited its
+     parent's size, and 40-odd call sites looked right in review and wrong on
+     screen. Each step brings its own leading so a 10px label does not sit on
+     a 20px line. */
+  --text-preview-2xs: var(--text-preview-2xs);
+  --text-preview-2xs--line-height: var(--text-preview-2xs--line-height);
+  --text-preview-xs: var(--text-preview-xs);
+  --text-preview-xs--line-height: var(--text-preview-xs--line-height);
+  --text-micro: var(--text-micro);
+  --text-micro--line-height: var(--text-micro--line-height);
+  --text-mini: var(--text-mini);
+  --text-mini--line-height: var(--text-mini--line-height);
+  --text-dense: var(--text-dense);
+  --text-dense--line-height: var(--text-dense--line-height);
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--text-display--line-height);
+  --tracking-label: var(--tracking-label);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-table-header: var(--table-header);
+  /* The count chip on an active pill tab (and the current SectionNav entry).
+     Declared in component.css but never mapped, so `bg-pill-badge` produced
+     no rule: the chip was transparent on the brand pill and its number sank
+     into the pill it sat on. */
+  --color-pill-badge: var(--pill-badge);
+  --color-table-row-hover: var(--table-row-hover);
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-hover-strong: var(--interactive-hover-strong);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-on-tint: var(--success-on-tint);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-on-tint: var(--warning-on-tint);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-on-tint: var(--danger-on-tint);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-on-tint: var(--info-on-tint);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --color-sidebar-background: var(--background);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-muted-foreground: var(--muted-foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent: var(--secondary);
+  --color-sidebar-accent-foreground: var(--secondary-foreground);
+  --color-sidebar-ring: var(--ring);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-hover: var(--shadow-hover);
+  --shadow-hairline: var(--shadow-hairline);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-raised-strong: var(--shadow-raised-strong);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  --radius-button: var(--radius-button);
+  --radius-dialog: var(--radius-dialog);
+  --radius-badge: var(--radius-badge);
+  --radius-popover: var(--radius-popover);
+  --radius-tooltip: var(--radius-tooltip);
+}
+
+/* ── Motion utilities ─────────────────────────────────────────────────────
+   Named, so a reader can tell a hover from a dialog transition without
+   knowing that 150ms and 280ms are different jobs. */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-normal {
+  transition-duration: var(--duration-normal);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+@utility ease-standard {
+  transition-timing-function: var(--ease-standard);
+}
+@utility ease-exit {
+  transition-timing-function: var(--ease-exit);
+}
+
+/* ── Layer utilities ──────────────────────────────────────────────────────
+   Named rather than numbered, so a reader can tell what is above what
+   without holding eight integers in their head. */
+@utility z-base {
+  z-index: var(--z-base);
+}
+@utility z-raised {
+  z-index: var(--z-raised);
+}
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-dropdown {
+  z-index: var(--z-dropdown);
+}
+@utility z-sidebar {
+  z-index: var(--z-sidebar);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+
+/* ── Figures ──────────────────────────────────────────────────────────────
+   Tabular figures outside a table cell: a KPI tile, a count badge, a chart
+   label. The cells own alignment inside a table; this is the one way to say
+   "this is a figure" anywhere else, so the decision stays in one place and
+   stays greppable. */
+@utility numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Truncation ───────────────────────────────────────────────────────────
+   `truncate` alone does nothing to a flex child: the child's default
+   `min-width: auto` refuses to shrink below its content, so the ellipsis
+   never appears and the row overflows instead. This is the pairing (F-11),
+   and it is one utility because the two halves are never correct apart. */
+@utility truncate-safe {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@utility shimmer {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--muted-foreground) 36%, transparent),
+    var(--foreground),
+    color-mix(in oklch, var(--muted-foreground) 36%, transparent)
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* ── Drifting motion ──────────────────────────────────────────────────────
+   Two axes on separate periods, so a shape wanders instead of sliding on a
+   line. Both `alternate`, which puts the last frame back on the first: the
+   reduced-motion rule below collapses an animation to its end state, and a
+   one-way drift would leave whatever is drifting parked off-screen.
+
+   Every duration and distance is a custom property, set per element. */
+@keyframes drift-x {
+  to {
+    transform: translateX(var(--drift-x, 10%));
+  }
+}
+
+@keyframes drift-y {
+  to {
+    transform: translateY(var(--drift-y, 6%));
+  }
+}
+
+/* A wing flexing, on a flat silhouette: scaled about the body's centre line. */
+@keyframes flap {
+  50% {
+    transform: scaleY(var(--flap-to, 0.82));
+  }
+}
+
+@utility manta-drift {
+  animation: drift-x var(--drift-x-time, 20s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+@utility manta-bob {
+  animation: drift-y var(--drift-y-time, 9s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+.manta-flap {
+  animation: flap var(--flap-time, 5s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+/**
+ * The right rail of a split-column record page (`Y-03`).
+ *
+ * Written as a utility rather than as Tailwind arbitrary values because both
+ * halves need `--detail-sticky-top` inside a `calc()`, and Tailwind emits
+ * nothing at all for a `calc()` containing a `var()` — no rule, no class, no
+ * error. The cap is what keeps the rail from outgrowing the screen and
+ * riding the page scroll, which is the one thing it exists not to do.
+ */
+@utility rail-column {
+  @media (width >= 64rem) {
+    position: sticky;
+    top: var(--detail-sticky-top, 10rem);
+    max-height: calc(100dvh - var(--detail-sticky-top, 10rem) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scroll-fade-x {
+  /* token-exempt: a mask reads black and white as alpha, not as color —
+     there is nothing here for a theme to change. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 1rem,
+    black calc(100% - 1rem),
+    transparent
+  );
+}
+
+/* ── Global base ──────────────────────────────────────────────────────────
+   Only layout and rendering, no typography overrides. Font size, color and
+   border are intentionally NOT set here so Tailwind utility classes and
+   component variants always win. */
+body {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure form controls use the design system font. Only font-family — never
+   font-size or a font shorthand, which would override Tailwind's text-*
+   utilities. */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--primary) 22%, transparent);
+}
+
+/* token-exempt: paper is white and toner is black. A printed document is
+   mono by rule (L-12), so these are not theme values.
+
+   `[data-print-root]` lets a document declare itself printable (Y-05): every
+   other page hides, and only the printable subtree (and its descendants)
+   reveals again. */
+@media print {
+  body:has([data-print-root]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-root]) [data-print-root],
+  body:has([data-print-root]) [data-print-root] * {
+    visibility: visible;
+  }
+  body {
+    background: white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =============================================================================
+   TABLE CONTAINER
+   =============================================================================
+   `meta.hideBelow` drops supporting columns through container queries rather
+   than viewport breakpoints, because the question is whether the column fits
+   the table's own box — and docking the assistant panel or pinning the
+   sidebar takes width away without the window changing at all. This is the
+   container those queries measure.
+   ============================================================================= */
+.table-frame {
+  container-type: inline-size;
+}
+
+/* =============================================================================
+   TreeChart (`@ozwals/ui` data-containers/tree-chart) — org chart connectors.
+   A horizontal rail per row (::before) plus a vertical stub into each card
+   (::after). The rail spans each branch's width plus half the gap on either
+   side, so neighbouring branches meet at the midpoint however wide they are.
+   ============================================================================= */
+.tree-chart-roots,
+.tree-chart-children {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.tree-chart-branch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tree-chart-card {
+  position: relative;
+  z-index: 1;
+  width: var(--tree-card-w, 13rem);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: 0.875rem;
+  text-align: center;
+  box-shadow: 0 2px 8px color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+.tree-chart-children {
+  position: relative;
+  margin-top: 2rem;
+}
+.tree-chart-children::before {
+  position: absolute;
+  top: -2rem;
+  left: 50%;
+  width: 1px;
+  height: 1rem;
+  background: var(--border-strong);
+  content: "";
+}
+.tree-chart-children > .tree-chart-branch::before {
+  position: absolute;
+  top: -1rem;
+  left: -0.75rem;
+  width: calc(100% + 1.5rem);
+  height: 0;
+  border-top: 1px solid var(--border-strong);
+  content: "";
+}
+.tree-chart-children > .tree-chart-branch:first-child::before {
+  left: 50%;
+  width: calc(50% + 0.75rem);
+}
+.tree-chart-children > .tree-chart-branch:last-child::before {
+  left: -0.75rem;
+  width: calc(50% + 0.75rem);
+}
+.tree-chart-children > .tree-chart-branch:only-child::before {
+  display: none;
+}
+.tree-chart-children > .tree-chart-branch::after {
+  position: absolute;
+  top: -1rem;
+  left: 50%;
+  width: 0;
+  height: 1rem;
+  border-left: 1px solid var(--border-strong);
+  content: "";
+}

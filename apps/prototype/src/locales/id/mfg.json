@@ -1,0 +1,159 @@
+{
+  "status": {
+    "planned": "Direncanakan",
+    "released": "Dirilis",
+    "kitting": "Kitting",
+    "in_progress": "Produksi",
+    "qc": "QC",
+    "done": "Selesai"
+  },
+  "priority": {
+    "tinggi": "Tinggi",
+    "urgent": "Urgent"
+  },
+  "type": {
+    "assembly": "Assembly",
+    "fabrication": "Fabrikasi"
+  },
+  "late": "(telat {{days}} hr)",
+  "error": "Terjadi kesalahan. Coba lagi.",
+  "wo": {
+    "title": "Work order",
+    "kanban": "Kanban",
+    "table": "Tabel",
+    "cards": {
+      "active": "WO aktif",
+      "running": "Sedang produksi",
+      "late": "Terlambat"
+    },
+    "columns": {
+      "number": "No. WO",
+      "product": "Produk",
+      "progress": "Progres",
+      "due": "Jatuh tempo",
+      "status": "Status"
+    },
+    "moved": "{{number}} → {{status}}"
+  },
+  "detail": {
+    "back": "Work order",
+    "notFound": "Work order tidak ditemukan",
+    "openTerminal": "Buka di terminal",
+    "advance": "Majukan ke {{status}}",
+    "statusChanged": "Status → {{status}}",
+    "summary": "{{code}} · {{type}} · {{qty}} {{uom}}",
+    "customer": " · {{customer}} ({{so}})",
+    "due": " · jatuh tempo {{date}}",
+    "routing": "Routing",
+    "tabs": {
+      "bom": "BOM",
+      "kit": "Kitting",
+      "drawing": "Gambar teknik",
+      "asbuilt": "As-built",
+      "label": "Label FG"
+    },
+    "kitHint": "Coba scan/ketik kode komponen, mis. MTR-15KW lalu Enter.",
+    "noKitAccess": "Anda tidak punya akses kitting.",
+    "startBuild": "Mulai rakit unit berikutnya (work instruction)",
+    "unitRecorded": "Unit {{serial}} tercatat",
+    "asbuiltCols": {
+      "serial": "No. seri",
+      "built": "Dirakit",
+      "by": "Oleh",
+      "checks": "Hasil cek"
+    },
+    "asbuiltEmpty": "Belum ada unit yang selesai dirakit.",
+    "drawingTitle": "DWG-BC600-FR — Frame conveyor",
+    "label": {
+      "code": "Kode",
+      "wo": "WO",
+      "customer": "Pelanggan",
+      "date": "Tgl",
+      "stock": "Stok",
+      "footer": "PT Contoh Conveyor Indonesia · Made in Indonesia"
+    }
+  },
+  "terminal": {
+    "title": "Terminal operator",
+    "pick": "Pilih work order di atas untuk mulai.",
+    "remaining": "Sisa dikerjakan:",
+    "good": "Qty baik",
+    "reject": "Qty reject",
+    "report": "Laporkan hasil",
+    "reported": "Dilaporkan: {{good}} baik, {{reject}} reject",
+    "checkQty": "Periksa qty lalu tekan Laporkan.",
+    "reasons": {
+      "porosity": "Porositas las",
+      "dimension": "Dimensi NG",
+      "crack": "Bending retak",
+      "paint": "Cat cacat",
+      "material": "Material cacat",
+      "other": "Lain-lain"
+    }
+  },
+  "floor": {
+    "title": "Lantai produksi",
+    "subtitle": "Shift 1 · diperbarui otomatis tiap 15 detik",
+    "andon": "Mode Andon (TV)",
+    "loadFailed": "Data lantai produksi gagal dimuat",
+    "oee": "OEE pabrik — shift ini",
+    "timeline": "Timeline status mesin",
+    "capacity": "Beban kapasitas — {{wc}}",
+    "capacityHint": "Per minggu; merah = melebihi kapasitas"
+  },
+  "andon": {
+    "title": "Andon — PT Contoh Conveyor Indonesia",
+    "machines": "Status mesin",
+    "performance": "Kinerja shift"
+  },
+  "quality": {
+    "title": "Quality control",
+    "loadFailed": "Data quality gagal dimuat",
+    "spc": "Control chart (SPC)",
+    "characteristic": "Karakteristik",
+    "spcHint": "Titik merah = di luar batas kendali (±3σ). Garis merah solid = batas spesifikasi.",
+    "pareto": "Pareto cacat — 30 hari",
+    "inspect": "Input inspeksi",
+    "workOrder": "Work order",
+    "pickWo": "Pilih work order…",
+    "sample": "Sampel {{n}}",
+    "save": "Simpan inspeksi",
+    "needQc": "Masuk sebagai QC untuk menyimpan inspeksi.",
+    "passed": "Inspeksi LULUS",
+    "failed": "Inspeksi GAGAL — buat NCR",
+    "pass": "Lulus",
+    "fail": "Gagal",
+    "ncr": "Non-conformance report (NCR)",
+    "ncrMeta": "{{wo}} · {{qty}} unit · {{date}}",
+    "disposition": {
+      "open": "Terbuka",
+      "rework": "Rework",
+      "scrap": "Scrap",
+      "use_as_is": "Use as is"
+    }
+  },
+  "batch": {
+    "title": "Batch & lot",
+    "loadFailed": "Data batch gagal dimuat",
+    "tabs": {
+      "recipe": "Resep",
+      "record": "Batch record",
+      "lots": "Lot & yield",
+      "trace": "Traceability"
+    },
+    "recordHint": "Coba scan lot resin: ketik LOT-RES-0912 lalu Enter.",
+    "recordDone": "Batch record lengkap — lot masuk karantina menunggu rilis QC",
+    "cols": {
+      "lot": "Lot",
+      "item": "Item",
+      "qty": "Qty",
+      "expiry": "Kedaluwarsa",
+      "status": "Status"
+    },
+    "lotStatus": {
+      "tersedia": "Tersedia",
+      "karantina": "Karantina",
+      "ditolak": "Ditolak"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+/* =============================================================================
+   DESIGN TOKENS — ENTRYPOINT
+   =============================================================================
+   Import this once (from an app's global stylesheet, before Tailwind's own
+   `@theme inline` mapping) to bring in the full token cascade:
+
+     primitive -> semantic -> component -> density -> sidebar skins
+
+   Light/dark mode: light values live on `:root`; dark overrides live under
+   a `.dark` class. The theme runtime (an app-level concern) toggles that
+   class on `<html>` based on a light/dark/system preference plus
+   `window.matchMedia("(prefers-color-scheme: dark)")`. No CSS here needs to
+   change for that toggle to work; it only needs the class to land on an
+   ancestor of the page.
+
+   `packages/config`'s Tailwind v4 preset (`tailwind/theme.css`) maps
+   `@theme inline` entries to `var(--...)` references into this cascade, so
+   Tailwind utility classes (`bg-surface`, `text-foreground`, `rounded-card`,
+   …) resolve to these custom properties at build time.
+   ============================================================================= */
+@import "./primitive.css";
+@import "./semantic.css";
+@import "./component.css";
+@import "./density.css";
+@import "./sidebar.css";
+@import "./themes.css";

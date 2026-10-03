@@ -1,0 +1,839 @@
+{
+  "accountMenu": {
+    "language": "Language",
+    "logout": "Log out",
+    "signingOut": "Signing out…",
+    "open": "Open account menu",
+    "preferences": "Preferences",
+    "notSignedIn": "Not signed in",
+    "customizeAppearance": "Customize appearance"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "working": "Working…",
+    "refresh": "Refresh",
+    "clear": "Clear",
+    "search": "Search",
+    "save": "Save",
+    "saving": "Saving…",
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "uploading": "Uploading…",
+    "download": "Download",
+    "optional": "Optional",
+    "tryAgain": "Try again",
+    "checkConnectionRetry": "Check your connection and try again.",
+    "close": "Close",
+    "noResults": "No results.",
+    "loadingOptions": "Loading options…",
+    "clearDate": "Clear date"
+  },
+  "session": {
+    "verifyFailed": "We couldn't verify your session. Check your connection and try again.",
+    "retry": "Retry",
+    "retrying": "Retrying…"
+  },
+  "impersonation": {
+    "loginAs": "Login as {{name}} ({{email}})",
+    "stop": "Return to admin",
+    "stopping": "Returning…"
+  },
+  "table": {
+    "noRecordsTitle": "No records yet.",
+    "noRecordsDescription": "Records will appear here once available.",
+    "pageOf": "Page {{current}} of {{count}}",
+    "rowsPerPage": "Rows per page",
+    "rowsOption": "{{count}} rows",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageAria": "Page {{page}}",
+    "selectAll": "Select all rows on this page",
+    "selectRow": "Select row",
+    "selectedCount": "{{count}} selected",
+    "clearSelection": "Clear",
+    "bulkRegion": "Bulk actions",
+    "partialHint": "Applies to {{eligible}} of the {{count}} selected."
+  },
+  "commandMenu": {
+    "search": "Search",
+    "placeholder": "Search or type a command",
+    "noResultsTitle": "No command found.",
+    "noResultsDescription": "Try a different page or route name.",
+    "dialogTitle": "Command search",
+    "dialogDescription": "Search dashboard pages and navigate to a route."
+  },
+  "errorState": {
+    "title": "Something went wrong",
+    "description": "Try again, or come back later.",
+    "requestId": "Request ID: "
+  },
+  "routeError": {
+    "genericTitle": "A route error occurred.",
+    "genericMessage": "Something went wrong while rendering this page.",
+    "notFoundTitle": "Page not found",
+    "serverErrorTitle": "Server error",
+    "requestFailedTitle": "Request failed ({{status}})",
+    "loadFailedTitle": "Failed to load page",
+    "unexpectedTitle": "Unexpected application error",
+    "staleCacheHint": "This usually happens after a large refactor when the dev server cache is stale. Try refreshing the page or restarting the dev server.",
+    "refreshPage": "Refresh page",
+    "backToDashboard": "Back to dashboard"
+  },
+  "sidebar": {
+    "expand": "Expand sidebar",
+    "openNavigation": "Open navigation",
+    "navigationTitle": "Navigation",
+    "navigationDescription": "Main dashboard navigation",
+    "pin": "Keep the sidebar open",
+    "unpin": "Let the sidebar collapse",
+    "collapse": "Collapse sidebar",
+    "devBadge": "Dev",
+    "devHint": "Developer menu — a catalog of running screens, not a place to work"
+  },
+  "nav": {
+    "groups": {
+      "workspace": "Workspace",
+      "operations": "Operations",
+      "master": "Master Data",
+      "setup": "Setup",
+      "purchasing": "Purchasing",
+      "inventory": "Inventory",
+      "accounting": "Accounting",
+      "production": "Production",
+      "quality": "Quality",
+      "developer": "Developer"
+    },
+    "sections": {
+      "dashboard": "Dashboard",
+      "sales": "Sales",
+      "warehouse": "Warehouse",
+      "finance": "Finance",
+      "businessPartners": "Business Partners",
+      "materials": "Materials",
+      "application": "Settings",
+      "design": "Design System",
+      "stockProcess": "Warehouse processes",
+      "ledger": "General ledger"
+    },
+    "items": {
+      "aging": "Aging Report",
+      "bills": "Vendor bills",
+      "bom": "Bill of Materials",
+      "branches": "Branches",
+      "catalogFeatures": "Working features",
+      "catalogMock": "Sample features",
+      "collections": "Collections",
+      "configTables": "Configuration tables",
+      "customerAssignment": "Customer Assignment",
+      "customers": "[[customers]]",
+      "cycleCount": "Cycle Count",
+      "dashboard": "Dashboard",
+      "deliveryOrders": "[[deliveries]]",
+      "discountApprovals": "Discount Approvals",
+      "financeReports": "Reports",
+      "goodsReceipts": "Goods Receipts",
+      "invoices": "[[invoices]]",
+      "jobs": "Background jobs",
+      "journal": "Journal",
+      "leads": "Leads",
+      "maintenance": "Maintenance",
+      "movements": "Stock Ledger",
+      "parts": "[[parts]]",
+      "payments": "Payments",
+      "productionPlan": "Production Plan",
+      "purchaseRequisitions": "Requisitions",
+      "purchaseOrders": "Purchase Orders",
+      "quotations": "[[quotations]]",
+      "reconciliation": "Stock reconciliation",
+      "replenishment": "Replenishment",
+      "distribution": "Stock distribution",
+      "valueAllocation": "Value allocation",
+      "requisitions": "Requisitions",
+      "roles": "Roles & permissions",
+      "salesDeliveries": "Deliveries",
+      "salesInvoices": "Invoice a delivery",
+      "salesQuotations": "[[quotations]]",
+      "salesOrders": "[[salesOrders]]",
+      "salesReturns": "Sales returns",
+      "stock": "Stock Overview",
+      "traceability": "Traceability",
+      "transfers": "Warehouse transfers",
+      "users": "Users",
+      "vendorInvoices": "Vendor Bills",
+      "warehouses": "[[warehouses]]",
+      "vendorScores": "Supplier performance",
+      "salesForecast": "Weighted pipeline",
+      "ncr": "Non-Conformance",
+      "qualityDashboard": "Dashboard",
+      "qualityForm": "Form builder",
+      "stockCard": "Stock card",
+      "valuation": "Inventory value",
+      "openingStock": "Opening balance",
+      "usages": "Internal usage",
+      "registry": "Identity registry",
+      "standardPrice": "Standard price",
+      "batches": "Batches and expiry",
+      "bins": "Warehouse bins",
+      "classification": "Classification",
+      "turnover": "Turnover",
+      "expiry": "Expiry",
+      "deadStock": "Dead Stock",
+      "salesTeams": "Sales Teams",
+      "salesOrderDetail": "Sales order",
+      "salesOrderNew": "New sales order",
+      "salesQuotationDetail": "Quotation",
+      "invoiceDetail": "Customer invoice",
+      "salesDeliveryDetail": "Delivery note",
+      "salesDeliveryNew": "Prepare a delivery",
+      "customerDetail": "Customer",
+      "partDetail": "Part",
+      "cycleCountDetail": "Cycle count document"
+    },
+    "short": {
+      "dashboard": "Home",
+      "purchasing": "Purchase",
+      "accounting": "Finance",
+      "master": "Master",
+      "catalogFeatures": "Features"
+    },
+    "itemGroups": {
+      "stock": "Stock",
+      "movements": "Movements",
+      "counting": "Counting",
+      "valuation": "Valuation",
+      "analysis": "Analysis",
+      "masterData": "Master data"
+    }
+  },
+  "modules": {
+    "title": "Modules",
+    "switch": "Switch module",
+    "soon": "Not available yet",
+    "supplyChain": {
+      "label": "Supply Chain",
+      "desc": "Shipments and delivery notes"
+    },
+    "inventory": {
+      "label": "Inventory",
+      "desc": "Stock, parts and warehouses"
+    },
+    "quality": {
+      "label": "Quality",
+      "desc": "Inspections and non-conformance"
+    },
+    "finance": {
+      "label": "Finance",
+      "desc": "Invoices and collections"
+    },
+    "sales": {
+      "label": "Sales",
+      "desc": "Quotations, orders and customers"
+    },
+    "procurement": {
+      "label": "Procurement",
+      "desc": "Suppliers and purchase orders"
+    },
+    "hr": {
+      "label": "HR",
+      "desc": "People, leave and payroll"
+    },
+    "performance": {
+      "label": "Performance",
+      "desc": "Targets and reviews"
+    },
+    "documents": {
+      "label": "Documents",
+      "desc": "Files, versions and approvals"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidType": "Invalid value",
+    "invalidEmail": "Invalid email format",
+    "minLength": "Must be at least {{count}} characters",
+    "maxLength": "Must be at most {{count}} characters",
+    "minValue": "Must be at least {{count}}",
+    "maxValue": "Must be at most {{count}}"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "draft": "Draft",
+    "cancelled": "Cancelled"
+  },
+  "attachment": {
+    "optional": "(Optional)",
+    "fileTab": "File Upload",
+    "urlTab": "URL",
+    "filePlaceholder": "PDF, JPG, or PNG up to 3 MB",
+    "urlPlaceholder": "https://…"
+  },
+  "devRole": {
+    "label": "View as",
+    "roles": {
+      "sales": "Sales",
+      "sales_manager": "Sales Manager",
+      "wh_staff": "Warehouse Staff",
+      "wh_manager": "Warehouse Manager",
+      "finance": "Finance Staff",
+      "admin": "Administrator"
+    },
+    "banner": "Dev preview — mock session, no backend",
+    "hint": "Signed in with a fake session. Pick a role to see what it can reach."
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumb"
+  },
+  "views": {
+    "label": "Saved view",
+    "standard": "Standard view",
+    "saveAs": "Save as view",
+    "reset": "Reset",
+    "columns": "Columns",
+    "updateActive": "Update “{{name}}”",
+    "setDefault": "Open this view by default",
+    "unsetDefault": "Stop opening this by default",
+    "delete": "Delete “{{name}}”",
+    "namePlaceholder": "Overdue over 60 days",
+    "saveHint": "Saves the tabs, filters, search, and visible columns exactly as they are now.",
+    "saveAction": "Save view",
+    "shared": "Shared",
+    "share": "Share “{{name}}” with everyone",
+    "unshare": "Make “{{name}}” personal again",
+    "forkActive": "Save a copy of “{{name}}”"
+  },
+  "tableSettings": {
+    "open": "Table settings",
+    "title": "Table settings",
+    "description": "Saved views, visible columns, and how rows are displayed.",
+    "done": "Done",
+    "shownOf": "{{shown}} of {{total}}",
+    "showAllColumns": "Show all columns",
+    "hiddenBadge": "{{count}} hidden",
+    "display": "Row display",
+    "displayNote": "These three apply to every table in the app, not just this one."
+  },
+  "notifications": {
+    "label": "Notifications, {{count}} waiting",
+    "title": "Waiting on you",
+    "summary": "{{count}} items across your queues",
+    "empty": "Nothing waiting. "
+  },
+  "quickCreate": {
+    "label": "Create",
+    "customer": "New customer",
+    "part": "New part",
+    "warehouse": "New warehouse",
+    "user": "New user"
+  },
+  "customization": {
+    "open": "Customization",
+    "title": "Customize appearance",
+    "description": "Saved in this browser only — nothing is sent to the server.",
+    "presetsTitle": "Presets",
+    "presets": {
+      "default": "Default",
+      "ink": "Ink",
+      "operations": "Operations",
+      "night": "Night"
+    },
+    "theme": "Theme mode",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "brandTitle": "Brand colours",
+    "preview": "Preview",
+    "previewNote": "A miniature of the shell, painted with the same tokens as the real screens.",
+    "previewMetric": "Open",
+    "previewStatus": "Draft",
+    "previewAction": "Save",
+    "reset": "Reset",
+    "copy": "Copy config",
+    "copied": "Appearance config copied as JSON.",
+    "copyFailed": "Could not reach the clipboard.",
+    "done": "Done",
+    "groups": {
+      "preset": "Presets",
+      "presetDesc": "A complete look in one click. Adjust anything below afterwards.",
+      "colour": "Theme & colour",
+      "colourDesc": "Light or dark, and the colours the product is painted in.",
+      "layout": "Layout",
+      "layoutDesc": "How much room the frame takes, and how hard its edges are."
+    },
+    "sidebarPin": "Sidebar behaviour",
+    "sidebarPinDesc": "Pinned it stays open and the page sits beside it. Otherwise it expands on hover and closes again.",
+    "pinOn": "Pinned",
+    "pinOff": "On hover",
+    "colorTheme": "Colour theme",
+    "colors": {
+      "sky": "Sky",
+      "navy": "Navy",
+      "emerald": "Emerald",
+      "graphite": "Graphite"
+    },
+    "sidebarStyle": "Sidebar style",
+    "sidebarDefault": "Default",
+    "sidebarDefaultDesc": "A labeled menu beside the page.",
+    "sidebarRail": "Rail",
+    "sidebarRailDesc": "A compact labeled rail with flyouts.",
+    "pinOffDesc": "Rests as the rail, expands on hover.",
+    "pinOnDesc": "Stays open beside the page.",
+    "radius": "Corner radius",
+    "radiusNone": "None",
+    "radiusDefault": "Default",
+    "density": "Density",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact"
+  },
+  "terms": {
+    "quotations": "Quotations",
+    "salesOrders": "Sales Orders",
+    "deliveries": "Delivery Orders",
+    "invoices": "Invoices",
+    "collections": "Collection Reminders",
+    "parts": "Parts",
+    "customers": "Customers",
+    "warehouses": "Warehouses"
+  },
+  "agent": {
+    "open": "Assistant",
+    "title": "Assistant",
+    "dock": "Dock to the side",
+    "undock": "Float over the page",
+    "close": "Close",
+    "clear": "Clear conversation",
+    "placeholder": "Ask about this screen…",
+    "send": "Send",
+    "hint": "Enter to send · Shift+Enter for a new line",
+    "thinking": "Thinking…",
+    "emptyTitle": "Ask about what you are looking at",
+    "emptyBody": "The assistant sees the page you are on. Dock it to keep it open while you work.",
+    "suggestions": {
+      "summarise": "Summarise what is on this page",
+      "changes": "What changed here today?",
+      "explain": "Explain what this screen is for"
+    },
+    "preview": "This assistant is a preview: the panel and its behaviour are real, but there is no model behind it yet. Once the backend is connected it will answer from the page you are on and the records you can see."
+  },
+  "shortcuts": {
+    "commandMenu": "Search everything",
+    "moduleSwitcher": "Switch module"
+  },
+  "forbidden": {
+    "back": "Back to dashboard",
+    "permission": {
+      "title": "You do not have access to this page",
+      "description": "Your role does not include this page. Ask an administrator if you need it."
+    },
+    "moduleOff": {
+      "title": "This module is switched off",
+      "description": "Your company does not run this part of the product. An administrator can turn it on in Settings."
+    }
+  },
+  "messages": {
+    "summaryTitle_one": "{{count}} problem to fix",
+    "summaryTitle_other": "{{count}} problems to fix"
+  },
+  "scope": {
+    "label": "Working in",
+    "all": "All units",
+    "switch": "Change working unit — currently {{unit}}"
+  },
+  "changeLog": {
+    "empty": "empty",
+    "summary": {
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Deleted",
+      "post": "Posted as {{value}}",
+      "cancel": "Cancelled",
+      "field": "{{field}} changed from {{from}} to {{to}}",
+      "output": "Sent by {{value}}"
+    },
+    "field": {
+      "approvalStatus": "Discount approval",
+      "status": "Status",
+      "release": "Release",
+      "output": "Output"
+    }
+  },
+  "documentFlow": {
+    "upstream": "Comes from",
+    "downstream": "Led to"
+  },
+  "jobs": {
+    "title": "Background jobs",
+    "run": "Run",
+    "lastRun": "Last run {{when}} · {{examined}} examined, {{posted}} posted",
+    "neverRun": "Never run",
+    "result": {
+      "succeeded": "Succeeded",
+      "partial": "Partial",
+      "failed": "Failed"
+    },
+    "status": {
+      "partial": "{{job}} stopped part-way. {{posted}} already posted — {{reason}}",
+      "failed": "{{job}} could not run — {{reason}}"
+    },
+    "queue": {
+      "title": "{{count}} waiting on you",
+      "open": "Open",
+      "emptyTitle": "Nothing waiting on you",
+      "emptyDescription": "Exceptions from a run appear here, routed to whoever owns the document."
+    },
+    "exception": {
+      "lapsed": "Past its validity date and still in play",
+      "no_case": "Overdue with nobody chasing it",
+      "shortage": "Short against the production plan",
+      "overdue_maintenance": "Maintenance due and not done"
+    },
+    "error": {
+      "rateMissing": "no exchange rate for the period"
+    },
+    "quotation-expiry": {
+      "label": "Quotation expiry"
+    },
+    "dunning": {
+      "label": "Dunning"
+    },
+    "revaluation": {
+      "label": "Revaluation"
+    },
+    "quotationExpiry": {
+      "label": "Quotation expiry",
+      "desc": "Lists quotations past their validity date that are still being worked."
+    },
+    "dunningJob": {
+      "label": "Dunning",
+      "desc": "Finds overdue invoices with no collection case open."
+    },
+    "revaluationJob": {
+      "label": "Revaluation",
+      "desc": "Reprices open receivables at the period rate."
+    },
+    "mrp": {
+      "label": "MRP run",
+      "desc": "Explodes the plan, nets it against stock, and lists what is short."
+    },
+    "maintenance": {
+      "label": "Maintenance plans",
+      "desc": "Generates the work orders every plan owes."
+    }
+  },
+  "output": {
+    "channel": {
+      "print": "Print",
+      "email": "Email",
+      "whatsapp": "WhatsApp"
+    },
+    "again": "{{label}} again ({{count}} sent)",
+    "reason": {
+      "not_configured": "No form is configured for this channel — set one in Output determination.",
+      "no_permission": "You may not send this document."
+    },
+    "sent": "{{label}} sent."
+  },
+  "release": {
+    "level": {
+      "manager": "manager",
+      "director": "director",
+      "finance": "finance"
+    }
+  },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "working": "Working…"
+  },
+  "designSystem": {
+    "title": "Design system"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Ozwals Dashboard",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "brandingQuote": "Everything your business moves, in one place.",
+    "devAccounts": "Sample accounts",
+    "devAccountsPlaceholder": "Choose an account…",
+    "devAccountsHint": "Development build only. All sample accounts share one password."
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "subtitle": "Enter the email address you sign in with and we'll send you a link to set a new password.",
+    "email": "Email",
+    "submit": "Send reset link",
+    "submitting": "Sending…",
+    "sentTitle": "Check your email",
+    "sentMessage": "If that address belongs to an account, a link to set a new password is on its way. It expires soon, so use it while it's fresh.",
+    "backToLogin": "Back to sign in",
+    "errors": {
+      "emailRequired": "Enter your email address",
+      "emailInvalid": "Enter a valid email address"
+    }
+  },
+  "invitation": {
+    "title": "Set your password",
+    "subtitle": "Choose a password to finish setting up your account.",
+    "password": "New password",
+    "passwordHint": "At least {{count}} characters.",
+    "confirmPassword": "Confirm new password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Set password",
+    "submitting": "Saving…",
+    "backToLogin": "Back to sign in",
+    "errors": {
+      "passwordRequired": "Enter a password",
+      "passwordTooShort": "Use at least {{count}} characters",
+      "confirmRequired": "Repeat the password",
+      "passwordMismatch": "The two passwords don't match"
+    }
+  },
+  "appearance": {
+    "radius": {
+      "label": "Corner radius"
+    },
+    "sidebar": {
+      "label": "Sidebar"
+    },
+    "sidebarSkin": {
+      "label": "Sidebar skin",
+      "desc": "Panel colour of the sidebar."
+    }
+  },
+  "colors": {
+    "primaryColor": "Primary colour",
+    "secondaryColor": "Secondary colour"
+  },
+  "ui": {
+    "kanban": {
+      "empty": "Empty",
+      "wipLimit": "WIP limit {{n}}"
+    },
+    "op": {
+      "pending": "Not started",
+      "ready": "Ready",
+      "running": "Running",
+      "paused": "Paused",
+      "done": "Done",
+      "blocked": "Blocked",
+      "in": "In",
+      "good": "Good",
+      "reject": "Reject",
+      "minutes": "{{actual}} / {{std}} min"
+    },
+    "machine": {
+      "running": "Running",
+      "idle": "Idle",
+      "setup": "Setup",
+      "down": "Down",
+      "maintenance": "Maintenance",
+      "offline": "Offline",
+      "since": "for {{elapsed}}",
+      "hm": "{{h}}h {{m}}m",
+      "m": "{{m}}m"
+    },
+    "wallboard": {
+      "pause": "Pause rotation",
+      "play": "Resume rotation"
+    },
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "bom": {
+      "component": "Component",
+      "source": "Source",
+      "perUnit": "Per unit",
+      "requirement": "Requirement",
+      "stock": "Stock",
+      "make": "Make",
+      "buy": "Buy",
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "kit": {
+      "scan": "Scan component",
+      "scanHint": "Point the scanner at the component barcode, or type the code and press Enter.",
+      "progress": "Kitting progress",
+      "unknown": "Code {{code}} is not part of this list.",
+      "complete": "{{name}} is already complete ({{qty}} {{uom}}).",
+      "rack": "Rack {{loc}}"
+    },
+    "timer": {
+      "standard": "Standard time {{min}} minutes",
+      "over": " — over standard",
+      "start": "Start",
+      "resume": "Resume",
+      "pause": "Pause",
+      "finish": "Finish"
+    },
+    "drawing": {
+      "revision": "Revision",
+      "released": " (released)",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "openTab": "Open in new tab",
+      "notReleased": "Rev {{rev}} is not the released revision — do not use it for production."
+    },
+    "label": {
+      "print": "Print label"
+    },
+    "oee": {
+      "title": "OEE",
+      "formula": "Availability × Performance × Quality · world-class target 85%",
+      "availability": "Availability",
+      "performance": "Performance",
+      "quality": "Quality",
+      "loss": "Loss: {{text}}"
+    },
+    "capacity": {
+      "load": "Load ({{unit}})",
+      "over": "Over capacity ({{unit}})",
+      "capacity": "Capacity {{n}} {{unit}}",
+      "hours": "h"
+    },
+    "lineRate": {
+      "target": "Target",
+      "actual": "Actual",
+      "gap": "Gap",
+      "takt": "Takt"
+    },
+    "spc": {
+      "measure": "Measurement",
+      "measureUnit": "Measurement ({{unit}})"
+    },
+    "pareto": {
+      "count": "Count",
+      "cumulative": "Cumulative %"
+    },
+    "recipe": {
+      "batchSize": "Batch size",
+      "ingredient": "Ingredient",
+      "tolerance": "± Tol %",
+      "dose": "Dose",
+      "range": "Range",
+      "total": "Total",
+      "complete": "Composition complete",
+      "incomplete": "Composition must be 100% (off by {{diff}}%)",
+      "add": "Add ingredient",
+      "remove": "Remove ingredient",
+      "percentOf": "Percent {{name}}",
+      "toleranceOf": "Tolerance {{name}}",
+      "newItem": "New ingredient"
+    },
+    "expiry": {
+      "expired": "Expired {{days}} days ago",
+      "today": "Expires today",
+      "left": "{{days}} days left"
+    },
+    "yield": {
+      "title": "Yield balance",
+      "input": "Input",
+      "output": "Output (good)",
+      "unexplained": "Unexplained difference"
+    },
+    "lot": {
+      "fg": "Finished good",
+      "wip": "Semi-finished",
+      "raw": "Raw material",
+      "backward": "Backward (material origin)",
+      "forward": "Forward (where used)"
+    },
+    "wi": {
+      "step": "Step {{n}} of {{total}}",
+      "confirm": "Confirm",
+      "confirmed": "Confirmed",
+      "scan": "Scan {{code}}",
+      "wrongPart": "Wrong part: {{code}}. Expected {{expected}}.",
+      "measured": "Measured — {{label}}",
+      "photo": "Take photo",
+      "evidence": "Evidence",
+      "prev": "Previous",
+      "next": "Next",
+      "finish": "Finish"
+    },
+    "richText": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "link": "Link",
+      "linkPrompt": "URL"
+    },
+    "camera": {
+      "notAvailable": "No camera is available on this device.",
+      "accessDenied": "Camera access denied. Allow the camera in browser settings.",
+      "openFailed": "The camera could not be opened.",
+      "notReady": "The camera is not ready yet.",
+      "starting": "Starting camera…",
+      "takePhoto": "Take photo"
+    },
+    "launchpad": {
+      "noResults": "No app matches “{{q}}”.",
+      "open": "All apps",
+      "title": "All apps",
+      "description": "Search and open a module",
+      "search": "Search apps…",
+      "shortcuts": "Shortcuts"
+    },
+    "target": {
+      "empty": "No data yet.",
+      "series": "Actual"
+    },
+    "gauge": {
+      "remainder": "Remaining"
+    },
+    "print": "Print",
+    "matrix": {
+      "name": "Name",
+      "total": "Total"
+    },
+    "chat": {
+      "jump": "Jump to latest"
+    },
+    "month": {
+      "placeholder": "Pick a month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year"
+    },
+    "formBuilder": {
+      "types": {
+        "short_text": "Short text",
+        "long_text": "Paragraph",
+        "number": "Number",
+        "date": "Date",
+        "single_select": "Single choice",
+        "multi_select": "Multiple choice",
+        "yes_no": "Yes / No",
+        "rating": "Rating"
+      },
+      "option": "Option {{n}}",
+      "question": "Question",
+      "questionN": "Question {{n}}",
+      "questionPlaceholder": "Write a question…",
+      "type": "Type",
+      "help": "Help text (optional)",
+      "options": "Options",
+      "addOption": "Add option",
+      "removeOption": "Remove option",
+      "maxScale": "Maximum scale",
+      "required": "Required",
+      "addQuestion": "Add question",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove",
+      "emptyQuestion": "(empty question)",
+      "yes": "Yes",
+      "no": "No"
+    }
+  }
+}

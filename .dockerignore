@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.turbo
+.git
+.playwright-mcp
+**/.env
+**/.env.local
+*.log

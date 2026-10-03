@@ -1,0 +1,92 @@
+{
+  "title": "Galeri komponen",
+  "subtitle": "Semua dari @ozwals/ui dan @ozwals/platform-ui. Ganti preset warna di Sesuaikan tampilan atau lewat VITE_THEME.",
+  "nav": "Komponen",
+  "sections": {
+    "dasar": "Dasar",
+    "angka": "Angka & status",
+    "form": "Form",
+    "dokumen": "Dokumen",
+    "grafik": "Grafik & KPI",
+    "struktur": "Struktur & matriks",
+    "builder": "Form builder",
+    "chat": "Chat",
+    "media": "Kamera",
+    "launchpad": "Launchpad",
+    "manufaktur": "Manufaktur"
+  },
+  "desc": {
+    "angka": "Uang selalu string desimal (Decimal), tidak pernah number.",
+    "form": "Field terhubung react-hook-form; error 422 server tampil di bawah field.",
+    "dokumen": "Pola halaman dokumen ERP: alur status, jejak aktivitas, total.",
+    "builder": "Survei, checklist inspeksi, form intake kustom.",
+    "chat": "Diskusi di dokumen, tiket, atau pesan internal.",
+    "media": "Butuh HTTPS atau localhost. Kamera depan = selfie/absensi, belakang = bukti barang.",
+    "launchpad": "Pintasan beranda + modal semua aplikasi (bisa dicari, Enter membuka hasil pertama).",
+    "manufaktur": "Contoh ringkas. Lihat semua komponen dipakai nyata di modul Manufaktur (data pabrik conveyor)."
+  },
+  "samples": {
+    "info": "Informasi untuk pengguna.",
+    "warning": "Stok di bawah minimum.",
+    "danger": "Gagal menyimpan dokumen.",
+    "emptyTitle": "Belum ada data",
+    "emptyDesc": "Tambahkan data pertama.",
+    "period": "Periode",
+    "unitSales": "Penjualan unit per bulan",
+    "people": "{{count}} orang",
+    "vacantHead": "Kepala belum ditunjuk"
+  },
+  "chat": {
+    "placeholder": "Tulis pesan…",
+    "send": "Kirim"
+  },
+  "camera": {
+    "open": "Buka kamera",
+    "retry": "Ulangi",
+    "result": "Hasil foto"
+  },
+  "mfgLinks": {
+    "work-orders": "Work order (Kanban, Routing, BOM, Kitting, Gambar, Work instruction, Label)",
+    "terminal": "Terminal operator (Timer, Keypad)",
+    "shop-floor": "Lantai produksi (Mesin, OEE, Timeline, Line rate, Kapasitas)",
+    "andon": "Andon / Wallboard",
+    "quality": "Quality (SPC, Pareto, Ukuran)",
+    "batches": "Batch & lot (Resep, Batch record, Yield, Genealogi)"
+  },
+  "tiles": {
+    "so": "Penjualan",
+    "po": "Pembelian",
+    "inv": "Persediaan",
+    "dlv": "Pengiriman",
+    "fin": "Keuangan",
+    "cus": "Pelanggan",
+    "doc": "Dokumen",
+    "aud": "Audit",
+    "pay": "Pembayaran",
+    "pkg": "Produk"
+  },
+  "kpi": {
+    "sales": "Penjualan bulan ini",
+    "openOrders": "Pesanan terbuka",
+    "due": "Jatuh tempo",
+    "rating": "Rating"
+  },
+  "doc": {
+    "quotation": "Penawaran",
+    "order": "Pesanan",
+    "delivery": "Pengiriman",
+    "invoice": "Faktur",
+    "payment": "Pembayaran",
+    "subtotal": "Subtotal",
+    "discount": "Diskon",
+    "vat": "PPN 11%",
+    "total": "Total"
+  },
+  "gauge": {
+    "title": "Pencapaian target Q4",
+    "subtitle": "Realisasi vs menunggu persetujuan",
+    "of100": "dari 100",
+    "achieved": "Tercapai",
+    "pending": "Menunggu"
+  }
+}

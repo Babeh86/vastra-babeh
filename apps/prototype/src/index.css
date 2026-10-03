@@ -1,0 +1,13 @@
+/**
+ * Token desain dulu, lalu preset tema Tailwind v4 yang membaca token itu.
+ */
+@import "@ozwals/design-tokens/css/index.css";
+@import "@ozwals/config/tailwind/theme.css";
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

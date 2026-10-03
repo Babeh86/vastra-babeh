@@ -1,0 +1,159 @@
+{
+  "status": {
+    "planned": "Planned",
+    "released": "Released",
+    "kitting": "Kitting",
+    "in_progress": "In production",
+    "qc": "QC",
+    "done": "Done"
+  },
+  "priority": {
+    "tinggi": "High",
+    "urgent": "Urgent"
+  },
+  "type": {
+    "assembly": "Assembly",
+    "fabrication": "Fabrication"
+  },
+  "late": "({{days}} d late)",
+  "error": "Something went wrong. Please try again.",
+  "wo": {
+    "title": "Work orders",
+    "kanban": "Kanban",
+    "table": "Table",
+    "cards": {
+      "active": "Active WOs",
+      "running": "In production",
+      "late": "Late"
+    },
+    "columns": {
+      "number": "WO no.",
+      "product": "Product",
+      "progress": "Progress",
+      "due": "Due date",
+      "status": "Status"
+    },
+    "moved": "{{number}} → {{status}}"
+  },
+  "detail": {
+    "back": "Work orders",
+    "notFound": "Work order not found",
+    "openTerminal": "Open in terminal",
+    "advance": "Advance to {{status}}",
+    "statusChanged": "Status → {{status}}",
+    "summary": "{{code}} · {{type}} · {{qty}} {{uom}}",
+    "customer": " · {{customer}} ({{so}})",
+    "due": " · due {{date}}",
+    "routing": "Routing",
+    "tabs": {
+      "bom": "BOM",
+      "kit": "Kitting",
+      "drawing": "Technical drawing",
+      "asbuilt": "As-built",
+      "label": "FG label"
+    },
+    "kitHint": "Try scanning/typing a component code, e.g. MTR-15KW then Enter.",
+    "noKitAccess": "You don't have kitting access.",
+    "startBuild": "Build next unit (work instruction)",
+    "unitRecorded": "Unit {{serial}} recorded",
+    "asbuiltCols": {
+      "serial": "Serial no.",
+      "built": "Built",
+      "by": "By",
+      "checks": "Check results"
+    },
+    "asbuiltEmpty": "No unit has been assembled yet.",
+    "drawingTitle": "DWG-BC600-FR — Conveyor frame",
+    "label": {
+      "code": "Code",
+      "wo": "WO",
+      "customer": "Customer",
+      "date": "Date",
+      "stock": "Stock",
+      "footer": "PT Contoh Conveyor Indonesia · Made in Indonesia"
+    }
+  },
+  "terminal": {
+    "title": "Operator terminal",
+    "pick": "Pick a work order above to start.",
+    "remaining": "Remaining:",
+    "good": "Good qty",
+    "reject": "Reject qty",
+    "report": "Report output",
+    "reported": "Reported: {{good}} good, {{reject}} reject",
+    "checkQty": "Check the quantity, then press Report.",
+    "reasons": {
+      "porosity": "Weld porosity",
+      "dimension": "Dimension NG",
+      "crack": "Bending crack",
+      "paint": "Paint defect",
+      "material": "Material defect",
+      "other": "Other"
+    }
+  },
+  "floor": {
+    "title": "Shop floor",
+    "subtitle": "Shift 1 · refreshes every 15 seconds",
+    "andon": "Andon mode (TV)",
+    "loadFailed": "Shop floor data failed to load",
+    "oee": "Plant OEE — this shift",
+    "timeline": "Machine state timeline",
+    "capacity": "Capacity load — {{wc}}",
+    "capacityHint": "Per week; red = over capacity"
+  },
+  "andon": {
+    "title": "Andon — PT Contoh Conveyor Indonesia",
+    "machines": "Machine status",
+    "performance": "Shift performance"
+  },
+  "quality": {
+    "title": "Quality control",
+    "loadFailed": "Quality data failed to load",
+    "spc": "Control chart (SPC)",
+    "characteristic": "Characteristic",
+    "spcHint": "Red point = outside control limits (±3σ). Solid red line = specification limits.",
+    "pareto": "Defect Pareto — 30 days",
+    "inspect": "Inspection entry",
+    "workOrder": "Work order",
+    "pickWo": "Select work order…",
+    "sample": "Sample {{n}}",
+    "save": "Save inspection",
+    "needQc": "Sign in as QC to save inspections.",
+    "passed": "Inspection PASSED",
+    "failed": "Inspection FAILED — raise an NCR",
+    "pass": "Pass",
+    "fail": "Fail",
+    "ncr": "Non-conformance reports (NCR)",
+    "ncrMeta": "{{wo}} · {{qty}} units · {{date}}",
+    "disposition": {
+      "open": "Open",
+      "rework": "Rework",
+      "scrap": "Scrap",
+      "use_as_is": "Use as is"
+    }
+  },
+  "batch": {
+    "title": "Batch & lot",
+    "loadFailed": "Batch data failed to load",
+    "tabs": {
+      "recipe": "Recipe",
+      "record": "Batch record",
+      "lots": "Lots & yield",
+      "trace": "Traceability"
+    },
+    "recordHint": "Try scanning the resin lot: type LOT-RES-0912 then Enter.",
+    "recordDone": "Batch record complete — lot quarantined pending QC release",
+    "cols": {
+      "lot": "Lot",
+      "item": "Item",
+      "qty": "Qty",
+      "expiry": "Expiry",
+      "status": "Status"
+    },
+    "lotStatus": {
+      "tersedia": "Available",
+      "karantina": "Quarantine",
+      "ditolak": "Rejected"
+    }
+  }
+}
