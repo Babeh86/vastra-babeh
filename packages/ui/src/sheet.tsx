@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { X } from "@phosphor-icons/react";
 import { cn } from "@ozwals/utils";
@@ -14,6 +15,7 @@ export function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "left" | "right";
 }) {
+  const { t } = useTranslation("common");
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className="fixed inset-0 z-overlay bg-foreground/20 backdrop-blur-[2px]" />
@@ -30,7 +32,7 @@ export function SheetContent({
         {children}
         <SheetPrimitive.Close className="absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-[var(--radius-button)] text-muted-foreground transition-colors hover:bg-interactive-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35">
           <X className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t("ui.close")}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>

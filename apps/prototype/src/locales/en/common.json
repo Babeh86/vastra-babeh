@@ -834,6 +834,18 @@
       "emptyQuestion": "(empty question)",
       "yes": "Yes",
       "no": "No"
+    },
+    "close": "Close",
+    "fishbone": {
+      "aria": "Fishbone diagram for {{effect}}",
+      "sixM": {
+        "man": "Man",
+        "machine": "Machine",
+        "method": "Method",
+        "material": "Material",
+        "measurement": "Measurement",
+        "environment": "Environment"
+      }
     }
   }
 }

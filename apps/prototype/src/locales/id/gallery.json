@@ -34,7 +34,12 @@
     "period": "Periode",
     "unitSales": "Penjualan unit per bulan",
     "people": "{{count}} orang",
-    "vacantHead": "Kepala belum ditunjuk"
+    "vacantHead": "Kepala belum ditunjuk",
+    "fishEffect": "Pengiriman terlambat",
+    "fishCause1": "Line packing rusak",
+    "fishCause2": "Part pemasok terlambat",
+    "fishCause3": "Tidak ada aturan prioritas picking",
+    "fishCause4": "Shift malam kurang orang"
   },
   "chat": {
     "placeholder": "Tulis pesan…",

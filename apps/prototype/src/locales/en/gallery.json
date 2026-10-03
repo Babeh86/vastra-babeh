@@ -34,7 +34,12 @@
     "period": "Period",
     "unitSales": "Unit sales per month",
     "people": "{{count}} people",
-    "vacantHead": "Head not yet assigned"
+    "vacantHead": "Head not yet assigned",
+    "fishEffect": "Late deliveries",
+    "fishCause1": "Packing line down",
+    "fishCause2": "Late supplier parts",
+    "fishCause3": "No pick priority rule",
+    "fishCause4": "Short-staffed night shift"
   },
   "chat": {
     "placeholder": "Write a message…",

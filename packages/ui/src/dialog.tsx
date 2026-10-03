@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { X } from "@phosphor-icons/react";
 import { cn } from "@ozwals/utils";
@@ -11,6 +12,7 @@ export function DialogContent({
   children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  const { t } = useTranslation("common");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-overlay bg-foreground/20 backdrop-blur-[2px] data-[state=closed]:animate-none data-[state=open]:animate-none" />
@@ -24,7 +26,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close className="absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-[var(--radius-button)] text-muted-foreground transition-colors hover:bg-interactive-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35">
           <X className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t("ui.close")}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

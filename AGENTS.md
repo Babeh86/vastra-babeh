@@ -158,7 +158,7 @@ packages/
   KanbanBoard, RoutingFlow, MachineStatusTile/Grid, Wallboard (andon/TV), ProductLabel + Barcode + QrCode,
   BomTree (exploded BOM + ketersediaan), KittingList (scan-to-pick), WorkInstructionRunner (langkah + scan/ukur/foto → as-built / batch record),
   MeasurementInput (toleransi OK/NG), DrawingViewer (revisi gambar teknik), OperationTimer,
-  ControlChart (SPC), ParetoChart, OeeBreakdown, StateTimeline (downtime), CapacityLoadChart, LineRateBoard (takt),
+  ControlChart (SPC), ParetoChart, Fishbone (Ishikawa / 6M, akar masalah), OeeBreakdown, StateTimeline (downtime), CapacityLoadChart, LineRateBoard (takt),
   RecipeEditor, ExpiryBadge, YieldBalance, LotGenealogy (traceability maju/mundur)
 - **Shell & overlay** (`@ozwals/platform-ui`): AppShell, LaunchpadShortcuts/LaunchpadButton/LaunchpadDialog, CommandMenu, FormModal, ConfirmDialog, DetailModal, SidePeek, ValueHelp, MessageStrip, EmptyState, ErrorState, LoadingState, ForbiddenState, Wizard
 
