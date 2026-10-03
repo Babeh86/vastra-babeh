@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Source-first package: it never emits, so it has no `outDir`
+    // and no `rootDir`. Both were here when every package built with `tsc`
+    // into its own `dist/`, and `paths` was cleared so a workspace dep would
+    // resolve to that built `dist` instead of the root tsconfig's
+    // `src`-aliasing paths — importing another package's `src` would drag it
+    // outside this package's `rootDir` and fail the build.
+    //
+    // With no build step, that reasoning inverts: resolving to `src` is now
+    // the point, `dist` no longer exists, and a `rootDir` would reject the
+    // cross-package source imports the model depends on. `paths` is left
+    // inherited so a dep resolves the same way here as it does in an app.
+    "noEmit": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,166 @@
+/* =============================================================================
+   TIER 2 — SEMANTIC
+   =============================================================================
+   Roles, not appearances. This is the layer components are written against.
+   Every token here should be correct in both themes — light values on
+   `:root`, dark overrides under `.dark` (the class the theme runtime toggles
+   on `<html>`; see the light/dark mechanism note in `index.css`).
+   ============================================================================= */
+
+:root {
+  /* ── Ground and ink ──────────────────────────────────────────────────── */
+  --background: var(--neutral-99);
+  --foreground: var(--neutral-15);
+  --surface: var(--neutral-100);
+  --surface-muted: var(--neutral-97);
+  --surface-elevated: var(--neutral-100);
+  --border: var(--neutral-92);
+  --border-strong: var(--neutral-85);
+  --muted: var(--neutral-96);
+  --muted-foreground: var(--neutral-54);
+  --accent: var(--neutral-96);
+  --accent-foreground: var(--neutral-21);
+  --ring: var(--neutral-71);
+
+  /* ── Brand ───────────────────────────────────────────────────────────────
+     Nothing structural may depend on this hue — it is expected to change
+     per-product/per-tenant. */
+  --primary: var(--brand-700);
+  --primary-foreground: var(--white);
+  --secondary: var(--brand-100);
+  --secondary-foreground: var(--brand-900);
+
+  /* ── Status ──────────────────────────────────────────────────────────────
+     Each carries a foreground for text on the *solid* color, and an
+     `-on-tint` for text on a translucent tint of the same hue. */
+  --success: var(--green-62);
+  --success-foreground: var(--green-ink);
+  --success-on-tint: var(--green-on-tint);
+  --warning: var(--amber-78);
+  --warning-foreground: var(--amber-ink-dark);
+  --warning-on-tint: var(--amber-on-tint);
+  --danger: var(--red-55);
+  --danger-foreground: var(--red-ink);
+  --danger-on-tint: var(--red-on-tint);
+  --info: var(--blue-60);
+  --info-foreground: var(--blue-ink);
+  --info-on-tint: var(--blue-on-tint);
+
+  /* ── Data visualisation ──────────────────────────────────────────────────
+     One palette for every chart — ordered, taken in sequence, never
+     borrowed to mean a status (use `--success` etc. for that instead). */
+  --chart-1: var(--cat-light-1);
+  --chart-2: var(--cat-light-2);
+  --chart-3: var(--cat-light-3);
+  --chart-4: var(--cat-light-4);
+  --chart-5: var(--cat-light-5);
+  --chart-6: var(--cat-light-6);
+
+  /* One measure across ordered buckets — light for the low end, dark for the
+     high. Read the ramp backwards in dark mode rather than flipping it. */
+  --chart-seq-1: var(--seq-blue-86);
+  --chart-seq-2: var(--seq-blue-76);
+  --chart-seq-3: var(--seq-blue-67);
+  --chart-seq-4: var(--seq-blue-58);
+  --chart-seq-5: var(--seq-blue-43);
+
+  /* The unfilled remainder of a meter, and a stroke that has to recede — a
+     sparkline is a shape, not a reading. */
+  --chart-track: var(--seq-blue-91);
+  --chart-muted: var(--cat-light-6);
+
+  /* The two poles of a signed measure. */
+  --chart-pos: var(--cat-light-1);
+  --chart-neg: var(--pole-neg-light);
+
+  /* Icon tile tones (launchpad, quick links) — background + foreground pairs. */
+  --tone-blue-bg: #e0f2fe;
+  --tone-blue-fg: #0369a1;
+  --tone-green-bg: #dcfce7;
+  --tone-green-fg: #15803d;
+  --tone-teal-bg: #ccfbf1;
+  --tone-teal-fg: #0f766e;
+  --tone-amber-bg: #fef3c7;
+  --tone-amber-fg: #b45309;
+  --tone-rose-bg: #ffe4e6;
+  --tone-rose-fg: #be123c;
+  --tone-indigo-bg: #e0e7ff;
+  --tone-indigo-fg: #4338ca;
+  --tone-violet-bg: #ede9fe;
+  --tone-violet-fg: #6d28d9;
+  --tone-neutral-bg: #eef2f7;
+  --tone-neutral-fg: #475569;
+}
+
+.dark {
+  --background: var(--neutral-15);
+  --foreground: var(--neutral-88);
+  --surface: var(--neutral-21);
+  --surface-muted: var(--neutral-17);
+  --surface-elevated: var(--neutral-24);
+  /* Translucent rather than a solid gray: a border on a dark surface has
+     to track whatever surface it lands on. */
+  --border: var(--alpha-white-10);
+  --border-strong: var(--alpha-white-18);
+  --muted: var(--neutral-27);
+  --muted-foreground: var(--neutral-65);
+  --accent: var(--neutral-27);
+  --accent-foreground: var(--neutral-99);
+  --ring: var(--neutral-56);
+
+  --primary: var(--brand-300);
+  --primary-foreground: var(--brand-950);
+  --secondary: var(--brand-900);
+  --secondary-foreground: var(--brand-100);
+
+  --success: var(--green-72);
+  --warning: var(--amber-83);
+  /* Only ever used on tinted warning surfaces, so it flips light here. */
+  --warning-foreground: var(--amber-ink-light);
+  --danger: var(--red-68);
+  --info: var(--blue-70);
+
+  /* On a dark surface the tint is dark, so the status color itself already
+     has enough contrast — no separate value needed. */
+  --success-on-tint: var(--green-72);
+  --warning-on-tint: var(--amber-83);
+  --danger-on-tint: var(--red-68);
+  --info-on-tint: var(--blue-70);
+
+  --chart-1: var(--cat-dark-1);
+  --chart-2: var(--cat-dark-2);
+  --chart-3: var(--cat-dark-3);
+  --chart-4: var(--cat-dark-4);
+  --chart-5: var(--cat-dark-5);
+  --chart-6: var(--cat-dark-6);
+
+  --chart-seq-1: var(--seq-blue-39);
+  --chart-seq-2: var(--seq-blue-48);
+  --chart-seq-3: var(--seq-blue-58);
+  --chart-seq-4: var(--seq-blue-67);
+  --chart-seq-5: var(--seq-blue-76);
+
+  --chart-track: var(--seq-blue-39);
+  --chart-muted: var(--cat-dark-6);
+
+  --chart-pos: var(--cat-dark-1);
+  --chart-neg: var(--pole-neg-dark);
+
+  /* Icon tile tones (launchpad, quick links) — background + foreground pairs. */
+  --tone-blue-bg: rgb(56 189 248 / 0.16);
+  --tone-blue-fg: #7dd3fc;
+  --tone-green-bg: rgb(74 222 128 / 0.14);
+  --tone-green-fg: #86efac;
+  --tone-teal-bg: rgb(45 212 191 / 0.14);
+  --tone-teal-fg: #5eead4;
+  --tone-amber-bg: rgb(251 191 36 / 0.16);
+  --tone-amber-fg: #fcd34d;
+  --tone-rose-bg: rgb(251 113 133 / 0.16);
+  --tone-rose-fg: #fda4af;
+  --tone-indigo-bg: rgb(129 140 248 / 0.18);
+  --tone-indigo-fg: #a5b4fc;
+  --tone-violet-bg: rgb(167 139 250 / 0.18);
+  --tone-violet-fg: #c4b5fd;
+  --tone-neutral-bg: rgb(148 163 184 / 0.16);
+  --tone-neutral-fg: #cbd5e1;
+}

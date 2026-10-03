@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "workspace": "Workspace",
+    "home": "Home",
+    "master": "Master data",
+    "customers": "Customers",
+    "manufacturing": "Manufacturing",
+    "mfgWo": "Work orders",
+    "mfgTerminal": "Operator terminal",
+    "mfgFloor": "Shop floor",
+    "mfgAndon": "Andon (TV)",
+    "mfgQuality": "Quality control",
+    "mfgBatch": "Batch & lot",
+    "developer": "Developer",
+    "gallery": "Component gallery"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "subtitle": "What are you working on today?"
+  },
+  "login": {
+    "demoMode": "Demo mode — data is stored in this browser.",
+    "resetDemo": "Reset demo data",
+    "emailPlaceholder": "name@company.com",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email address",
+    "passwordRequired": "Password is required",
+    "failed": "Unable to sign in. Please try again."
+  },
+  "demo": {
+    "admin": {
+      "label": "Admin",
+      "desc": "Full access"
+    },
+    "sales": {
+      "label": "Sales",
+      "desc": "Read-only customers"
+    },
+    "operator": {
+      "label": "Production operator",
+      "desc": "Operator terminal, kitting, output reporting"
+    },
+    "qc": {
+      "label": "QC",
+      "desc": "Inspections & quality"
+    }
+  }
+}

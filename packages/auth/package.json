@@ -1,0 +1,39 @@
+{
+  "name": "@ozwals/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@ozwals/api-client": "workspace:*",
+    "@ozwals/module-sdk": "workspace:*",
+    "@ozwals/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.11",
+    "react": "^18.3.1",
+    "react-router-dom": "^6.26.2",
+    "@ozwals/config": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

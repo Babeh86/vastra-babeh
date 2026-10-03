@@ -1,0 +1,838 @@
+{
+  "accountMenu": {
+    "language": "Bahasa",
+    "logout": "Keluar",
+    "signingOut": "Sedang keluar…",
+    "open": "Buka menu akun",
+    "preferences": "Preferensi",
+    "notSignedIn": "Belum masuk",
+    "customizeAppearance": "Sesuaikan tampilan"
+  },
+  "common": {
+    "cancel": "Batal",
+    "confirm": "Konfirmasi",
+    "working": "Memproses…",
+    "refresh": "Muat Ulang",
+    "clear": "Bersihkan",
+    "search": "Cari",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "add": "Tambah",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "uploading": "Mengunggah…",
+    "download": "Unduh",
+    "optional": "Opsional",
+    "tryAgain": "Coba lagi",
+    "checkConnectionRetry": "Periksa koneksi Anda dan coba lagi.",
+    "close": "Tutup",
+    "noResults": "Tidak ada hasil.",
+    "loadingOptions": "Memuat pilihan…",
+    "clearDate": "Hapus tanggal"
+  },
+  "session": {
+    "verifyFailed": "Kami tidak dapat memverifikasi sesi Anda. Periksa koneksi lalu coba lagi.",
+    "retry": "Coba lagi",
+    "retrying": "Mencoba lagi…"
+  },
+  "impersonation": {
+    "loginAs": "Masuk sebagai {{name}} ({{email}})",
+    "stop": "Kembali ke admin",
+    "stopping": "Kembali…"
+  },
+  "table": {
+    "noRecordsTitle": "Belum ada data.",
+    "noRecordsDescription": "Data akan muncul di sini setelah tersedia.",
+    "pageOf": "Halaman {{current}} dari {{count}}",
+    "rowsPerPage": "Baris per halaman",
+    "rowsOption": "{{count}} baris",
+    "previousPage": "Halaman sebelumnya",
+    "nextPage": "Halaman berikutnya",
+    "pageAria": "Halaman {{page}}",
+    "selectAll": "Pilih semua baris di halaman ini",
+    "selectRow": "Pilih baris",
+    "selectedCount": "{{count}} dipilih",
+    "clearSelection": "Batal pilih",
+    "bulkRegion": "Aksi massal",
+    "partialHint": "Berlaku untuk {{eligible}} dari {{count}} yang dipilih."
+  },
+  "commandMenu": {
+    "search": "Cari",
+    "placeholder": "Cari atau ketik perintah",
+    "noResultsTitle": "Perintah tidak ditemukan.",
+    "noResultsDescription": "Coba halaman atau nama rute lain.",
+    "dialogTitle": "Pencarian perintah",
+    "dialogDescription": "Cari halaman dashboard dan navigasi ke rute."
+  },
+  "errorState": {
+    "title": "Terjadi kesalahan",
+    "description": "Coba lagi, atau kembali lain waktu.",
+    "requestId": "ID Permintaan: "
+  },
+  "routeError": {
+    "genericTitle": "Terjadi kesalahan rute.",
+    "genericMessage": "Terjadi kesalahan saat merender halaman ini.",
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "serverErrorTitle": "Kesalahan server",
+    "requestFailedTitle": "Permintaan gagal ({{status}})",
+    "loadFailedTitle": "Gagal memuat halaman",
+    "unexpectedTitle": "Kesalahan aplikasi yang tidak terduga",
+    "staleCacheHint": "Ini biasanya terjadi setelah refactor besar saat cache dev server sudah usang. Coba muat ulang halaman atau restart dev server.",
+    "refreshPage": "Muat ulang halaman",
+    "backToDashboard": "Kembali ke dashboard"
+  },
+  "sidebar": {
+    "expand": "Perluas sidebar",
+    "openNavigation": "Buka navigasi",
+    "navigationTitle": "Navigasi",
+    "navigationDescription": "Navigasi dashboard utama",
+    "pin": "Biarkan sidebar tetap terbuka",
+    "unpin": "Biarkan sidebar menutup sendiri",
+    "collapse": "Ciutkan sidebar",
+    "devBadge": "Dev",
+    "devHint": "Menu developer — katalog layar yang berjalan, bukan tempat bekerja"
+  },
+  "nav": {
+    "groups": {
+      "workspace": "Ruang Kerja",
+      "operations": "Operasional",
+      "master": "Data Master",
+      "setup": "Pengaturan",
+      "purchasing": "Pembelian",
+      "inventory": "Inventaris",
+      "accounting": "Akuntansi",
+      "production": "Produksi",
+      "quality": "Kualitas",
+      "developer": "Developer"
+    },
+    "sections": {
+      "dashboard": "Dasbor",
+      "sales": "Penjualan",
+      "warehouse": "Gudang",
+      "finance": "Keuangan",
+      "businessPartners": "Mitra Bisnis",
+      "materials": "Material",
+      "application": "Pengaturan",
+      "design": "Design System",
+      "stockProcess": "Proses Gudang",
+      "ledger": "Buku Besar"
+    },
+    "items": {
+      "aging": "Umur Piutang",
+      "bills": "Tagihan pemasok",
+      "bom": "Bill of Material",
+      "branches": "Cabang",
+      "catalogFeatures": "Fitur yang sudah bekerja",
+      "catalogMock": "Fitur contoh",
+      "collections": "Penagihan",
+      "configTables": "Tabel konfigurasi",
+      "customerAssignment": "Alokasi Pelanggan",
+      "customers": "[[customers]]",
+      "cycleCount": "Stock Opname",
+      "dashboard": "Dashboard",
+      "deliveryOrders": "[[deliveries]]",
+      "discountApprovals": "Persetujuan Diskon",
+      "financeReports": "Laporan",
+      "goodsReceipts": "Penerimaan Barang",
+      "invoices": "[[invoices]]",
+      "jobs": "Tugas latar",
+      "journal": "Jurnal",
+      "leads": "Prospek",
+      "maintenance": "Pemeliharaan",
+      "movements": "Buku Besar Stok",
+      "parts": "[[parts]]",
+      "payments": "Pembayaran",
+      "productionPlan": "Rencana Produksi",
+      "purchaseRequisitions": "Permintaan",
+      "purchaseOrders": "Pesanan Pembelian",
+      "quotations": "[[quotations]]",
+      "reconciliation": "Rekonsiliasi stok",
+      "replenishment": "Pesan ulang",
+      "distribution": "Sebaran stok",
+      "valueAllocation": "Alokasi nilai",
+      "requisitions": "Permintaan Pembelian",
+      "roles": "Peran & izin",
+      "salesDeliveries": "Pengiriman",
+      "salesInvoices": "Faktur pengiriman",
+      "salesQuotations": "[[quotations]]",
+      "salesOrders": "[[salesOrders]]",
+      "salesReturns": "Retur penjualan",
+      "stock": "Stok Gudang",
+      "traceability": "Ketertelusuran",
+      "transfers": "Transfer gudang",
+      "users": "Pengguna",
+      "vendorInvoices": "Tagihan Pemasok",
+      "warehouses": "[[warehouses]]",
+      "vendorScores": "Penilaian pemasok",
+      "salesForecast": "Pipeline berbobot",
+      "ncr": "Ketidaksesuaian",
+      "qualityDashboard": "Dasbor",
+      "qualityForm": "Pembuat formulir",
+      "stockCard": "Kartu stok",
+      "valuation": "Nilai persediaan",
+      "openingStock": "Saldo awal",
+      "usages": "Pemakaian internal",
+      "registry": "Registry identitas",
+      "standardPrice": "Harga standar",
+      "batches": "Batch dan kedaluwarsa",
+      "bins": "Rak gudang",
+      "classification": "Klasifikasi",
+      "turnover": "Perputaran",
+      "expiry": "Kedaluwarsa",
+      "deadStock": "Barang Mati",
+      "salesTeams": "Tim Penjualan",
+      "salesOrderDetail": "Pesanan penjualan",
+      "salesOrderNew": "Pesanan penjualan baru",
+      "salesQuotationDetail": "Penawaran",
+      "invoiceDetail": "Faktur pelanggan",
+      "salesDeliveryDetail": "Surat jalan",
+      "salesDeliveryNew": "Siapkan pengiriman",
+      "customerDetail": "Pelanggan",
+      "partDetail": "Part",
+      "cycleCountDetail": "Dokumen opname"
+    },
+    "short": {
+      "dashboard": "Beranda",
+      "purchasing": "Pembelian",
+      "accounting": "Akuntansi",
+      "master": "Master",
+      "catalogFeatures": "Fitur"
+    },
+    "itemGroups": {
+      "stock": "Stok",
+      "movements": "Pergerakan",
+      "counting": "Penghitungan",
+      "valuation": "Penilaian",
+      "analysis": "Analisis",
+      "masterData": "Data master"
+    }
+  },
+  "modules": {
+    "title": "Modul",
+    "switch": "Ganti modul",
+    "soon": "Belum tersedia",
+    "supplyChain": {
+      "label": "Rantai Pasok",
+      "desc": "Pengiriman dan surat jalan"
+    },
+    "inventory": {
+      "label": "Inventori",
+      "desc": "Stok, part, dan gudang"
+    },
+    "quality": {
+      "label": "Kualitas",
+      "desc": "Inspeksi dan ketidaksesuaian"
+    },
+    "finance": {
+      "label": "Keuangan",
+      "desc": "Faktur dan penagihan"
+    },
+    "sales": {
+      "label": "Penjualan",
+      "desc": "Penawaran, pesanan, dan pelanggan"
+    },
+    "procurement": {
+      "label": "Pengadaan",
+      "desc": "Pemasok dan pesanan pembelian"
+    },
+    "hr": {
+      "label": "SDM",
+      "desc": "Karyawan, cuti, dan penggajian"
+    },
+    "performance": {
+      "label": "Kinerja",
+      "desc": "Target dan penilaian"
+    },
+    "documents": {
+      "label": "Dokumen",
+      "desc": "Berkas, versi, dan persetujuan"
+    }
+  },
+  "validation": {
+    "required": "Kolom ini wajib diisi",
+    "invalidType": "Nilai tidak valid",
+    "invalidEmail": "Format email tidak valid",
+    "minLength": "Minimal {{count}} karakter",
+    "maxLength": "Maksimal {{count}} karakter",
+    "minValue": "Minimal {{count}}",
+    "maxValue": "Maksimal {{count}}"
+  },
+  "status": {
+    "active": "Aktif",
+    "inactive": "Tidak Aktif",
+    "pending": "Menunggu",
+    "approved": "Disetujui",
+    "rejected": "Ditolak",
+    "draft": "Draf",
+    "cancelled": "Dibatalkan"
+  },
+  "devRole": {
+    "label": "Lihat sebagai",
+    "roles": {
+      "sales": "Sales",
+      "sales_manager": "Manajer Sales",
+      "wh_staff": "Staf Gudang",
+      "wh_manager": "Manajer Gudang",
+      "finance": "Staf Keuangan",
+      "admin": "Administrator"
+    },
+    "banner": "Pratinjau dev — sesi tiruan, tanpa backend",
+    "hint": "Masuk dengan sesi tiruan. Pilih peran untuk melihat aksesnya."
+  },
+  "attachment": {
+    "optional": "(Opsional)",
+    "fileTab": "Unggah Berkas",
+    "urlTab": "URL",
+    "filePlaceholder": "PDF, JPG, atau PNG maksimal 3 MB",
+    "urlPlaceholder": "https://…"
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumb"
+  },
+  "views": {
+    "label": "Tampilan tersimpan",
+    "standard": "Tampilan standar",
+    "saveAs": "Simpan sebagai tampilan",
+    "reset": "Setel ulang",
+    "columns": "Kolom",
+    "updateActive": "Perbarui “{{name}}”",
+    "setDefault": "Buka tampilan ini secara bawaan",
+    "unsetDefault": "Jangan jadikan bawaan",
+    "delete": "Hapus “{{name}}”",
+    "namePlaceholder": "Tunggakan lebih dari 60 hari",
+    "saveHint": "Menyimpan tab, filter, pencarian, dan kolom yang tampil persis seperti sekarang.",
+    "saveAction": "Simpan tampilan",
+    "shared": "Dibagikan",
+    "share": "Bagikan “{{name}}” ke semua orang",
+    "unshare": "Jadikan “{{name}}” pribadi lagi",
+    "forkActive": "Simpan salinan “{{name}}”"
+  },
+  "tableSettings": {
+    "open": "Pengaturan tabel",
+    "title": "Pengaturan tabel",
+    "description": "Tampilan tersimpan, kolom yang tampil, dan cara baris ditampilkan.",
+    "done": "Selesai",
+    "shownOf": "{{shown}} dari {{total}}",
+    "showAllColumns": "Tampilkan semua kolom",
+    "hiddenBadge": "{{count}} disembunyikan",
+    "display": "Tampilan baris",
+    "displayNote": "Ketiganya berlaku untuk semua tabel di aplikasi, bukan hanya yang ini."
+  },
+  "notifications": {
+    "label": "Notifikasi, {{count}} menunggu",
+    "title": "Menunggu Anda",
+    "summary": "{{count}} hal di seluruh antrean Anda",
+    "empty": "Tidak ada yang menunggu."
+  },
+  "quickCreate": {
+    "label": "Buat",
+    "customer": "Pelanggan baru",
+    "part": "Part baru",
+    "warehouse": "Gudang baru",
+    "user": "Pengguna baru"
+  },
+  "customization": {
+    "open": "Kustomisasi",
+    "title": "Sesuaikan tampilan",
+    "description": "Tersimpan di peramban ini saja — tidak dikirim ke server.",
+    "presetsTitle": "Preset",
+    "presets": {
+      "default": "Bawaan",
+      "ink": "Tinta",
+      "operations": "Operasional",
+      "night": "Malam"
+    },
+    "theme": "Mode tema",
+    "themeSystem": "Sistem",
+    "themeLight": "Terang",
+    "themeDark": "Gelap",
+    "brandTitle": "Warna brand",
+    "preview": "Pratinjau",
+    "previewNote": "Miniatur antarmuka, memakai token yang sama dengan layar aslinya.",
+    "previewMetric": "Terbuka",
+    "previewStatus": "Draf",
+    "previewAction": "Simpan",
+    "reset": "Atur ulang",
+    "copy": "Salin konfigurasi",
+    "copied": "Konfigurasi tampilan disalin sebagai JSON.",
+    "copyFailed": "Papan klip tidak dapat diakses.",
+    "done": "Selesai",
+    "groups": {
+      "preset": "Preset",
+      "presetDesc": "Tampilan lengkap dalam satu klik. Setelahnya bebas disesuaikan di bawah.",
+      "colour": "Tema & warna",
+      "colourDesc": "Terang atau gelap, dan warna yang dipakai produk ini.",
+      "layout": "Tata letak",
+      "layoutDesc": "Seberapa banyak ruang yang diambil rangka, dan setajam apa sudutnya."
+    },
+    "sidebarPin": "Perilaku sidebar",
+    "sidebarPinDesc": "Ditambatkan, ia tetap terbuka dan halaman duduk di sampingnya. Kalau tidak, ia melebar saat disentuh kursor lalu menutup lagi.",
+    "pinOn": "Ditambatkan",
+    "pinOff": "Saat hover",
+    "colorTheme": "Warna tema",
+    "colors": {
+      "sky": "Langit",
+      "navy": "Navy",
+      "emerald": "Zamrud",
+      "graphite": "Grafit"
+    },
+    "sidebarStyle": "Gaya sidebar",
+    "sidebarDefault": "Bawaan",
+    "sidebarDefaultDesc": "Menu berlabel di samping halaman.",
+    "sidebarRail": "Rail",
+    "sidebarRailDesc": "Rail ringkas berlabel dengan flyout.",
+    "pinOffDesc": "Tampil ringkas, melebar saat disentuh kursor.",
+    "pinOnDesc": "Tetap terbuka di samping halaman.",
+    "radius": "Sudut",
+    "radiusNone": "Tajam",
+    "radiusDefault": "Bawaan",
+    "density": "Kerapatan",
+    "densityComfortable": "Lega",
+    "densityCompact": "Rapat"
+  },
+  "terms": {
+    "quotations": "Penawaran",
+    "salesOrders": "Sales Order",
+    "deliveries": "Surat Jalan",
+    "invoices": "Faktur",
+    "collections": "Pengingat Penagihan",
+    "parts": "Part",
+    "customers": "Pelanggan",
+    "warehouses": "Gudang"
+  },
+  "agent": {
+    "open": "Asisten",
+    "title": "Asisten",
+    "dock": "Tambatkan di samping",
+    "undock": "Mengambang di atas halaman",
+    "close": "Tutup",
+    "clear": "Bersihkan percakapan",
+    "placeholder": "Tanya tentang layar ini…",
+    "send": "Kirim",
+    "hint": "Enter untuk kirim · Shift+Enter untuk baris baru",
+    "thinking": "Sedang berpikir…",
+    "emptyTitle": "Tanya tentang yang sedang Anda lihat",
+    "emptyBody": "Asisten melihat halaman yang sedang Anda buka. Tambatkan agar tetap terbuka sambil bekerja.",
+    "suggestions": {
+      "summarise": "Ringkas isi halaman ini",
+      "changes": "Apa yang berubah di sini hari ini?",
+      "explain": "Jelaskan layar ini untuk apa"
+    },
+    "preview": "Asisten ini masih pratinjau: panel dan perilakunya nyata, tapi belum ada model di belakangnya. Setelah backend tersambung, ia akan menjawab dari halaman yang Anda buka dan data yang boleh Anda lihat."
+  },
+  "shortcuts": {
+    "commandMenu": "Cari semuanya",
+    "moduleSwitcher": "Ganti modul"
+  },
+  "forbidden": {
+    "back": "Kembali ke dashboard",
+    "permission": {
+      "title": "Kamu tidak punya akses ke halaman ini",
+      "description": "Peranmu tidak mencakup halaman ini. Hubungi administrator kalau kamu membutuhkannya."
+    },
+    "moduleOff": {
+      "title": "Modul ini dimatikan",
+      "description": "Perusahaanmu tidak menjalankan bagian produk ini. Administrator bisa menyalakannya di Pengaturan."
+    }
+  },
+  "messages": {
+    "summaryTitle_other": "{{count}} masalah harus diperbaiki"
+  },
+  "scope": {
+    "label": "Bekerja di",
+    "all": "Semua unit",
+    "switch": "Ganti unit kerja — saat ini {{unit}}"
+  },
+  "changeLog": {
+    "empty": "kosong",
+    "summary": {
+      "create": "Dibuat",
+      "update": "Diubah",
+      "delete": "Dihapus",
+      "post": "Diterbitkan sebagai {{value}}",
+      "cancel": "Dibatalkan",
+      "field": "{{field}} berubah dari {{from}} menjadi {{to}}",
+      "output": "Dikirim lewat {{value}}"
+    },
+    "field": {
+      "approvalStatus": "Persetujuan diskon",
+      "status": "Status",
+      "release": "Persetujuan",
+      "output": "Output"
+    }
+  },
+  "documentFlow": {
+    "upstream": "Berasal dari",
+    "downstream": "Menjadi"
+  },
+  "jobs": {
+    "title": "Tugas latar",
+    "run": "Jalankan",
+    "lastRun": "Terakhir {{when}} · {{examined}} diperiksa, {{posted}} diproses",
+    "neverRun": "Belum pernah dijalankan",
+    "result": {
+      "succeeded": "Berhasil",
+      "partial": "Sebagian",
+      "failed": "Gagal"
+    },
+    "status": {
+      "partial": "{{job}} berhenti di tengah. {{posted}} sudah diproses — {{reason}}",
+      "failed": "{{job}} tidak dapat dijalankan — {{reason}}"
+    },
+    "queue": {
+      "title": "{{count}} menunggu Anda",
+      "open": "Buka",
+      "emptyTitle": "Tidak ada yang menunggu Anda",
+      "emptyDescription": "Pengecualian dari sebuah run muncul di sini, diarahkan ke pemilik dokumennya."
+    },
+    "exception": {
+      "lapsed": "Lewat masa berlaku dan masih dikerjakan",
+      "no_case": "Jatuh tempo tanpa ada yang menagih",
+      "shortage": "Kurang terhadap rencana produksi",
+      "overdue_maintenance": "Pemeliharaan jatuh tempo dan belum dikerjakan"
+    },
+    "error": {
+      "rateMissing": "tidak ada kurs untuk periode ini"
+    },
+    "quotation-expiry": {
+      "label": "Kedaluwarsa penawaran"
+    },
+    "dunning": {
+      "label": "Penagihan"
+    },
+    "revaluation": {
+      "label": "Revaluasi"
+    },
+    "quotationExpiry": {
+      "label": "Kedaluwarsa penawaran",
+      "desc": "Mendaftar penawaran yang lewat masa berlaku tetapi masih dikerjakan."
+    },
+    "dunningJob": {
+      "label": "Penagihan",
+      "desc": "Mencari faktur jatuh tempo yang belum punya kasus penagihan."
+    },
+    "revaluationJob": {
+      "label": "Revaluasi",
+      "desc": "Menilai ulang piutang terbuka dengan kurs periode berjalan."
+    },
+    "mrp": {
+      "label": "Proses MRP",
+      "desc": "Menguraikan rencana, mengurangi stok, dan mendaftar yang kurang."
+    },
+    "maintenance": {
+      "label": "Rencana pemeliharaan",
+      "desc": "Membuat perintah kerja yang menjadi kewajiban tiap rencana."
+    }
+  },
+  "output": {
+    "channel": {
+      "print": "Cetak",
+      "email": "Email",
+      "whatsapp": "WhatsApp"
+    },
+    "again": "{{label}} lagi ({{count}} terkirim)",
+    "reason": {
+      "not_configured": "Belum ada formulir untuk kanal ini — atur di Penentuan output.",
+      "no_permission": "Anda tidak boleh mengirim dokumen ini."
+    },
+    "sent": "{{label}} terkirim."
+  },
+  "release": {
+    "level": {
+      "manager": "manajer",
+      "director": "direktur",
+      "finance": "keuangan"
+    }
+  },
+  "confirmDialog": {
+    "cancel": "Batal",
+    "working": "Memproses…"
+  },
+  "designSystem": {
+    "title": "Sistem desain"
+  },
+  "login": {
+    "title": "Masuk",
+    "subtitle": "Ozwals Dashboard",
+    "email": "Email",
+    "password": "Kata sandi",
+    "forgotPassword": "Lupa kata sandi?",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "submit": "Masuk",
+    "submitting": "Sedang masuk…",
+    "brandingQuote": "Semua pergerakan bisnis Anda, dalam satu tempat.",
+    "devAccounts": "Akun contoh",
+    "devAccountsPlaceholder": "Pilih akun…",
+    "devAccountsHint": "Hanya pada build pengembangan. Seluruh akun contoh memakai satu kata sandi."
+  },
+  "forgotPassword": {
+    "title": "Lupa kata sandi",
+    "subtitle": "Masukkan alamat email yang Anda pakai untuk masuk, dan kami kirimkan tautan untuk menetapkan kata sandi baru.",
+    "email": "Email",
+    "submit": "Kirim tautan",
+    "submitting": "Sedang mengirim…",
+    "sentTitle": "Periksa kotak masuk Anda",
+    "sentMessage": "Kalau alamat itu terdaftar pada sebuah akun, tautan untuk menetapkan kata sandi baru sedang dikirim. Tautannya berumur pendek, jadi pakai selagi masih berlaku.",
+    "backToLogin": "Kembali ke halaman masuk",
+    "errors": {
+      "emailRequired": "Masukkan alamat email Anda",
+      "emailInvalid": "Masukkan alamat email yang sah"
+    }
+  },
+  "invitation": {
+    "title": "Tetapkan kata sandi",
+    "subtitle": "Pilih kata sandi untuk menyelesaikan penyiapan akun Anda.",
+    "password": "Kata sandi baru",
+    "passwordHint": "Minimal {{count}} karakter.",
+    "confirmPassword": "Konfirmasi kata sandi baru",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "submit": "Tetapkan kata sandi",
+    "submitting": "Sedang menyimpan…",
+    "backToLogin": "Kembali ke halaman masuk",
+    "errors": {
+      "passwordRequired": "Masukkan kata sandi",
+      "passwordTooShort": "Gunakan minimal {{count}} karakter",
+      "confirmRequired": "Ulangi kata sandinya",
+      "passwordMismatch": "Kedua kata sandi tidak sama"
+    }
+  },
+  "appearance": {
+    "radius": {
+      "label": "Sudut"
+    },
+    "sidebar": {
+      "label": "Sidebar"
+    },
+    "sidebarSkin": {
+      "label": "Warna panel sidebar",
+      "desc": "Warna panel sidebar."
+    }
+  },
+  "colors": {
+    "primaryColor": "Warna utama",
+    "secondaryColor": "Warna sekunder"
+  },
+  "ui": {
+    "kanban": {
+      "empty": "Kosong",
+      "wipLimit": "Batas WIP {{n}}"
+    },
+    "op": {
+      "pending": "Belum",
+      "ready": "Siap",
+      "running": "Berjalan",
+      "paused": "Jeda",
+      "done": "Selesai",
+      "blocked": "Terhambat",
+      "in": "Masuk",
+      "good": "Baik",
+      "reject": "Reject",
+      "minutes": "{{actual}} / {{std}} mnt"
+    },
+    "machine": {
+      "running": "Jalan",
+      "idle": "Idle",
+      "setup": "Setup",
+      "down": "Rusak",
+      "maintenance": "Perawatan",
+      "offline": "Mati",
+      "since": "sejak {{elapsed}}",
+      "hm": "{{h}}j {{m}}m",
+      "m": "{{m}}m"
+    },
+    "wallboard": {
+      "pause": "Jeda rotasi",
+      "play": "Putar rotasi"
+    },
+    "fullscreen": "Layar penuh",
+    "exitFullscreen": "Keluar layar penuh",
+    "bom": {
+      "component": "Komponen",
+      "source": "Sumber",
+      "perUnit": "Per unit",
+      "requirement": "Kebutuhan",
+      "stock": "Stok",
+      "make": "Buat",
+      "buy": "Beli",
+      "expand": "Buka",
+      "collapse": "Tutup"
+    },
+    "kit": {
+      "scan": "Scan komponen",
+      "scanHint": "Arahkan scanner ke barcode komponen, atau ketik kodenya lalu Enter.",
+      "progress": "Progres kitting",
+      "unknown": "Kode {{code}} bukan bagian dari daftar ini.",
+      "complete": "{{name}} sudah lengkap ({{qty}} {{uom}}).",
+      "rack": "Rak {{loc}}"
+    },
+    "timer": {
+      "standard": "Waktu standar {{min}} menit",
+      "over": " — melewati standar",
+      "start": "Mulai",
+      "resume": "Lanjut",
+      "pause": "Jeda",
+      "finish": "Selesai"
+    },
+    "drawing": {
+      "revision": "Revisi",
+      "released": " (rilis)",
+      "zoomOut": "Perkecil",
+      "zoomIn": "Perbesar",
+      "openTab": "Buka di tab baru",
+      "notReleased": "Rev {{rev}} bukan revisi rilis — jangan dipakai untuk produksi."
+    },
+    "label": {
+      "print": "Cetak label"
+    },
+    "oee": {
+      "title": "OEE",
+      "formula": "Availability × Performance × Quality · target kelas dunia 85%",
+      "availability": "Availability",
+      "performance": "Performance",
+      "quality": "Quality",
+      "loss": "Rugi: {{text}}"
+    },
+    "capacity": {
+      "load": "Beban ({{unit}})",
+      "over": "Lebih kapasitas ({{unit}})",
+      "capacity": "Kapasitas {{n}} {{unit}}",
+      "hours": "jam"
+    },
+    "lineRate": {
+      "target": "Target",
+      "actual": "Aktual",
+      "gap": "Selisih",
+      "takt": "Takt"
+    },
+    "spc": {
+      "measure": "Ukuran",
+      "measureUnit": "Ukuran ({{unit}})"
+    },
+    "pareto": {
+      "count": "Jumlah",
+      "cumulative": "Kumulatif %"
+    },
+    "recipe": {
+      "batchSize": "Ukuran batch",
+      "ingredient": "Bahan",
+      "tolerance": "± Tol %",
+      "dose": "Takaran",
+      "range": "Rentang",
+      "total": "Total",
+      "complete": "Komposisi lengkap",
+      "incomplete": "Komposisi harus 100% (selisih {{diff}}%)",
+      "add": "Tambah bahan",
+      "remove": "Hapus bahan",
+      "percentOf": "Persen {{name}}",
+      "toleranceOf": "Toleransi {{name}}",
+      "newItem": "Bahan baru"
+    },
+    "expiry": {
+      "expired": "Kedaluwarsa {{days}} hari",
+      "today": "Kedaluwarsa hari ini",
+      "left": "{{days}} hari lagi"
+    },
+    "yield": {
+      "title": "Neraca yield",
+      "input": "Input",
+      "output": "Output (baik)",
+      "unexplained": "Selisih tak terjelaskan"
+    },
+    "lot": {
+      "fg": "Barang jadi",
+      "wip": "Setengah jadi",
+      "raw": "Bahan baku",
+      "backward": "Mundur (asal bahan)",
+      "forward": "Maju (dipakai di mana)"
+    },
+    "wi": {
+      "step": "Langkah {{n}} dari {{total}}",
+      "confirm": "Konfirmasi",
+      "confirmed": "Sudah dikonfirmasi",
+      "scan": "Scan {{code}}",
+      "wrongPart": "Salah komponen: {{code}}. Seharusnya {{expected}}.",
+      "measured": "Hasil ukur — {{label}}",
+      "photo": "Ambil foto",
+      "evidence": "Bukti",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "finish": "Selesaikan"
+    },
+    "richText": {
+      "bold": "Tebal",
+      "italic": "Miring",
+      "bulletList": "Daftar poin",
+      "numberedList": "Daftar bernomor",
+      "link": "Tautan",
+      "linkPrompt": "URL"
+    },
+    "camera": {
+      "notAvailable": "Kamera tidak tersedia di perangkat ini.",
+      "accessDenied": "Akses kamera ditolak. Izinkan kamera di pengaturan browser.",
+      "openFailed": "Kamera tidak bisa dibuka.",
+      "notReady": "Kamera belum siap.",
+      "starting": "Menyalakan kamera…",
+      "takePhoto": "Ambil foto"
+    },
+    "launchpad": {
+      "noResults": "Tidak ada aplikasi yang cocok dengan “{{q}}”.",
+      "open": "Semua aplikasi",
+      "title": "Semua aplikasi",
+      "description": "Cari dan buka modul",
+      "search": "Cari aplikasi…",
+      "shortcuts": "Pintasan"
+    },
+    "target": {
+      "empty": "Belum ada data.",
+      "series": "Realisasi"
+    },
+    "gauge": {
+      "remainder": "Sisa"
+    },
+    "print": "Cetak",
+    "matrix": {
+      "name": "Nama",
+      "total": "Total"
+    },
+    "chat": {
+      "jump": "Ke pesan terbaru"
+    },
+    "month": {
+      "placeholder": "Pilih bulan",
+      "previousYear": "Tahun sebelumnya",
+      "nextYear": "Tahun berikutnya"
+    },
+    "formBuilder": {
+      "types": {
+        "short_text": "Teks singkat",
+        "long_text": "Paragraf",
+        "number": "Angka",
+        "date": "Tanggal",
+        "single_select": "Pilihan tunggal",
+        "multi_select": "Pilihan ganda",
+        "yes_no": "Ya / Tidak",
+        "rating": "Rating"
+      },
+      "option": "Opsi {{n}}",
+      "question": "Pertanyaan",
+      "questionN": "Pertanyaan {{n}}",
+      "questionPlaceholder": "Tulis pertanyaan…",
+      "type": "Tipe",
+      "help": "Keterangan (opsional)",
+      "options": "Opsi",
+      "addOption": "Tambah opsi",
+      "removeOption": "Hapus opsi",
+      "maxScale": "Skala maksimum",
+      "required": "Wajib diisi",
+      "addQuestion": "Tambah pertanyaan",
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "remove": "Hapus",
+      "emptyQuestion": "(pertanyaan kosong)",
+      "yes": "Ya",
+      "no": "Tidak"
+    }
+  }
+}

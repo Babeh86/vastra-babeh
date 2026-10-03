@@ -1,0 +1,250 @@
+/* =============================================================================
+   TIER 1 — PRIMITIVES
+   =============================================================================
+   Raw values with no opinion about where they are used. A primitive says
+   "oklch(0.922 0 0)"; it does not say "border". Naming is by what the value
+   *is*, so a primitive can never become a lie the way `--gray-100` does the
+   moment dark mode redefines it.
+
+   Components MUST NOT use these directly — they exist to be composed into
+   the semantic tier (`semantic.css`), which is the layer components are
+   actually written against.
+   ============================================================================= */
+
+:root {
+  /* ── Neutral ramp ────────────────────────────────────────────────────────
+     Named by lightness x 100. Both themes draw from this one ramp, from
+     opposite ends. */
+  --neutral-100: oklch(1 0 0);
+  --neutral-99: oklch(0.985 0 0);
+  --neutral-98: oklch(0.976 0 0);
+  --neutral-97: oklch(0.967 0 0);
+  --neutral-96: oklch(0.96 0 0);
+  --neutral-92: oklch(0.922 0 0);
+  --neutral-88: oklch(0.88 0 0);
+  --neutral-85: oklch(0.85 0 0);
+  --neutral-71: oklch(0.708 0 0);
+  --neutral-65: oklch(0.65 0 0);
+  --neutral-56: oklch(0.556 0 0);
+  --neutral-54: oklch(0.535 0 0);
+  --neutral-34: oklch(0.34 0 0);
+  --neutral-27: oklch(0.269 0 0);
+  --neutral-25: oklch(0.245 0 0);
+  --neutral-24: oklch(0.235 0 0);
+  --neutral-21: oklch(0.205 0 0);
+  --neutral-17: oklch(0.168 0 0);
+  --neutral-15: oklch(0.145 0 0);
+
+  /* Translucent white, for borders/washes on dark surfaces where a solid
+     gray would stop tracking whatever surface sits underneath it. */
+  --alpha-white-8: oklch(1 0 0 / 0.08);
+  --alpha-white-9: oklch(1 0 0 / 0.09);
+  --alpha-white-10: oklch(1 0 0 / 10%);
+  --alpha-white-12: oklch(1 0 0 / 0.12);
+  --alpha-white-15: oklch(1 0 0 / 0.15);
+  --alpha-white-18: oklch(1 0 0 / 0.18);
+  --alpha-white-20: oklch(1 0 0 / 0.2);
+
+  /* ── Ink ramp ────────────────────────────────────────────────────────────
+     A blue-cast dark, for a panel that stays dark in both themes. Slightly
+     chromatic on purpose: a pure grey panel beside a warm content area reads
+     as dirty rather than as a deliberate surface. */
+  --ink-28: oklch(0.28 0.035 260);
+  --ink-23: oklch(0.23 0.035 260);
+  --ink-20: oklch(0.2 0.035 260);
+  --ink-fg: oklch(0.97 0.005 260);
+  --ink-fg-muted: oklch(0.74 0.02 260);
+
+  /* ── Status hues ─────────────────────────────────────────────────────────
+     Two lightnesses per hue: one that reads on a light ground, one on a
+     dark one, plus a foreground for text on the solid color. */
+  --green-62: oklch(0.62 0.12 155);
+  --green-72: oklch(0.72 0.15 155);
+  --green-ink: oklch(0.98 0.01 155);
+  --green-on-tint: oklch(0.51 0.12 155);
+
+  --amber-78: oklch(0.78 0.13 82);
+  --amber-83: oklch(0.83 0.14 82);
+  --amber-ink-dark: oklch(0.24 0.04 82);
+  --amber-ink-light: oklch(0.87 0.11 82);
+  --amber-on-tint: oklch(0.54 0.13 82);
+
+  --red-55: oklch(0.55 0.18 28);
+  --red-68: oklch(0.68 0.19 25);
+  --red-ink: oklch(0.98 0.01 28);
+  --red-on-tint: oklch(0.52 0.18 28);
+
+  --blue-60: oklch(0.6 0.12 235);
+  --blue-70: oklch(0.7 0.13 235);
+  --blue-ink: oklch(0.98 0.01 235);
+  --blue-on-tint: oklch(0.51 0.12 235);
+
+  /* ── Default brand ───────────────────────────────────────────────────────
+     Sky blue — nothing structural depends on the hue, but it is not a
+     placeholder either: swap it deliberately, not by accident. */
+  --brand-700: #0369a1;
+  --brand-300: #7dd3fc;
+  --brand-100: #e0f2fe;
+  --brand-900: #0c4a6e;
+  --brand-950: #082f49;
+  --white: #ffffff;
+
+  /* ── Categorical palette ─────────────────────────────────────────────────
+     Ordered, and used in sequence by any chart — a series never reaches
+     for a status hue to mean itself. Light/dark are two solutions, not one
+     flipped: each is measured against the surface it actually lands on. */
+  --cat-light-1: var(--seq-blue-58);
+  --cat-light-2: #0ca30c;
+  --cat-light-3: #fab219;
+  --cat-light-4: #e87ba4;
+  --cat-light-5: #7b5cd6;
+  --cat-light-6: #898781;
+  --cat-dark-1: var(--seq-blue-62);
+  --cat-dark-2: #35c435;
+  --cat-dark-3: #ffc94d;
+  --cat-dark-4: #d55181;
+  --cat-dark-5: #9b7ff0;
+  --cat-dark-6: #a5a29b;
+
+  /* ── Sequential blue ramp ────────────────────────────────────────────────
+     9 steps, lightest to darkest — for a chart series that encodes magnitude
+     rather than category. */
+  --seq-blue-91: #cde2fb;
+  --seq-blue-86: #b7d3f6;
+  --seq-blue-76: #86b6ef;
+  --seq-blue-67: #5598e7;
+  --seq-blue-62: #3987e5;
+  --seq-blue-58: #2a78d6;
+  --seq-blue-48: #1c5cab;
+  --seq-blue-43: #184f95;
+  --seq-blue-39: #104281;
+
+  /* ── Diverging pole (negative) ───────────────────────────────────────────
+     Pairs with a positive/status green to encode a signed delta. */
+  --pole-neg-light: #e34948;
+  --pole-neg-dark: #e66767;
+
+  /* ── Space ───────────────────────────────────────────────────────────────
+     4px base. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* ── Type ────────────────────────────────────────────────────────────────
+     Matches the source dashboard's fallback order (Apple's SF Pro first,
+     where available, before the generic system-ui stack) — no font file is
+     bundled, this is fallback-stack ordering only. Overridden at runtime by
+     a font preference, if one is ever added. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-heading:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  /* ── Layering ────────────────────────────────────────────────────────────
+     A named stack, because z-index is where "just add ten" goes to die. */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-sidebar: 40;
+  --z-overlay: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+
+  /* ── Fixed widths ────────────────────────────────────────────────────────
+     Panels that are sized to their content type rather than to the grid. */
+  --width-sheet: 19rem;
+  --width-menu-wide: 21rem;
+  /* A record peeked at beside a list (`SidePeek`). `wide` holds five columns
+     of figures — a statement drill-down, a stock card's movements — without
+     wrapping an amount onto two lines. */
+  --width-peek: 36rem;
+  --width-peek-wide: 48rem;
+  /* The elbow joining a nested nav item to its parent's rule. */
+  --nav-tree-connector: 11px;
+
+  /* ── Type scale ──────────────────────────────────────────────────────────
+     Tailwind's own scale starts at 12px, one step above where dense
+     enterprise chrome actually sits. These are the steps below and between
+     it, named for the job rather than the pixel count.
+
+     `preview` is not readable text: it labels the miniature mock-ups inside
+     appearance swatches, where the glyphs stand for text rather than being
+     read. Nothing a person has to read may use it. */
+  --text-preview-2xs: 0.5rem;
+  --text-preview-2xs--line-height: 0.625rem;
+  --text-preview-xs: 0.5625rem;
+  --text-preview-xs--line-height: 0.75rem;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 0.875rem;
+  --text-mini: 0.6875rem;
+  --text-mini--line-height: 1rem;
+  --text-dense: 0.8125rem;
+  --text-dense--line-height: 1.25rem;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+
+  /* Letterspacing for uppercase section labels, which need it to stay legible. */
+  --tracking-label: 0.14em;
+
+  /* ── Radius scale ────────────────────────────────────────────────────────
+     Overwritten at runtime by a radius preset, if one is ever added. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+
+  /* ── Elevation ───────────────────────────────────────────────────────────
+     Two families: *overlay* shadows say "this floats above the page"
+     (dialogs, popovers, menus); *chrome* shadows are hairlines that
+     separate a fixed surface from what scrolls under it — not elevation,
+     and giving them the overlay shadow would make real overlays stop
+     reading as overlays. */
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 28px oklch(0 0 0 / 0.05);
+  --shadow-hover: 0 8px 20px oklch(0 0 0 / 0.08);
+  --shadow-hairline: 0 1px 1px oklch(0 0 0 / 0.03);
+  --shadow-raised: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-raised-strong: 0 1px 2px oklch(0 0 0 / 0.12);
+
+  /* Vertical edges: a sidebar against the content beside it. Directional,
+     because the separation is horizontal. */
+  --shadow-edge-soft: 2px 0 4px oklch(0 0 0 / 0.04);
+  --shadow-edge: 4px 0 12px oklch(0 0 0 / 0.12);
+  --shadow-edge-strong: 2px 0 5px oklch(0 0 0 / 0.16);
+
+  /* Text on artwork, where no surface exists to carry contrast. */
+  --drop-shadow-art: 0 1px 12px oklch(0 0 0 / 0.35);
+
+  /* Sheens over the auth artwork: light falling across a dark canvas. */
+  --sheen-strong: linear-gradient(to bottom, oklch(1 0 0 / 0.16), transparent 70%);
+  --sheen-soft: linear-gradient(to bottom, oklch(1 0 0 / 0.1), transparent 65%);
+
+  /* ── Motion ──────────────────────────────────────────────────────────────
+     Nothing above 300ms ships. */
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 280ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+/* Manual motion opt-out, layered on top of `prefers-reduced-motion`
+   (handled globally where this cascade is consumed) for users whose OS
+   motion setting is on but who still want it off in-app. */
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

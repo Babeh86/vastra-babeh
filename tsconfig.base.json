@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@ozwals/design-tokens": ["packages/design-tokens/src/index.ts"],
+      "@ozwals/ui": ["packages/ui/src/index.ts"],
+      "@ozwals/icons": ["packages/icons/src/index.ts"],
+      "@ozwals/platform-ui": ["packages/platform-ui/src/index.ts"],
+      "@ozwals/types": ["packages/types/src/index.ts"],
+      "@ozwals/mock-server": ["packages/mock-server/src/index.ts"],
+      "@ozwals/utils": ["packages/utils/src/index.ts"],
+      "@ozwals/config": ["packages/config/src/index.ts"],
+      "@ozwals/api-client": ["packages/api-client/src/index.ts"],
+      "@ozwals/auth": ["packages/auth/src/index.ts"],
+      "@ozwals/module-sdk": ["packages/module-sdk/src/index.ts"],
+      "@ozwals/i18n": ["packages/i18n/src/index.ts"]
+    }
+  }
+}

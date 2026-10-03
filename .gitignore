@@ -1,0 +1,23 @@
+node_modules
+dist
+.turbo
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
+coverage
+.vite
+.playwright-mcp/
+
+# Transient Vite config-loader artifacts (see .prettierignore).
+*.timestamp-*.mjs
+
+.agents
+# Project agent config is committed; only personal overrides stay local.
+.claude/settings.local.json
+.opencode/node_modules
+
+# E2E artifacts
+/test-results
+/playwright-report

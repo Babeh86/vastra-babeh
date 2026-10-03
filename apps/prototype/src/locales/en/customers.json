@@ -1,0 +1,57 @@
+{
+  "title": "Customers",
+  "new": "New customer",
+  "edit": "Edit customer",
+  "save": "Save",
+  "cards": {
+    "total": "Total customers",
+    "active": "Active"
+  },
+  "filter": {
+    "all": "All"
+  },
+  "status": {
+    "aktif": "Active",
+    "nonaktif": "Inactive"
+  },
+  "columns": {
+    "code": "Code",
+    "name": "Name",
+    "city": "City",
+    "creditLimit": "Credit limit",
+    "status": "Status"
+  },
+  "fields": {
+    "code": "Code",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "city": "City",
+    "creditLimit": "Credit limit",
+    "status": "Status"
+  },
+  "actions": {
+    "menu": "Actions",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "empty": {
+    "title": "No customers yet",
+    "description": "Add your first customer."
+  },
+  "delete": {
+    "title": "Delete customer?",
+    "description": "{{name}} will be permanently deleted.",
+    "confirm": "Delete"
+  },
+  "toast": {
+    "created": "Customer added",
+    "updated": "Changes saved",
+    "deleted": "Customer deleted"
+  },
+  "errors": {
+    "required": "Required",
+    "emailInvalid": "Invalid email",
+    "numberInvalid": "Invalid number"
+  }
+}

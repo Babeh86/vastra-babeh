@@ -1,0 +1,9 @@
+dist
+node_modules
+pnpm-lock.yaml
+coverage
+docs
+
+# Vite writes these next to a config while it loads it; a killed run
+# leaves them behind and `prettier --check .` then fails the lint task.
+**/*.timestamp-*.mjs

@@ -1,0 +1,38 @@
+/* =============================================================================
+   THEME PRESETS
+   Select one with `data-theme` on <html> (the prototype app sets it from
+   `VITE_THEME`). The default (no attribute) is "sky". A preset only swaps the
+   brand scale and the type face — every semantic token derives from those,
+   so components never need to know which preset is active.
+   ============================================================================= */
+
+/* Navy — calm, corporate. Pairs with Plus Jakarta Sans (load the font in the
+   app: `@fontsource-variable/plus-jakarta-sans`). */
+:root[data-theme="navy"] {
+  --brand-700: #15294a;
+  --brand-300: #a9c1ea;
+  --brand-100: #e6ecf5;
+  --brand-900: #0f1f38;
+  --brand-950: #0b1628;
+  --font-sans:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+/* Emerald — fresh, operational (field service, agri, logistics). */
+:root[data-theme="emerald"] {
+  --brand-700: #047857;
+  --brand-300: #6ee7b7;
+  --brand-100: #d1fae5;
+  --brand-900: #064e3b;
+  --brand-950: #022c22;
+}
+
+/* Graphite — neutral, lets the client's logo carry the colour. */
+:root[data-theme="graphite"] {
+  --brand-700: #27272a;
+  --brand-300: #d4d4d8;
+  --brand-100: #f4f4f5;
+  --brand-900: #18181b;
+  --brand-950: #09090b;
+}
