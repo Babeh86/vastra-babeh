@@ -130,6 +130,16 @@
       "rework": "Rework",
       "scrap": "Scrap",
       "use_as_is": "Use as is"
+    },
+    "rootCause": {
+      "title": "Root-cause analysis (fishbone) — {{ncr}}",
+      "hint": "Click a cause for details. Red = confirmed root cause.",
+      "occurrences_one": "{{count}} occurrence",
+      "occurrences_other": "{{count}} occurrences",
+      "noCount": "Not counted yet",
+      "confirmed": "Confirmed root cause",
+      "pick": "Select a cause on the diagram.",
+      "action": "Corrective action"
     }
   },
   "batch": {

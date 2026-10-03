@@ -833,6 +833,18 @@
       "emptyQuestion": "(pertanyaan kosong)",
       "yes": "Ya",
       "no": "Tidak"
+    },
+    "close": "Tutup",
+    "fishbone": {
+      "aria": "Diagram fishbone untuk {{effect}}",
+      "sixM": {
+        "man": "Manusia",
+        "machine": "Mesin",
+        "method": "Metode",
+        "material": "Material",
+        "measurement": "Pengukuran",
+        "environment": "Lingkungan"
+      }
     }
   }
 }

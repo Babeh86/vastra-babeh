@@ -12,3 +12,4 @@ export * from "./operation-timer";
 export * from "./quality-charts";
 export * from "./performance";
 export * from "./batch";
+export * from "./fishbone";

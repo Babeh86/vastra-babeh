@@ -305,7 +305,7 @@ function series(seed: number, n: number, mean: number, spread: number, outliers:
   });
 }
 
-function quality(): QualitySummary {
+function quality(s: Say): QualitySummary {
   return {
     characteristics: [
       { id: "len", name: "Panjang frame (mm)", spec: { nominal: 2450, lsl: 2448, usl: 2452, unit: "mm" }, points: series(7, 25, 2450.1, 1.4, [17]) },
@@ -322,6 +322,52 @@ function quality(): QualitySummary {
       { label: "Lain-lain", count: 2 },
     ],
     inspections: inspections.all(),
+    rootCause: {
+      ncr: "NCR-2610-014",
+      effect: s("Porositas las pada sambungan kaki frame", "Weld porosity on frame leg joints"),
+      action: s(
+        "Ganti regulator & selang gas CO₂ WS-01, cek kebocoran tiap awal shift, simpan kawat las di kabinet kering.",
+        "Replace WS-01 CO₂ regulator & hose, leak-check at every shift start, store welding wire in a dry cabinet.",
+      ),
+      categories: [
+        {
+          id: "machine",
+          causes: [
+            { id: "m1", label: s("Aliran gas pelindung tidak stabil", "Unstable shielding gas flow"), count: 11, root: true, children: [{ id: "m1a", label: s("Regulator CO₂ WS-01 bocor", "WS-01 CO₂ regulator leaking") }] },
+            { id: "m2", label: s("Nozzle torch kotor (spatter)", "Dirty torch nozzle (spatter)"), count: 4 },
+          ],
+        },
+        {
+          id: "material",
+          causes: [
+            { id: "t1", label: s("Kawat las lembap", "Damp welding wire"), count: 5, children: [{ id: "t1a", label: s("Disimpan di area terbuka", "Stored in an open area") }] },
+            { id: "t2", label: s("Permukaan plat berminyak/karat", "Oily/rusty plate surface"), count: 3 },
+          ],
+        },
+        {
+          id: "method",
+          causes: [
+            { id: "d1", label: s("Pembersihan sebelum las tidak di-SOP-kan", "No SOP for pre-weld cleaning") },
+            { id: "d2", label: s("Parameter arus tidak sesuai WPS", "Current not per WPS") },
+          ],
+        },
+        {
+          id: "man",
+          causes: [
+            { id: "p1", label: s("Welder shift malam belum tersertifikasi", "Night-shift welder not certified") },
+            { id: "p2", label: s("Sudut torch tidak konsisten", "Inconsistent torch angle") },
+          ],
+        },
+        {
+          id: "environment",
+          causes: [{ id: "e1", label: s("Angin dari pintu bengkel terbuka", "Draft from open workshop door"), count: 2 }],
+        },
+        {
+          id: "measurement",
+          causes: [{ id: "x1", label: s("Flowmeter gas tidak terkalibrasi", "Gas flowmeter not calibrated") }],
+        },
+      ],
+    },
     ncr: [
       { id: "n1", number: "NCR-2610-014", workOrder: "WO-2610-001", defect: "Porositas las pada sambungan kaki", qty: 1, disposition: "rework", at: minsAgo(180) },
       { id: "n2", number: "NCR-2610-013", workOrder: "WO-2610-003", defect: "Panjang frame 2453 mm (USL 2452)", qty: 1, disposition: "open", at: minsAgo(420) },
@@ -582,14 +628,14 @@ export function mfgHandlers(base: string) {
     http.get(`${url}/quality`, ({ request }) => {
       const s = say(request);
       const g = requireAuth(request, read);
-      return g.response ?? ok(quality());
+      return g.response ?? ok(quality(s));
     }),
     http.post(`${url}/quality/inspections`, async ({ request }) => {
       const s = say(request);
       const g = requireAuth(request, "mfg.quality.write");
       if (g.response) return g.response;
       const body = (await request.json()) as { workOrderId: string; characteristicId: string; values: number[] };
-      const ch = quality().characteristics.find((c) => c.id === body.characteristicId);
+      const ch = quality(s).characteristics.find((c) => c.id === body.characteristicId);
       const wo = workOrders.find(body.workOrderId);
       if (!ch || !wo) return invalid({ workOrderId: [s("Work order / karakteristik tidak dikenal.", "Unknown work order / characteristic.")] });
       if (!body.values.length) return invalid({ values: [s("Isi minimal satu hasil ukur.", "Enter at least one measurement.")] });

@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, Card, ControlChart, MeasurementInput, ParetoChart, StatusBadge, type StatusTone } from "@ozwals/ui";
+import { Button, Card, ControlChart, Fishbone, MeasurementInput, ParetoChart, StatusBadge, type FishboneCause, type StatusTone } from "@ozwals/ui";
 import { ErrorState, LoadingState } from "@ozwals/platform-ui";
 import { useHasPermission } from "@ozwals/auth";
 import { useCreateInspection, useQuality, useWorkOrders } from "../mfg.queries";
@@ -31,6 +31,7 @@ export function QualityPage() {
   const [charId, setCharId] = useState("len");
   const [woId, setWoId] = useState("");
   const [values, setValues] = useState(["", "", ""]);
+  const [cause, setCause] = useState<{ cause: FishboneCause; category: string } | null>(null);
 
   if (quality.isPending) return <LoadingState variant="page" />;
   if (quality.isError || !quality.data) return <ErrorState title={t("quality.loadFailed")} />;
@@ -62,6 +63,39 @@ export function QualityPage() {
           <ParetoChart items={q.defects} />
         </Card>
       </div>
+
+      <Card className="space-y-3 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm font-medium">{t("quality.rootCause.title", { ncr: q.rootCause.ncr })}</p>
+          <p className="text-xs text-muted-foreground">{t("quality.rootCause.hint")}</p>
+        </div>
+        <Fishbone
+          effect={q.rootCause.effect}
+          categories={q.rootCause.categories}
+          selectedId={cause?.cause.id}
+          onCauseClick={(c, cat) => setCause({ cause: c, category: cat.id })}
+        />
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="rounded-[var(--radius-input)] border border-border p-3 text-sm">
+            {cause ? (
+              <>
+                <p className="text-xs text-muted-foreground">{t(`common:ui.fishbone.sixM.${cause.category}`, { defaultValue: cause.category })}</p>
+                <p className="font-semibold">{cause.cause.label}</p>
+                <p className="mt-1 text-muted-foreground">
+                  {cause.cause.count !== undefined ? t("quality.rootCause.occurrences", { count: cause.cause.count }) : t("quality.rootCause.noCount")}
+                  {cause.cause.root ? ` · ${t("quality.rootCause.confirmed")}` : ""}
+                </p>
+              </>
+            ) : (
+              <p className="text-muted-foreground">{t("quality.rootCause.pick")}</p>
+            )}
+          </div>
+          <div className="rounded-[var(--radius-input)] border border-success/40 bg-success/5 p-3 text-sm">
+            <p className="text-xs font-medium text-success">{t("quality.rootCause.action")}</p>
+            <p>{q.rootCause.action}</p>
+          </div>
+        </div>
+      </Card>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="space-y-4 p-4">

@@ -64,7 +64,7 @@ import {
 } from "@ozwals/ui";
 import { EmptyState, LaunchpadShortcuts, MessageStrip, type LaunchpadTile } from "@ozwals/platform-ui";
 import { Link } from "react-router-dom";
-import { ExpiryBadge, MachineStatusTile, MeasurementInput, OeeBreakdown, ProductLabel, RoutingFlow } from "@ozwals/ui";
+import { ExpiryBadge, Fishbone, MachineStatusTile, MeasurementInput, OeeBreakdown, ProductLabel, RoutingFlow } from "@ozwals/ui";
 import { decimal } from "@ozwals/types";
 
 const SECTIONS = [
@@ -451,6 +451,17 @@ export function DesignSystemPage() {
               </Link>
             ))}
           </div>
+          <Demo name="Fishbone (Ishikawa)">
+            <Fishbone
+              effect={t("samples.fishEffect")}
+              categories={[
+                { id: "machine", causes: [{ id: "a", label: t("samples.fishCause1"), count: 7, root: true }] },
+                { id: "material", causes: [{ id: "b", label: t("samples.fishCause2"), count: 3 }] },
+                { id: "method", causes: [{ id: "c", label: t("samples.fishCause3") }] },
+                { id: "man", causes: [{ id: "d", label: t("samples.fishCause4") }] },
+              ]}
+            />
+          </Demo>
           <Demo name="RoutingFlow">
             <RoutingFlow
               target={4}

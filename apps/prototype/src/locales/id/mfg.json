@@ -130,6 +130,15 @@
       "rework": "Rework",
       "scrap": "Scrap",
       "use_as_is": "Use as is"
+    },
+    "rootCause": {
+      "title": "Analisis akar masalah (fishbone) — {{ncr}}",
+      "hint": "Klik penyebab untuk detail. Merah = akar masalah terkonfirmasi.",
+      "occurrences_other": "{{count}} kejadian",
+      "noCount": "Belum dihitung",
+      "confirmed": "Akar masalah terkonfirmasi",
+      "pick": "Pilih penyebab pada diagram.",
+      "action": "Tindakan perbaikan"
     }
   },
   "batch": {

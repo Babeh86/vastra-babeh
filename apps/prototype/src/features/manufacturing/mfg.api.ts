@@ -15,6 +15,7 @@
  *   GET   /mfg/shopfloor                                    → ShopFloorSummary
  * Quality
  *   GET   /mfg/quality                                      → QualitySummary
+ *   (GET /mfg/quality includes `rootCause`: fishbone of the top defect)
  *   POST  /mfg/quality/inspections { workOrderId, characteristic, values[] } → Inspection | 422
  * Batch & lot
  *   GET   /mfg/batches                                      → BatchSummary
@@ -33,6 +34,7 @@ import type {
   LotNode,
   Machine,
   MeasurementSpec,
+  FishboneCategory,
   ParetoItem,
   RecipeLine,
   RoutingOperation,
@@ -107,6 +109,8 @@ export type QualitySummary = {
   defects: ParetoItem[];
   inspections: Inspection[];
   ncr: { id: string; number: string; workOrder: string; defect: string; qty: number; disposition: "rework" | "scrap" | "use_as_is" | "open"; at: string }[];
+  /** Root-cause analysis (fishbone) of the top Pareto defect. Category ids are 6M (`man`, `machine`, …), labelled by the UI. */
+  rootCause: { ncr: string; effect: string; categories: FishboneCategory[]; action: string };
 };
 
 export type BatchSummary = {

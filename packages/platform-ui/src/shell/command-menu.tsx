@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MagnifyingGlass } from "@phosphor-icons/react";
@@ -13,6 +14,7 @@ import {
   Text,
 } from "@ozwals/ui";
 import { cn } from "@ozwals/utils";
+import { useNavTranslate } from "./sidebar-parts";
 import { useShellUi } from "./shell-context";
 
 type FlatEntry = { key: string; label: string; path: string; icon?: string };
@@ -39,6 +41,8 @@ function flatten(groups: ReturnType<typeof useShellUi>["groups"]): FlatEntry[] {
 
 /** Search-everything palette, opened from the header bar or `⌘F`. */
 export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
+  const { t } = useTranslation("common");
+  const translate = useNavTranslate();
   const navigate = useNavigate();
   const { groups, renderIcon } = useShellUi();
   const [open, setOpen] = useState(false);
@@ -51,7 +55,13 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  const entries = useMemo(() => flatten(groups), [groups]);
+  // Nav labels are i18n keys (e.g. `app:nav.customers`); translate once, then
+  // search the words the reader actually sees — plus the path.
+  const entries = useMemo(
+    () => flatten(groups).map((entry) => ({ ...entry, label: translate(entry.label) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- translate follows `t`
+    [groups, t],
+  );
   const results = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return entries;
@@ -73,8 +83,8 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
           type="button"
           onClick={() => setOpen(true)}
           className="grid size-10 place-items-center rounded-[var(--radius-button)] text-muted-foreground outline-none transition-colors hover:bg-interactive-hover hover:text-primary"
-          aria-label="Search"
-          title="Search"
+          aria-label={t("commandMenu.search")}
+          title={t("commandMenu.search")}
         >
           <MagnifyingGlass size={17} />
         </button>
@@ -85,7 +95,7 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
           className="flex h-8 w-full min-w-0 items-center gap-2 rounded-[var(--radius-input)] border border-border bg-surface px-2.5 text-left text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:bg-interactive-hover hover:text-primary"
         >
           <MagnifyingGlass size={15} />
-          <span className="min-w-0 flex-1 truncate">Search…</span>
+          <span className="min-w-0 flex-1 truncate">{t("commandMenu.search")}…</span>
           <kbd className="inline-flex h-5 shrink-0 items-center gap-0.5 rounded border border-border bg-muted px-1 text-[10px] font-medium text-muted-foreground">
             <span>⌘</span>
             <span>F</span>
@@ -96,8 +106,8 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-xl">
           <div className="border-b border-border px-4 py-3">
-            <DialogTitle className="sr-only">Search navigation</DialogTitle>
-            <DialogDescription className="sr-only">Jump to any page in the app.</DialogDescription>
+            <DialogTitle className="sr-only">{t("commandMenu.dialogTitle")}</DialogTitle>
+            <DialogDescription className="sr-only">{t("commandMenu.dialogDescription")}</DialogDescription>
             <div className="relative">
               <MagnifyingGlass
                 size={17}
@@ -107,7 +117,7 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
                 ref={inputRef}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search pages…"
+                placeholder={t("commandMenu.placeholder")}
                 className="border-0 bg-transparent pl-9 shadow-none focus-visible:ring-0"
               />
             </div>
@@ -139,8 +149,8 @@ export function CommandMenu({ trigger = "bar" }: { trigger?: "bar" | "icon" }) {
               </div>
             ) : (
               <div className="px-4 py-10 text-center">
-                <H5 as="div">No results</H5>
-                <Text className="mt-1 text-muted-foreground">Try a different search term.</Text>
+                <H5 as="div">{t("commandMenu.noResultsTitle")}</H5>
+                <Text className="mt-1 text-muted-foreground">{t("commandMenu.noResultsDescription")}</Text>
               </div>
             )}
           </div>
