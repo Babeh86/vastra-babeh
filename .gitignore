@@ -14,9 +14,9 @@ coverage
 *.timestamp-*.mjs
 
 .agents
-.opencode
 # Project agent config is committed; only personal overrides stay local.
 .claude/settings.local.json
+.opencode/node_modules
 
 # E2E artifacts
 /test-results

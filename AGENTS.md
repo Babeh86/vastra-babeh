@@ -43,6 +43,19 @@ Tidak ada yang berjalan otomatis di jalur dev. Satu-satunya hook
 Kalau mengubah `packages/config/src/**` (preset ESLint/TS), jalankan
 `pnpm --filter @ozwals/config build` — paket itu dikonsumsi dari `dist/`.
 
+### Setup agent (Claude Code & OpenCode)
+
+| Hal | Claude Code | OpenCode |
+|---|---|---|
+| Instruksi | `CLAUDE.md` → mengimpor `AGENTS.md` | `AGENTS.md` (dibaca otomatis) |
+| Skill | `.claude/skills/` | `.claude/skills/` (OpenCode membaca lokasi ini) |
+| Guard Docker | `.claude/hooks/block-docker.mjs` (PreToolUse) | `.opencode/plugins/guards.js` (`tool.execute.before`) |
+| Izin perintah | `.claude/settings.json` | `opencode.json` |
+
+Aturan guard ditulis **sekali** di `scripts/agent/guards.mjs` dan dipakai keduanya.
+Skill juga satu sumber: jangan menyalinnya ke `.opencode/skills/` — nama skill harus
+unik di semua lokasi, duplikat membuat OpenCode bingung.
+
 ### Skill proyek (`.claude/skills/`)
 
 - `new-module` — modul/menu/layar baru lewat generator, lalu kustomisasi.

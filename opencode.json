@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "pnpm dev": "allow",
+      "pnpm check": "allow",
+      "pnpm check:*": "allow",
+      "pnpm typecheck": "allow",
+      "pnpm lint": "allow",
+      "pnpm build": "allow",
+      "pnpm --filter * typecheck": "allow",
+      "pnpm --filter * lint": "allow",
+      "pnpm --filter * build": "allow",
+      "pnpm new:module *": "allow",
+      "pnpm test:e2e": "allow",
+      "pnpm test:e2e *": "allow",
+      "node scripts/*": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "docker build*": "deny",
+      "docker run*": "deny",
+      "docker compose up*": "deny"
+    }
+  }
+}
