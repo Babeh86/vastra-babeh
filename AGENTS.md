@@ -195,6 +195,24 @@ build. Mode mock ikut jalan di produksi, jadi link demo bisa langsung dibagikan.
 Alternatif tanpa Docker: `pnpm build` lalu upload `apps/prototype/dist` ke
 hosting statis (Vercel/Netlify) dengan SPA rewrite ke `index.html`.
 
+## Proyek turunan (dibuat dari template ini)
+
+Proyek klien dibuat dengan **"Use this template"** di GitHub (contoh: `oozwals/prototype-manufactur`).
+Perbaikan dan komponen baru tetap masuk ke `prototype-boilerplate` dulu, lalu ditarik ke
+proyek turunan:
+
+```bash
+pnpm template:sync                 # fetch + merge template/main
+pnpm install && pnpm check && git push
+```
+
+Pertama kali pada salinan template yang baru: tombol template membuat riwayat baru tanpa
+hubungan ke boilerplate, jadi sambungkan sekali dengan commit asalnya (isi harus identik):
+`pnpm template:sync --link <commit-boilerplate>`. Setelah itu update cukup `pnpm template:sync`.
+
+Perubahan khusus klien sebaiknya di `features/`, `mocks/`, `locales/` dan `.env`; perbaikan
+umum (komponen, packages) dikerjakan di boilerplate supaya semua proyek turunan ikut.
+
 ## Pindah ke backend sungguhan
 
 `VITE_USE_MOCK=false` dan arahkan `/api` ke backend (proxy di
