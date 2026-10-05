@@ -2,8 +2,9 @@
 
 ## Inti
 - [ ] `divideDecimal` di `packages/utils`
-- [ ] `ledger.ts`: saldo per part × cabang × store, mutasi append-only, `post()` dengan aturan
-      stok minus, moving average per cabang, reject tanpa nilai, update `Part.avgPrice` (patokan) & `lastBuyPrice`
+- [ ] `ledger.ts`: saldo qty per part × cabang × store, mutasi append-only, `post()` dengan aturan
+      stok minus, satu harga Inventory (rata-rata bergerak hanya saat masuk dari supplier), reject tanpa nilai,
+      barang dari supplier hanya di Jakarta, update `Part.avgPrice` & `lastBuyPrice`
 - [ ] Penomoran `stockMovement` di Settings
 
 ## Seed
@@ -13,7 +14,7 @@
 
 ## Inventory
 - [ ] Endpoint items / item / summary / stock
-- [ ] Halaman Inventory: qty per cabang, harga patokan, nilai, tab store, filter, KPI klik, ekspor, Part baru (Superadmin)
+- [ ] Halaman Inventory: qty per cabang, harga Inventory, nilai, tab store, filter, KPI klik, ekspor, Part baru (Superadmin)
 - [ ] Halaman detail part: saldo cabang × store, riwayat + filter, Minta transfer
 
 ## Warehouse

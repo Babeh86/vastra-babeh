@@ -4,8 +4,9 @@ Branch: `dev/003-inventory-warehouse`
 
 ## Pendekatan
 Inti modul adalah satu file mock **`mocks/inventory/ledger.ts`**: menyimpan saldo + mutasi dan
-satu fungsi `post(movements)` yang menegakkan semua aturan (stok minus, moving average, reject
-tanpa nilai, update `Part.avgPrice`/`lastBuyPrice`, penomoran). Transfer, opname, barang
+satu fungsi `post(movements)` yang menegakkan semua aturan (stok minus, satu harga Inventory
+perusahaan dengan rata-rata bergerak hanya saat barang masuk dari supplier di pusat, reject tanpa
+nilai, pembelian hanya di Jakarta, update `Part.avgPrice`/`lastBuyPrice`, penomoran). Transfer, opname, barang
 masuk/keluar manual, dan nanti modul lain hanya memanggil `post()` — aturan stok ditulis sekali.
 
 UI dibagi dua feature sesuai menu:
@@ -27,7 +28,7 @@ moving average.
 packages/utils/src/decimalMath.ts        + divideDecimal(a, b, places = 4)
 apps/prototype/src/
   mocks/inventory/
-    ledger.ts          saldo (koleksi `inv-balances`), mutasi (`inv-movements`), post(), helper baca
+    ledger.ts          saldo qty (koleksi `inv-balances`), mutasi (`inv-movements`), post(), helper baca
     seed.ts            saldo awal + riwayat 90 hari + transfer & opname contoh (deterministik)
     inventory.mock.ts  GET /inventory/items|items/{id}|summary|stock, GET/POST /warehouse/movements
     transfers.mock.ts  /warehouse/transfers + approve/receive/cancel

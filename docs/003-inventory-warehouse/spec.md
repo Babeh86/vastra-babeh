@@ -10,7 +10,7 @@ masuk/keluar manual, transfer antar cabang, dan stock opname.
 ## Model data (inti modul)
 
 **Saldo** — satu baris per `(partId, branchId, store)`:
-`qty` (Decimal), `avgCost` (Decimal, harga rata-rata bergerak **per cabang**), `value = qty × avgCost`.
+`qty` (Decimal). **Tidak ada harga per cabang**: nilai = `qty × Part.avgPrice` (harga Inventory perusahaan).
 
 `store` (jenis gudang):
 | store | Isi | Cabang |
@@ -18,7 +18,7 @@ masuk/keluar manual, transfer antar cabang, dan stock opname.
 | `stock` | barang dari luar (beli, retur customer "salah part") | semua |
 | `wip` | hasil produksi setengah jadi | Jakarta |
 | `fg` | barang jadi siap kirim | Jakarta |
-| `reject` | barang reject — **tanpa nilai** (`avgCost` 0) | semua |
+| `reject` | barang reject — **tanpa nilai** | semua |
 
 **Mutasi** — append-only, tidak bisa diedit/dihapus:
 `number, date, type, partId, branchId, store, qty (+/−), unitCost, value, balanceAfter,
@@ -28,19 +28,26 @@ userId, note`.
 `type`: `OPENING`, `PURCHASE_IN`, `SALES_OUT`, `RETURN_IN`, `PROD_ISSUE`, `PROD_RECEIPT`,
 `TRANSFER_OUT`, `TRANSFER_IN`, `ADJUST` (opname), `MANUAL_IN`, `MANUAL_OUT`, `SCRAP`.
 
-**Aturan nilai (moving average)**
-- Masuk dengan harga: `avgCost baru = (nilai lama + qty × harga) ÷ (qty lama + qty)`.
-- Keluar: memakai `avgCost` saat itu; `avgCost` tidak berubah.
-- Transfer: keluar dari pengirim pada avgCost pengirim, masuk ke penerima dengan harga yang sama.
+**Aturan nilai — satu harga untuk semua cabang**
+- **Harga Inventory perusahaan** (`Part.avgPrice`) adalah satu-satunya harga stok, sama di semua
+  cabang. Harga ini patokan untuk barang yang dijual / di-invoice (Quotation, SO, invoice, HPP
+  Engineering, perbandingan harga PO).
+- Harga hanya berubah saat **barang masuk berharga di pusat** (pembelian / barang masuk manual
+  dari supplier di Jakarta), dengan rata-rata bergerak atas qty seluruh perusahaan:
+  `avgPrice baru = (qty total × avgPrice + qty masuk × harga) ÷ (qty total + qty masuk)`
+  (qty total = `stock` + `wip` + `fg` semua cabang; `reject` tidak dihitung).
+- Keluar, transfer, retur, opname: memakai `avgPrice` saat itu, tidak mengubahnya.
 - Reject: qty bertambah di `reject`, nilai 0.
 - Stok tidak boleh minus (409 `insufficient_stock`).
-- **Harga patokan = harga Inventory perusahaan** (`Part.avgPrice`): rata-rata tertimbang dari
-  avgCost semua cabang (`stock` + `fg`), diperbarui "server" setiap mutasi. Harga inilah yang
-  tampil di daftar Inventory dan dipakai modul lain sebagai harga acuan (Quotation, HPP
-  Engineering, perbandingan harga PO). avgCost per cabang tetap dihitung dan tampil di detail part.
-- **Qty selalu per cabang**: tiap cabang punya saldo sendiri; total perusahaan hanya penjumlahan
-  untuk tampilan.
-- `Part.lastBuyPrice` diperbarui oleh `PURCHASE_IN`.
+- `Part.lastBuyPrice` diperbarui oleh barang masuk berharga.
+
+**Pembelian hanya lewat pusat**
+- Purchasing dan Accounting hanya ada di kantor pusat (Jakarta). Barang dari supplier hanya
+  boleh masuk di cabang Jakarta (`PURCHASE_IN` / barang masuk manual dari supplier ditolak 422 di
+  cabang lain).
+- Cabang Surabaya & Medan mendapat barang lewat **transfer dari Jakarta** (atau cabang lain).
+  Barang masuk manual di cabang hanya untuk asal "lainnya" (koreksi, temuan) dan memakai harga
+  Inventory — tanpa input harga.
 
 ## Cakupan — layar
 
@@ -48,7 +55,7 @@ Menu baru **"Gudang"** (setelah Master data):
 
 ### A. Inventory — `/inventory` (P-02) · semua peran (`inventory.stock.read`)
 - Tabel per part: kode, nama, kategori, satuan, **qty per cabang** (Jakarta | Surabaya | Medan),
-  total qty, **harga patokan** (`Part.avgPrice`), nilai, indikator **di bawah minimum** (per
+  total qty, **harga Inventory** (`Part.avgPrice`), nilai, indikator **di bawah minimum** (per
   cabang, dari `minQty`).
 - Tab store: **Semua · Stock · Finish Good (WIP + FG) · Reject**.
 - Filter cabang (default cabang user; Superadmin "Semua"), kategori, "di bawah minimum".
@@ -59,7 +66,7 @@ Menu baru **"Gudang"** (setelah Master data):
 
 ### B. Detail part — `/inventory/:partId` (P-04)
 - Header: kode, nama, kategori, satuan, avgPrice, harga jual, gambar.
-- Saldo per cabang × store (qty, avgCost, nilai, minimum). Di baris cabang lain ada tombol
+- Saldo per cabang × store (qty, nilai dengan harga Inventory, minimum). Di baris cabang lain ada tombol
   **Minta transfer** (Warehouse) → form transfer terisi.
 - **Riwayat** (timeline + tabel): tanggal, jenis, nomor dokumen, dari/ke, qty ±, harga, saldo
   setelahnya, oleh siapa. Filter cabang/jenis/rentang tanggal. Pertama masuk & terakhir keluar
@@ -70,7 +77,8 @@ Menu baru **"Gudang"** (setelah Master data):
   atau detail part.
 - Tombol **Barang masuk** / **Barang keluar** → form: cabang (terkunci ke cabang user kecuali
   Superadmin), store, tujuan/asal (customer, supplier, produksi, lainnya + nama), tanggal,
-  baris part (part, qty, harga — harga wajib untuk masuk, otomatis avgCost untuk keluar),
+  baris part (part, qty, harga — harga hanya diisi untuk masuk dari supplier di Jakarta; selain itu
+  otomatis harga Inventory),
   catatan. Nomor dari penomoran baru `stockMovement`.
 - Keluar ke customer / masuk dari supplier ditandai `counterparty`, jadi Accounting (010) bisa
   membaca dan membuat draft AR/AP dari mutasi ini.
@@ -141,17 +149,19 @@ POST /warehouse/opnames/{id}/start | review | post | cancel
 
 ## Kriteria selesai
 - [ ] Inventory menampilkan qty per cabang & store, nilai, dan tanda di bawah minimum
-- [ ] Detail part menampilkan saldo + riwayat lengkap; avgCost berubah sesuai rumus setelah barang masuk
+- [ ] Detail part menampilkan saldo + riwayat lengkap; harga Inventory berubah sesuai rumus setelah barang masuk dari supplier
 - [ ] Barang keluar melebihi stok ditolak 409 dengan pesan jelas
 - [ ] Transfer: request → approve (asal berkurang) → terima (tujuan bertambah); batal mengembalikan stok
 - [ ] Gudang Surabaya tidak bisa approve transfer milik Jakarta (403)
 - [ ] Opname: buat → hitung → review selisih → posting menghasilkan ADJUST; lembar & berita acara bisa dicetak
-- [ ] `Part.avgPrice` di Master ikut berubah setelah mutasi
+- [ ] Barang masuk dari supplier di Surabaya/Medan ditolak (pembelian hanya lewat pusat)
 - [ ] Semua teks en + id; `pnpm check` lolos
 
 ## Keputusan (2026-10-05)
-- Harga rata-rata dihitung per cabang; harga patokan untuk seluruh sistem = harga Inventory
-  perusahaan (rata-rata tertimbang semua cabang). Qty terpisah per cabang.
+- Satu harga untuk semua cabang: harga Inventory perusahaan, tanpa rata-rata per cabang; jadi
+  patokan untuk barang yang dijual / di-invoice. Qty terpisah per cabang.
+- Purchasing & Accounting hanya di pusat; semua permintaan & pembelian lewat pusat, cabang diisi
+  lewat transfer.
 - Transfer: stok asal berkurang saat Approve, tujuan bertambah saat Received.
 - Opname tanpa bekukan gudang; selisih terhadap qty saat posting + peringatan.
 - Layar tugas gudang dibangun bersama modul pemiliknya. Tidak ada stok per lokasi/rak.
