@@ -217,7 +217,6 @@ function seedOrders(quotations: QuotationRow[], act: (at: Date, userId: string, 
   const code = (branchId: string) => branches.find(branchId)?.code ?? "";
   const whOf: Record<string, string> = { [BRANCH_JAKARTA]: "u-wh-jakarta", [BRANCH_SURABAYA]: "u-wh-surabaya", [BRANCH_MEDAN]: "u-wh-medan" };
   const nameOf = (id: string) => users.find(id)?.name ?? id;
-  const daysAgo = (iso: string) => Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000);
   const shipTo = (customerId: string) => {
     const c = customers.find(customerId);
     return [c?.address, c?.city].filter(Boolean).join(", ");
