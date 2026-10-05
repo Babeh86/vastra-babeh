@@ -7,6 +7,7 @@ import { demoUsers } from "./users";
 import { masterHandlers } from "./master";
 import { settingsHandlers } from "./settings.mock";
 import { warehouseHandlers } from "./inventory";
+import { salesHandlers } from "./sales";
 import { mfgHandlers } from "./mfg.mock";
 // new:module imports
 
@@ -18,6 +19,7 @@ export function startMocks(basePath: string) {
       ...masterHandlers(base),
       ...settingsHandlers(base),
       ...warehouseHandlers(base),
+      ...salesHandlers(base),
       ...mfgHandlers(base),
       // new:module handlers
     ],

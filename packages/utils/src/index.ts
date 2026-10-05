@@ -8,3 +8,4 @@ export * from "./contrast";
 export * from "./csv";
 export * from "./usePdfPrint";
 export * from "./docNumber";
+export * from "./quotationMath";

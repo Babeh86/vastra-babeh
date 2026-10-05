@@ -142,11 +142,11 @@ POST   /sales/price-requests/{id}/quote              → 201 Quotation (Engineer
   email sungguhan, tanda tangan digital, multi mata uang.
 
 ## Kriteria selesai
-- [ ] Quotation Customer: part (dengan Ready/Indent), jasa, custom; hitungan diskon & PPN benar
-- [ ] Diskon > 5% oleh Sales → Waiting Approval → disetujui Sales Manager; Manager > 15% ditolak
-- [ ] Kirim → pratinjau PDF + `mailto:` ke email customer, status Negotiation
-- [ ] Revisi dari Negotiation menghasilkan nomor -R1 dan revisi lama bisa dibandingkan
-- [ ] Close wajib PO; Lost wajib alasan; Draft bisa dihapus, lainnya tidak
-- [ ] Price request → (seed Estimated) → Proceed to Quotation membuat quotation Engineering
-- [ ] Sales hanya melihat quotation miliknya
-- [ ] Semua teks en + id; `pnpm check` lolos
+- [x] Quotation Customer: part (dengan Ready/Indent), jasa, custom; hitungan diskon & PPN benar
+- [x] Diskon > 5% oleh Sales → Waiting Approval → disetujui Sales Manager; Manager > 15% ditolak
+- [x] Kirim → pratinjau PDF + `mailto:` ke email customer, status Negotiation
+- [x] Revisi dari Negotiation menghasilkan nomor -R1 dan revisi lama bisa dibandingkan
+- [x] Close wajib PO; Lost wajib alasan; Draft bisa dihapus, lainnya tidak
+- [x] Price request → (seed Estimated) → Proceed to Quotation membuat quotation Engineering
+- [x] Sales hanya melihat quotation miliknya
+- [x] Semua teks en + id; `pnpm check` lolos

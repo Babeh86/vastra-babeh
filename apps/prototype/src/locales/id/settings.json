@@ -63,7 +63,8 @@
       "stockTransfer": "Transfer Stok",
       "stockOpname": "Stock Opname",
       "stockMovement": "Mutasi Stok (masuk/keluar)",
-      "invoice": "Invoice"
+      "invoice": "Invoice",
+      "priceRequest": "Permintaan Estimasi Harga"
     }
   },
   "sales": {

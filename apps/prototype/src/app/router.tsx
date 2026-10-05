@@ -26,6 +26,9 @@ const UsersPage = page(() => import("../features/master/pages/UsersPage"), "User
 const RolesPage = page(() => import("../features/master/pages/RolesPage"), "RolesPage");
 const ReferencesPage = page(() => import("../features/master/pages/ReferencesPage"), "ReferencesPage");
 const SettingsPage = page(() => import("../features/settings/pages/SettingsPage"), "SettingsPage");
+const QuotationsPage = page(() => import("../features/sales/pages/QuotationsPage"), "QuotationsPage");
+const QuotationPage = page(() => import("../features/sales/pages/QuotationPage"), "QuotationPage");
+const PriceRequestsPage = page(() => import("../features/sales/pages/PriceRequestsPage"), "PriceRequestsPage");
 const InventoryPage = page(() => import("../features/inventory/pages/InventoryPage"), "InventoryPage");
 const InventoryItemPage = page(() => import("../features/inventory/pages/InventoryItemPage"), "InventoryItemPage");
 const MovementsPage = page(() => import("../features/warehouse/pages/MovementsPage"), "MovementsPage");
@@ -80,6 +83,12 @@ export function AppRouter() {
           <Route path="references" element={<ReferencesPage />} />
         </Route>
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="sales">
+          <Route path="quotations" element={<QuotationsPage />} />
+          <Route path="quotations/new" element={<QuotationPage />} />
+          <Route path="quotations/:id" element={<QuotationPage />} />
+          <Route path="price-requests" element={<PriceRequestsPage />} />
+        </Route>
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="inventory/:partId" element={<InventoryItemPage />} />
         <Route path="warehouse">

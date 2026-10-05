@@ -63,7 +63,8 @@
       "stockTransfer": "Stock Transfer",
       "stockOpname": "Stock Opname",
       "stockMovement": "Stock Movement (in/out)",
-      "invoice": "Invoice"
+      "invoice": "Invoice",
+      "priceRequest": "Price Request"
     }
   },
   "sales": {

@@ -27,7 +27,10 @@
     "inventory": "Inventory",
     "movements": "Goods in/out",
     "transfers": "Stock transfers",
-    "opname": "Stock counts"
+    "opname": "Stock counts",
+    "salesGroup": "Sales",
+    "quotations": "Quotations",
+    "priceRequests": "Price requests"
   },
   "home": {
     "greeting": "Hello, {{name}}",

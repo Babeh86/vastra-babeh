@@ -6,13 +6,21 @@
  */
 import type { ReactNode } from "react";
 import type { NavigationGroup } from "@ozwals/module-sdk";
-import { ArrowsDownUp, ArrowsLeftRight, Buildings, ClipboardText, Warehouse, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
+import { FileText, Calculator, ArrowsDownUp, ArrowsLeftRight, Buildings, ClipboardText, Warehouse, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
 
 export const navGroups: NavigationGroup[] = [
   {
     id: "workspace",
     label: "app:nav.workspace",
     sections: [{ id: "home", label: "app:nav.home", path: "/", icon: "SquaresFour" }],
+  },
+  {
+    id: "sales",
+    label: "app:nav.salesGroup",
+    sections: [
+      { id: "quotations", label: "app:nav.quotations", path: "/sales/quotations", icon: "FileText", permission: "sales.quotation.read" },
+      { id: "price-requests", label: "app:nav.priceRequests", path: "/sales/price-requests", icon: "Calculator", permission: ["sales.quotation.read", "engineering.request.read"] },
+    ],
   },
   {
     id: "master",
@@ -64,7 +72,7 @@ export const navGroups: NavigationGroup[] = [
   },
 ];
 
-const icons: Record<string, Icon> = { ArrowsDownUp, ArrowsLeftRight, Warehouse, Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
+const icons: Record<string, Icon> = { FileText, Calculator, ArrowsDownUp, ArrowsLeftRight, Warehouse, Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
 
 export function navIcon(name: string | undefined): Icon {
   return (name && icons[name]) || Question;
