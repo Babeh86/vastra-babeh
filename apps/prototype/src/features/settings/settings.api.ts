@@ -1,0 +1,92 @@
+/**
+ * KONTRAK + CLIENT Pengaturan. Tiap bagian satu dokumen:
+ *
+ *   GET/PUT /settings/company      CompanyProfile        · kop surat
+ *   GET/PUT /settings/numbering    NumberingRule[]       · pola per jenis dokumen
+ *   POST    /settings/numbering/{docType}/next → { number }  · menerbitkan nomor berikutnya (dipakai modul lain)
+ *   GET/PUT /settings/sales        SalesSettings         · batas diskon, target
+ *   GET/PUT /settings/ppic         PpicSettings
+ *   GET/PUT /settings/engineering  EngineeringSettings   · default % indirect cost
+ *   GET/PUT /settings/accounting   AccountingSettings    · reminder jatuh tempo
+ *
+ *   GET boleh semua user yang masuk (modul lain membacanya); PUT butuh `settings.config.manage`.
+ *   Persentase & uang = string desimal.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ResetPeriod } from "@ozwals/utils";
+import { client } from "@/core/api";
+
+export type CompanyProfile = {
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  npwp: string;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  /** data URL gambar kecil, atau kosong. */
+  logoUrl: string;
+};
+
+export const DOC_TYPES = [
+  "quotation", "salesOrder", "purchaseRequest", "purchaseOrder", "deliveryNote", "salesReturn", "workOrder",
+  "batch", "pickingSlip", "storageSlip", "stockTransfer", "stockOpname", "invoice",
+] as const;
+export type DocType = (typeof DOC_TYPES)[number];
+
+export type NumberingRule = { docType: DocType; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
+
+export type SalesSettings = {
+  maxDiscountSalesPct: string;
+  maxDiscountManagerPct: string;
+  monthlyTargetTotal: string;
+  /** Target per user sales. */
+  targets: { userId: string; amount: string }[];
+};
+
+export type PpicSettings = {
+  hoursPerShift: number;
+  shiftsPerDay: number;
+  workDaysPerMonth: number;
+  defaultScrapPct: string;
+  grossMethod: "multiply" | "yield";
+  defaultSafetyStock: string;
+  allowancePct: string;
+};
+
+export type EngineeringSettings = { overheadPct: string; adminPct: string; depreciationPct: string; safetyPct: string; maintenancePct: string };
+
+export type AccountingSettings = {
+  /** Hari relatif terhadap jatuh tempo; negatif = sebelum. */
+  reminderDays: number[];
+  defaultTermDays: number;
+};
+
+export type SettingsMap = {
+  company: CompanyProfile;
+  numbering: NumberingRule[];
+  sales: SalesSettings;
+  ppic: PpicSettings;
+  engineering: EngineeringSettings;
+  accounting: AccountingSettings;
+};
+export type SettingsSection = keyof SettingsMap;
+
+export const getSettings = <K extends SettingsSection>(section: K) => client.get<SettingsMap[K]>(`/settings/${section}`);
+export const putSettings = <K extends SettingsSection>(section: K, body: SettingsMap[K]) => client.put<SettingsMap[K]>(`/settings/${section}`, body);
+export const nextDocNumber = (docType: DocType) => client.post<{ number: string }>(`/settings/numbering/${docType}/next`, {});
+
+export const settingsKey = (section: SettingsSection) => ["settings", section] as const;
+
+export function useSettings<K extends SettingsSection>(section: K) {
+  return useQuery({ queryKey: settingsKey(section), queryFn: () => getSettings(section), staleTime: 60_000 });
+}
+
+export function useSaveSettings<K extends SettingsSection>(section: K) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SettingsMap[K]) => putSettings(section, body),
+    onSuccess: (data) => qc.setQueryData(settingsKey(section), data),
+  });
+}

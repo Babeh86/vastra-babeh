@@ -1,0 +1,78 @@
+{
+  "title": "Pengaturan",
+  "save": "Simpan",
+  "saved": "Pengaturan disimpan",
+  "readOnly": "Anda hanya bisa melihat. Perubahan pengaturan dilakukan oleh Superadmin.",
+  "sections": { "company": "Profil perusahaan", "numbering": "Penomoran", "sales": "Penjualan", "ppic": "PPIC", "engineering": "Engineering", "accounting": "Akuntansi" },
+  "errors": { "required": "Wajib diisi", "numberInvalid": "Angka tidak valid", "emailInvalid": "Email tidak valid", "patternSeq": "Pola harus memuat {SEQ:n}", "reminderDays": "Isi angka dipisah koma, mis. -7, -3, 0" },
+  "company": {
+    "identity": "Identitas",
+    "name": "Nama perusahaan",
+    "npwp": "NPWP",
+    "address": "Alamat",
+    "phone": "Telepon",
+    "email": "Email",
+    "logo": "Logo",
+    "logoHint": "Tampil di kop surat quotation, surat jalan, PO, dan invoice.",
+    "noLogo": "Tanpa logo",
+    "pickLogo": "Pilih gambar…",
+    "removeLogo": "Hapus logo",
+    "bank": "Rekening bank",
+    "bankName": "Nama bank",
+    "bankAccount": "Nomor rekening",
+    "bankHolder": "Atas nama"
+  },
+  "numbering": {
+    "title": "Pola nomor dokumen",
+    "hint": "Nomor diterbitkan otomatis oleh sistem; yang Anda atur hanya polanya.",
+    "docType": "Dokumen",
+    "pattern": "Pola",
+    "reset": "Reset urutan",
+    "nextSeq": "Urutan berikutnya",
+    "preview": "Pratinjau",
+    "tokens": "Token: {YYYY} tahun · {YY} dua digit tahun · {MM} bulan · {BRANCH} kode cabang · {SEQ:4} urutan dengan 4 digit.",
+    "period": { "none": "Tidak pernah", "month": "Tiap bulan", "year": "Tiap tahun" },
+    "types": {
+      "quotation": "Quotation", "salesOrder": "Sales Order", "purchaseRequest": "Purchase Request", "purchaseOrder": "Purchase Order", "deliveryNote": "Surat Jalan",
+      "salesReturn": "Retur Penjualan", "workOrder": "Work Order", "batch": "Batch / Workstation", "pickingSlip": "Bon Pengambilan Barang", "storageSlip": "Bon Penyimpanan Barang",
+      "stockTransfer": "Transfer Stok", "stockOpname": "Stock Opname", "invoice": "Invoice"
+    }
+  },
+  "sales": {
+    "discount": "Batas diskon",
+    "discountHint": "Diskon di atas batas Sales butuh persetujuan Sales Manager; Sales Manager tidak boleh melebihi batasnya sendiri.",
+    "maxDiscountSales": "Diskon maks. Sales",
+    "maxDiscountManager": "Diskon maks. Sales Manager",
+    "target": "Target penjualan per bulan",
+    "targetHint": "Dipakai dashboard untuk membandingkan target vs Sales Order.",
+    "monthlyTargetTotal": "Target total perusahaan"
+  },
+  "ppic": {
+    "capacity": "Kapasitas kerja",
+    "hoursPerShift": "Jam efektif per shift",
+    "shiftsPerDay": "Shift per hari",
+    "workDaysPerMonth": "Hari kerja per bulan",
+    "material": "Material & BOM",
+    "defaultScrapPct": "Scrap default",
+    "grossMethod": "Metode gross qty",
+    "grossMultiply": "Kali: Net × (1 + scrap)",
+    "grossYield": "Yield: Net ÷ (1 − scrap)",
+    "defaultSafetyStock": "Safety stock default",
+    "allowancePct": "Allowance waktu standar"
+  },
+  "engineering": {
+    "indirect": "Default biaya tidak langsung (% dari Total 1)",
+    "indirectHint": "Nilai awal di form estimasi HPP; Engineering tetap bisa mengubahnya per estimasi.",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depresiasi",
+    "safetyPct": "Safety factor",
+    "maintenancePct": "Maintenance"
+  },
+  "accounting": {
+    "reminder": "Pengingat jatuh tempo",
+    "reminderHint": "Hari relatif terhadap jatuh tempo; negatif = sebelum, 0 = hari-H, positif = sesudah.",
+    "reminderDays": "Interval pengingat (hari)",
+    "defaultTermDays": "Termin default (hari)"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Simpan",
+    "select": "— pilih —",
+    "export": "Ekspor CSV",
+    "import": "Impor CSV",
+    "importPick": "Pilih berkas CSV (baris pertama = nama kolom)",
+    "importEmpty": "Berkas kosong atau tidak terbaca.",
+    "importResult": "{{ok}} baris masuk, {{failed}} gagal",
+    "days_one": "{{count}} hari",
+    "days_other": "{{count}} hari",
+    "daysSuffix": "hari",
+    "cards": { "total": "Total", "active": "Aktif" },
+    "filter": { "all": "Semua" },
+    "status": { "aktif": "Aktif", "nonaktif": "Nonaktif" },
+    "columns": { "code": "Kode", "name": "Nama", "status": "Status" },
+    "actions": { "menu": "Aksi", "edit": "Ubah", "delete": "Hapus" },
+    "empty": { "description": "Belum ada data. Tambahkan yang pertama atau impor dari CSV." },
+    "delete": { "title": "Hapus data ini?", "description": "{{name}} akan dihapus permanen." },
+    "toast": { "created": "Data ditambahkan", "updated": "Perubahan disimpan", "deleted": "Data dihapus" }
+  },
+  "errors": { "required": "Wajib diisi", "emailInvalid": "Email tidak valid", "numberInvalid": "Angka tidak valid" },
+  "parts": {
+    "title": "Part",
+    "new": "Part baru",
+    "edit": "Ubah part",
+    "importTitle": "Impor part dari CSV",
+    "importUnknownCategory": "Kategori {{code}} tidak dikenal",
+    "importUnknownUom": "Satuan {{code}} tidak dikenal",
+    "avgPriceHint": "harga rata-rata dihitung dari pergerakan stok",
+    "empty": { "title": "Belum ada part" },
+    "columns": { "code": "Kode", "name": "Nama", "uom": "Satuan", "avgPrice": "Harga rata-rata", "sellPrice": "Harga jual", "leadTime": "Lead time" },
+    "fields": {
+      "code": "Kode part", "name": "Nama part", "category": "Kategori", "uom": "Satuan", "material": "Jenis material", "mainSupplier": "Supplier utama",
+      "lastBuyPrice": "Harga beli terakhir", "avgPrice": "Harga rata-rata", "sellPrice": "Harga jual", "leadTimeDays": "Lead time", "minQty": "Qty minimum per cabang"
+    }
+  },
+  "services": {
+    "title": "Jasa",
+    "new": "Jasa baru",
+    "edit": "Ubah jasa",
+    "empty": { "title": "Belum ada jasa" },
+    "columns": { "code": "Kode", "name": "Nama jasa", "uom": "Satuan", "price": "Harga" },
+    "fields": { "code": "Kode jasa", "name": "Nama jasa", "uom": "Satuan", "price": "Harga" }
+  },
+  "partners": {
+    "columns": { "city": "Kota", "paymentTerm": "Termin" },
+    "fields": { "npwp": "NPWP", "address": "Alamat", "phone": "Telepon", "email": "Email", "contactName": "Nama kontak", "paymentTermDays": "Termin pembayaran" }
+  },
+  "customers": {
+    "title": "Pelanggan",
+    "new": "Pelanggan baru",
+    "edit": "Ubah pelanggan",
+    "importTitle": "Impor pelanggan dari CSV",
+    "empty": { "title": "Belum ada pelanggan" },
+    "fields": { "creditLimit": "Limit kredit" }
+  },
+  "suppliers": {
+    "title": "Supplier",
+    "new": "Supplier baru",
+    "edit": "Ubah supplier",
+    "importTitle": "Impor supplier dari CSV",
+    "empty": { "title": "Belum ada supplier" },
+    "fields": { "leadTimeDays": "Lead time" }
+  },
+  "machines": {
+    "title": "Mesin & Workstation",
+    "new": "Mesin baru",
+    "edit": "Ubah mesin",
+    "hoursSuffix": "jam",
+    "capacityValue": "{{hours}} jam/bulan",
+    "empty": { "title": "Belum ada mesin" },
+    "type": { "machine": "Mesin", "workstation": "Workstation" },
+    "columns": { "capacity": "Kapasitas" },
+    "fields": { "type": "Jenis", "branch": "Cabang (produksi)", "hoursPerDay": "Jam kerja/hari", "workDaysPerMonth": "Hari kerja/bulan", "oeePct": "OEE", "hourlyRate": "Tarif/jam" }
+  },
+  "branches": {
+    "title": "Cabang & Lokasi",
+    "new": "Cabang baru",
+    "edit": "Ubah cabang",
+    "production": "Produksi",
+    "addLocation": "Tambah lokasi",
+    "noLocations": "Belum ada lokasi (rak/area) di cabang ini.",
+    "empty": { "title": "Belum ada cabang" },
+    "columns": { "locations": "Lokasi" },
+    "fields": { "address": "Alamat", "isProduction": "Cabang produksi", "isProductionHint": "PPIC, Production, dan gudang FG hanya ada di cabang produksi.", "locationCode": "Kode lokasi", "locationName": "Nama lokasi" }
+  },
+  "users": {
+    "title": "User",
+    "new": "User baru",
+    "edit": "Ubah user",
+    "allBranches": "Semua cabang",
+    "passwordKeep": "Kosongkan bila tidak diubah.",
+    "empty": { "title": "Belum ada user" },
+    "fields": { "email": "Email", "role": "Peran", "branch": "Cabang", "password": "Kata sandi" }
+  },
+  "roles": {
+    "title": "Peran & Izin",
+    "new": "Peran baru",
+    "edit": "Ubah peran",
+    "builtIn": "Bawaan",
+    "all": "Semua",
+    "grantAll": "Beri semua izin (Superadmin)",
+    "empty": { "title": "Belum ada peran" },
+    "columns": { "permissions": "Izin" },
+    "domains": {
+      "dashboard": "Dashboard", "master": "Master data", "settings": "Pengaturan", "sales": "Penjualan", "purchase": "Pembelian", "engineering": "Engineering",
+      "ppic": "PPIC", "production": "Produksi", "warehouse": "Gudang", "inventory": "Inventory", "accounting": "Akuntansi", "mfg": "Manufaktur (template)"
+    }
+  },
+  "references": {
+    "uom": { "title": "Satuan", "new": "Satuan baru", "edit": "Ubah satuan", "empty": { "title": "Belum ada satuan" } },
+    "categories": { "title": "Kategori part", "new": "Kategori baru", "edit": "Ubah kategori", "empty": { "title": "Belum ada kategori" } },
+    "materials": { "title": "Jenis material", "new": "Material baru", "edit": "Ubah material", "empty": { "title": "Belum ada material" } }
+  }
+}

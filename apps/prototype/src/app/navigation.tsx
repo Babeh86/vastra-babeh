@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import type { NavigationGroup } from "@ozwals/module-sdk";
-import { ClipboardText, Factory, Folders, Flask, Gauge, Palette, SealCheck, SquaresFour, Television, UsersThree, Question, type Icon } from "@phosphor-icons/react";
+import { Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
 
 export const navGroups: NavigationGroup[] = [
   {
@@ -18,9 +18,22 @@ export const navGroups: NavigationGroup[] = [
     id: "master",
     label: "app:nav.master",
     sections: [
-      { id: "customers", label: "app:nav.customers", path: "/customers", icon: "UsersThree", permission: "sales.customer.read" },
+      { id: "parts", label: "app:nav.parts", path: "/master/parts", icon: "Package", permission: "master.part.read" },
+      { id: "services", label: "app:nav.services", path: "/master/services", icon: "Wrench", permission: "master.service.read" },
+      { id: "customers", label: "app:nav.customers", path: "/master/customers", icon: "UsersThree", permission: "master.customer.read" },
+      { id: "suppliers", label: "app:nav.suppliers", path: "/master/suppliers", icon: "Truck", permission: "master.supplier.read" },
+      { id: "machines", label: "app:nav.machines", path: "/master/machines", icon: "Cpu", permission: "master.machine.read" },
+      { id: "branches", label: "app:nav.branches", path: "/master/branches", icon: "Buildings", permission: "master.branch.read" },
+      { id: "users", label: "app:nav.users", path: "/master/users", icon: "UserCircle", permission: "master.user.read" },
+      { id: "roles", label: "app:nav.roles", path: "/master/roles", icon: "ShieldCheck", permission: "master.role.read" },
+      { id: "references", label: "app:nav.references", path: "/master/references", icon: "ListBullets", permission: "master.reference.read" },
       // new:module nav
     ],
+  },
+  {
+    id: "settings",
+    label: "app:nav.settingsGroup",
+    sections: [{ id: "settings", label: "app:nav.settings", path: "/settings", icon: "GearSix", permission: "settings.config.manage" }],
   },
   {
     id: "manufacturing",
@@ -41,7 +54,7 @@ export const navGroups: NavigationGroup[] = [
   },
 ];
 
-const icons: Record<string, Icon> = { ClipboardText, Factory, Folders, Flask, Gauge, Palette, SealCheck, SquaresFour, Television, UsersThree };
+const icons: Record<string, Icon> = { Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
 
 export function navIcon(name: string | undefined): Icon {
   return (name && icons[name]) || Question;

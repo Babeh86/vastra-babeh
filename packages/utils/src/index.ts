@@ -7,3 +7,4 @@ export * from "./decimalMath";
 export * from "./contrast";
 export * from "./csv";
 export * from "./usePdfPrint";
+export * from "./docNumber";

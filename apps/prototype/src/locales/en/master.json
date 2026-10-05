@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Save",
+    "select": "— select —",
+    "export": "Export CSV",
+    "import": "Import CSV",
+    "importPick": "Choose a CSV file (first row = column names)",
+    "importEmpty": "The file is empty or unreadable.",
+    "importResult": "{{ok}} rows imported, {{failed}} failed",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "daysSuffix": "days",
+    "cards": { "total": "Total", "active": "Active" },
+    "filter": { "all": "All" },
+    "status": { "aktif": "Active", "nonaktif": "Inactive" },
+    "columns": { "code": "Code", "name": "Name", "status": "Status" },
+    "actions": { "menu": "Actions", "edit": "Edit", "delete": "Delete" },
+    "empty": { "description": "No data yet. Add the first one or import from CSV." },
+    "delete": { "title": "Delete this record?", "description": "{{name}} will be permanently deleted." },
+    "toast": { "created": "Record added", "updated": "Changes saved", "deleted": "Record deleted" }
+  },
+  "errors": { "required": "Required", "emailInvalid": "Invalid email", "numberInvalid": "Invalid number" },
+  "parts": {
+    "title": "Parts",
+    "new": "New part",
+    "edit": "Edit part",
+    "importTitle": "Import parts from CSV",
+    "importUnknownCategory": "Unknown category {{code}}",
+    "importUnknownUom": "Unknown unit {{code}}",
+    "avgPriceHint": "average price is computed from stock movements",
+    "empty": { "title": "No parts yet" },
+    "columns": { "code": "Code", "name": "Name", "uom": "Unit", "avgPrice": "Average price", "sellPrice": "Sell price", "leadTime": "Lead time" },
+    "fields": {
+      "code": "Part code", "name": "Part name", "category": "Category", "uom": "Unit", "material": "Material", "mainSupplier": "Main supplier",
+      "lastBuyPrice": "Last purchase price", "avgPrice": "Average price", "sellPrice": "Sell price", "leadTimeDays": "Lead time", "minQty": "Minimum qty per branch"
+    }
+  },
+  "services": {
+    "title": "Services",
+    "new": "New service",
+    "edit": "Edit service",
+    "empty": { "title": "No services yet" },
+    "columns": { "code": "Code", "name": "Service", "uom": "Unit", "price": "Price" },
+    "fields": { "code": "Service code", "name": "Service name", "uom": "Unit", "price": "Price" }
+  },
+  "partners": {
+    "columns": { "city": "City", "paymentTerm": "Term" },
+    "fields": { "npwp": "Tax ID (NPWP)", "address": "Address", "phone": "Phone", "email": "Email", "contactName": "Contact name", "paymentTermDays": "Payment term" }
+  },
+  "customers": {
+    "title": "Customers",
+    "new": "New customer",
+    "edit": "Edit customer",
+    "importTitle": "Import customers from CSV",
+    "empty": { "title": "No customers yet" },
+    "fields": { "creditLimit": "Credit limit" }
+  },
+  "suppliers": {
+    "title": "Suppliers",
+    "new": "New supplier",
+    "edit": "Edit supplier",
+    "importTitle": "Import suppliers from CSV",
+    "empty": { "title": "No suppliers yet" },
+    "fields": { "leadTimeDays": "Lead time" }
+  },
+  "machines": {
+    "title": "Machines & Workstations",
+    "new": "New machine",
+    "edit": "Edit machine",
+    "hoursSuffix": "hours",
+    "capacityValue": "{{hours}} h/month",
+    "empty": { "title": "No machines yet" },
+    "type": { "machine": "Machine", "workstation": "Workstation" },
+    "columns": { "capacity": "Capacity" },
+    "fields": { "type": "Type", "branch": "Branch (production)", "hoursPerDay": "Hours per day", "workDaysPerMonth": "Work days per month", "oeePct": "OEE", "hourlyRate": "Hourly rate" }
+  },
+  "branches": {
+    "title": "Branches & Locations",
+    "new": "New branch",
+    "edit": "Edit branch",
+    "production": "Production",
+    "addLocation": "Add location",
+    "noLocations": "No locations (racks/areas) in this branch yet.",
+    "empty": { "title": "No branches yet" },
+    "columns": { "locations": "Locations" },
+    "fields": { "address": "Address", "isProduction": "Production branch", "isProductionHint": "PPIC, Production and the FG warehouse exist only at the production branch.", "locationCode": "Location code", "locationName": "Location name" }
+  },
+  "users": {
+    "title": "Users",
+    "new": "New user",
+    "edit": "Edit user",
+    "allBranches": "All branches",
+    "passwordKeep": "Leave blank to keep the current password.",
+    "empty": { "title": "No users yet" },
+    "fields": { "email": "Email", "role": "Role", "branch": "Branch", "password": "Password" }
+  },
+  "roles": {
+    "title": "Roles & Permissions",
+    "new": "New role",
+    "edit": "Edit role",
+    "builtIn": "Built-in",
+    "all": "All",
+    "grantAll": "Grant every permission (Superadmin)",
+    "empty": { "title": "No roles yet" },
+    "columns": { "permissions": "Permissions" },
+    "domains": {
+      "dashboard": "Dashboard", "master": "Master data", "settings": "Settings", "sales": "Sales", "purchase": "Purchase", "engineering": "Engineering",
+      "ppic": "PPIC", "production": "Production", "warehouse": "Warehouse", "inventory": "Inventory", "accounting": "Accounting", "mfg": "Manufacturing (template)"
+    }
+  },
+  "references": {
+    "uom": { "title": "Units", "new": "New unit", "edit": "Edit unit", "empty": { "title": "No units yet" } },
+    "categories": { "title": "Part categories", "new": "New category", "edit": "Edit category", "empty": { "title": "No categories yet" } },
+    "materials": { "title": "Materials", "new": "New material", "edit": "Edit material", "empty": { "title": "No materials yet" } }
+  }
+}

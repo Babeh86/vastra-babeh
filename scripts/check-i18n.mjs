@@ -9,8 +9,9 @@
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, basename } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LOCALES = join(ROOT, "apps/prototype/src/locales");
 const LANGS = ["en", "id"];
 const SCAN = ["apps/prototype/src", "packages/ui/src", "packages/platform-ui/src"];

@@ -12,7 +12,17 @@
     "mfgQuality": "Quality control",
     "mfgBatch": "Batch & lot",
     "developer": "Pengembang",
-    "gallery": "Galeri komponen"
+    "gallery": "Galeri komponen",
+    "parts": "Part",
+    "services": "Jasa",
+    "suppliers": "Supplier",
+    "machines": "Mesin & Workstation",
+    "branches": "Cabang & Lokasi",
+    "users": "User",
+    "roles": "Peran & Izin",
+    "references": "Referensi",
+    "settingsGroup": "Pengaturan",
+    "settings": "Pengaturan"
   },
   "home": {
     "greeting": "Halo, {{name}}",
@@ -29,20 +39,56 @@
   },
   "demo": {
     "admin": {
-      "label": "Admin",
-      "desc": "Semua akses"
+      "label": "Superadmin",
+      "desc": "Kendali penuh sistem"
     },
     "sales": {
       "label": "Sales",
-      "desc": "Hanya melihat data pelanggan"
+      "desc": "Quotation, SO, pengiriman, retur"
     },
-    "operator": {
-      "label": "Operator produksi",
-      "desc": "Terminal operator, kitting, lapor hasil"
+    "salesmgr": {
+      "label": "Sales Manager",
+      "desc": "Sales + approval diskon"
     },
-    "qc": {
-      "label": "QC",
-      "desc": "Inspeksi & quality"
+    "purchasing": {
+      "label": "Purchasing",
+      "desc": "Request, PO, goods receipt"
+    },
+    "purchmgr": {
+      "label": "Purchasing Manager",
+      "desc": "Purchasing + approval PO"
+    },
+    "engineering": {
+      "label": "Engineering",
+      "desc": "Price request & estimasi HPP"
+    },
+    "engmgr": {
+      "label": "Engineering Manager",
+      "desc": "Engineering + approval estimasi"
+    },
+    "ppic": {
+      "label": "PPIC",
+      "desc": "BOM, routing, MRP, schedule, WO"
+    },
+    "production": {
+      "label": "Production",
+      "desc": "Progress, kendala, hasil harian"
+    },
+    "wh-jakarta": {
+      "label": "Gudang Jakarta",
+      "desc": "Stok, transfer, opname (pabrik)"
+    },
+    "wh-surabaya": {
+      "label": "Gudang Surabaya",
+      "desc": "Stok cabang & transfer"
+    },
+    "wh-medan": {
+      "label": "Gudang Medan",
+      "desc": "Stok cabang & transfer"
+    },
+    "accounting": {
+      "label": "Accounting",
+      "desc": "AR/AP, invoice, laporan"
     }
   }
 }

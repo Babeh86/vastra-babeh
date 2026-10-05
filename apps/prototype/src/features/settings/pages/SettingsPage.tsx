@@ -1,0 +1,329 @@
+/**
+ * @floorplan P-04 — One record, in full, with everything that hangs off it.
+ * @reference /design/floorplans/object-page
+ *
+ * Satu halaman, satu tab per bagian pengaturan; tiap bagian form kecil dengan tombol
+ * Simpan sendiri. Hanya `settings.config.manage` yang boleh menyimpan.
+ */
+import { useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { useForm, type Control, type DefaultValues, type FieldValues, type Path, type Resolver, type UseFormReturn } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z, type ZodType } from "zod";
+import { Button, Code, CurrencyField, DecimalField, FormSection, NumberField, SelectField, TextField, TextareaField } from "@ozwals/ui";
+import { PageLayout } from "@ozwals/ui";
+import { LoadingState, MessageStrip } from "@ozwals/platform-ui";
+import { useHasPermission } from "@ozwals/auth";
+import { ApiError } from "@ozwals/api-client";
+import { formatDocNumber } from "@ozwals/utils";
+import { toast } from "sonner";
+import { DOC_TYPES, useSaveSettings, useSettings, type SettingsMap, type SettingsSection } from "../settings.api";
+import { roleQueries, userQueries } from "@/features/master/master.api";
+
+const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "accounting"];
+const zDec = z.string().regex(/^\d+(\.\d+)?$/, "settings:errors.numberInvalid");
+const zReq = z.string().min(1, "settings:errors.required");
+
+export function SettingsPage() {
+  const { t } = useTranslation("settings");
+  const [tab, setTab] = useState<SettingsSection>("company");
+  return (
+    <PageLayout title={t("title")} tabs={SECTIONS.map((s) => ({ id: s, label: t(`sections.${s}`) }))} activeTab={tab} onTabChange={(id) => setTab(id as SettingsSection)}>
+      {tab === "company" ? <CompanyForm /> : null}
+      {tab === "numbering" ? <NumberingForm /> : null}
+      {tab === "sales" ? <SalesForm /> : null}
+      {tab === "ppic" ? <PpicForm /> : null}
+      {tab === "engineering" ? <EngineeringForm /> : null}
+      {tab === "accounting" ? <AccountingForm /> : null}
+    </PageLayout>
+  );
+}
+
+type SettingsFormProps<K extends SettingsSection, V extends FieldValues> = {
+  section: K;
+  schema: ZodType<V, V>;
+  toValues: (data: SettingsMap[K]) => V;
+  toBody: (values: V, current: SettingsMap[K]) => SettingsMap[K];
+  children: (control: Control<V>, form: UseFormReturn<V>, current: SettingsMap[K]) => ReactNode;
+};
+
+/** Muat bagian dulu; form baru dipasang setelah data ada supaya defaultValues lengkap. */
+function SettingsForm<K extends SettingsSection, V extends FieldValues>(props: SettingsFormProps<K, V>) {
+  const query = useSettings(props.section);
+  if (query.isPending) return <LoadingState variant="page" />;
+  if (query.isError || !query.data) return <MessageStrip tone="danger">{query.error?.message}</MessageStrip>;
+  return <SettingsFormInner {...props} current={query.data} />;
+}
+
+/** Form → simpan; 422 ke field, lainnya sebagai pesan. */
+function SettingsFormInner<K extends SettingsSection, V extends FieldValues>({
+  section,
+  schema,
+  toValues,
+  toBody,
+  children,
+  current,
+}: SettingsFormProps<K, V> & { current: SettingsMap[K] }) {
+  const { t } = useTranslation("settings");
+  const canWrite = useHasPermission("settings.config.manage");
+  const save = useSaveSettings(section);
+  const form = useForm<V>({ resolver: zodResolver(schema) as Resolver<V>, defaultValues: toValues(current) as DefaultValues<V> });
+
+  const submit = form.handleSubmit((values) =>
+    save.mutate(toBody(values, current), {
+      onSuccess: (data) => {
+        toast.success(t("saved"));
+        form.reset(toValues(data));
+      },
+      onError: (error) => {
+        if (error instanceof ApiError && error.fieldErrors) {
+          for (const [field, messages] of Object.entries(error.fieldErrors)) form.setError(field as Path<V>, { message: messages[0] });
+        }
+      },
+    }),
+  );
+
+  return (
+    <form onSubmit={submit} className="space-y-6">
+      {!canWrite ? <MessageStrip tone="info">{t("readOnly")}</MessageStrip> : null}
+      {save.error && !(save.error instanceof ApiError && save.error.fieldErrors) ? <MessageStrip tone="danger">{save.error.message}</MessageStrip> : null}
+      <fieldset disabled={!canWrite} className="space-y-6">
+        {children(form.control, form, current)}
+      </fieldset>
+      {canWrite ? (
+        <div className="flex justify-end">
+          <Button type="submit" disabled={save.isPending || !form.formState.isDirty}>
+            {t("save")}
+          </Button>
+        </div>
+      ) : null}
+    </form>
+  );
+}
+
+// ── Profil perusahaan ───────────────────────────────────────────────────────
+const companySchema = z.object({
+  name: zReq, address: z.string(), phone: z.string(), email: z.string().email("settings:errors.emailInvalid").or(z.literal("")), npwp: z.string(),
+  bankName: z.string(), bankAccount: z.string(), bankHolder: z.string(), logoUrl: z.string(),
+});
+function CompanyForm() {
+  const { t } = useTranslation("settings");
+  return (
+    <SettingsForm section="company" schema={companySchema} toValues={(d) => d} toBody={(v) => v}>
+      {(control, form) => (
+        <>
+          <FormSection title={t("company.identity")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField control={control} name="name" label={t("company.name")} />
+              <TextField control={control} name="npwp" label={t("company.npwp")} />
+              <div className="sm:col-span-2">
+                <TextareaField control={control} name="address" label={t("company.address")} />
+              </div>
+              <TextField control={control} name="phone" label={t("company.phone")} />
+              <TextField control={control} name="email" label={t("company.email")} type="email" />
+            </div>
+          </FormSection>
+          <FormSection title={t("company.logo")} description={t("company.logoHint")}>
+            <div className="flex items-center gap-4">
+              {form.watch("logoUrl") ? <img src={form.watch("logoUrl")} alt="" className="h-16 w-auto rounded border border-border bg-surface p-1" /> : <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-border text-xs text-muted-foreground">{t("company.noLogo")}</div>}
+              <label className="cursor-pointer text-sm text-primary underline-offset-2 hover:underline">
+                {t("company.pickLogo")}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => form.setValue("logoUrl", String(reader.result), { shouldDirty: true });
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              {form.watch("logoUrl") ? (
+                <Button type="button" size="sm" variant="ghost" onClick={() => form.setValue("logoUrl", "", { shouldDirty: true })}>
+                  {t("company.removeLogo")}
+                </Button>
+              ) : null}
+            </div>
+          </FormSection>
+          <FormSection title={t("company.bank")}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextField control={control} name="bankName" label={t("company.bankName")} />
+              <TextField control={control} name="bankAccount" label={t("company.bankAccount")} />
+              <TextField control={control} name="bankHolder" label={t("company.bankHolder")} />
+            </div>
+          </FormSection>
+        </>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── Penomoran ───────────────────────────────────────────────────────────────
+const numberingSchema = z.object({
+  rules: z.array(z.object({ docType: z.string(), pattern: z.string().regex(/\{SEQ(:\d+)?\}/, "settings:errors.patternSeq"), resetPeriod: z.enum(["none", "month", "year"]), nextSeq: z.number(), periodKey: z.string() })),
+});
+function NumberingForm() {
+  const { t } = useTranslation("settings");
+  const periodOptions = (["none", "month", "year"] as const).map((p) => ({ value: p, label: t(`numbering.period.${p}`) }));
+  return (
+    <SettingsForm
+      section="numbering"
+      schema={numberingSchema}
+      toValues={(rules) => ({ rules: DOC_TYPES.map((d) => rules.find((r) => r.docType === d) ?? { docType: d, pattern: "{SEQ:4}", resetPeriod: "none" as const, nextSeq: 1, periodKey: "" }) })}
+      toBody={(v) => v.rules.map((r) => ({ ...r, docType: r.docType as (typeof DOC_TYPES)[number] }))}
+    >
+      {(control, form) => (
+        <FormSection title={t("numbering.title")} description={t("numbering.hint")}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="pb-2 pr-4 font-medium">{t("numbering.docType")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("numbering.pattern")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("numbering.reset")}</th>
+                  <th className="pb-2 pr-4 text-right font-medium">{t("numbering.nextSeq")}</th>
+                  <th className="pb-2 font-medium">{t("numbering.preview")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {form.watch("rules").map((rule, i) => (
+                  <tr key={rule.docType} className="border-t border-border align-top">
+                    <td className="py-2 pr-4 font-medium">{t(`numbering.types.${rule.docType}`)}</td>
+                    <td className="py-2 pr-4">
+                      <TextField control={control} name={`rules.${i}.pattern`} label="" />
+                    </td>
+                    <td className="py-2 pr-4">
+                      <SelectField control={control} name={`rules.${i}.resetPeriod`} label="" options={periodOptions} />
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{rule.nextSeq}</td>
+                    <td className="py-2">
+                      <Code value={formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch: "JKT" })} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">{t("numbering.tokens")}</p>
+        </FormSection>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── Penjualan ───────────────────────────────────────────────────────────────
+const salesSchema = z.object({ maxDiscountSalesPct: zDec, maxDiscountManagerPct: zDec, monthlyTargetTotal: zDec, targets: z.record(z.string(), zDec) });
+function SalesForm() {
+  const { t } = useTranslation("settings");
+  const roles = roleQueries.useLookup().data?.rows;
+  const users = userQueries.useLookup().data?.rows;
+  const salesUsers = useMemo(() => {
+    const salesRoleIds = new Set((roles ?? []).filter((r) => r.code === "sales" || r.code === "salesmgr").map((r) => r.id));
+    return (users ?? []).filter((u) => salesRoleIds.has(u.roleId) && u.status === "aktif");
+  }, [roles, users]);
+  return (
+    <SettingsForm
+      section="sales"
+      schema={salesSchema}
+      toValues={(d) => ({ ...d, targets: Object.fromEntries(salesUsers.map((u) => [u.id, d.targets.find((x) => x.userId === u.id)?.amount ?? "0"])) })}
+      toBody={(v) => ({ ...v, targets: Object.entries(v.targets).map(([userId, amount]) => ({ userId, amount })) })}
+    >
+      {(control) => (
+        <>
+          <FormSection title={t("sales.discount")} description={t("sales.discountHint")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <DecimalField control={control} name="maxDiscountSalesPct" label={t("sales.maxDiscountSales")} suffix="%" />
+              <DecimalField control={control} name="maxDiscountManagerPct" label={t("sales.maxDiscountManager")} suffix="%" />
+            </div>
+          </FormSection>
+          <FormSection title={t("sales.target")} description={t("sales.targetHint")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CurrencyField control={control} name="monthlyTargetTotal" label={t("sales.monthlyTargetTotal")} currency="IDR" />
+              {salesUsers.map((u) => (
+                <CurrencyField key={u.id} control={control} name={`targets.${u.id}` as `targets.${string}`} label={u.name} currency="IDR" />
+              ))}
+            </div>
+          </FormSection>
+        </>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── PPIC ────────────────────────────────────────────────────────────────────
+const ppicSchema = z.object({
+  hoursPerShift: z.number().min(1).max(24), shiftsPerDay: z.number().min(1).max(3), workDaysPerMonth: z.number().min(1).max(31),
+  defaultScrapPct: zDec, grossMethod: z.enum(["multiply", "yield"]), defaultSafetyStock: zDec, allowancePct: zDec,
+});
+function PpicForm() {
+  const { t } = useTranslation("settings");
+  return (
+    <SettingsForm section="ppic" schema={ppicSchema} toValues={(d) => d} toBody={(v) => v}>
+      {(control) => (
+        <>
+          <FormSection title={t("ppic.capacity")}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <NumberField control={control} name="hoursPerShift" label={t("ppic.hoursPerShift")} min={1} max={24} />
+              <NumberField control={control} name="shiftsPerDay" label={t("ppic.shiftsPerDay")} min={1} max={3} />
+              <NumberField control={control} name="workDaysPerMonth" label={t("ppic.workDaysPerMonth")} min={1} max={31} />
+            </div>
+          </FormSection>
+          <FormSection title={t("ppic.material")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <DecimalField control={control} name="defaultScrapPct" label={t("ppic.defaultScrapPct")} suffix="%" />
+              <SelectField control={control} name="grossMethod" label={t("ppic.grossMethod")} options={[{ value: "multiply", label: t("ppic.grossMultiply") }, { value: "yield", label: t("ppic.grossYield") }]} />
+              <DecimalField control={control} name="defaultSafetyStock" label={t("ppic.defaultSafetyStock")} />
+              <DecimalField control={control} name="allowancePct" label={t("ppic.allowancePct")} suffix="%" />
+            </div>
+          </FormSection>
+        </>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── Engineering ─────────────────────────────────────────────────────────────
+const engineeringSchema = z.object({ overheadPct: zDec, adminPct: zDec, depreciationPct: zDec, safetyPct: zDec, maintenancePct: zDec });
+function EngineeringForm() {
+  const { t } = useTranslation("settings");
+  const fields = ["overheadPct", "adminPct", "depreciationPct", "safetyPct", "maintenancePct"] as const;
+  return (
+    <SettingsForm section="engineering" schema={engineeringSchema} toValues={(d) => d} toBody={(v) => v}>
+      {(control) => (
+        <FormSection title={t("engineering.indirect")} description={t("engineering.indirectHint")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {fields.map((f) => (
+              <DecimalField key={f} control={control} name={f} label={t(`engineering.${f}`)} suffix="%" />
+            ))}
+          </div>
+        </FormSection>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── Accounting ──────────────────────────────────────────────────────────────
+const accountingSchema = z.object({ reminderDays: z.string().regex(/^-?\d+(\s*,\s*-?\d+)*$/, "settings:errors.reminderDays"), defaultTermDays: z.number().min(0) });
+function AccountingForm() {
+  const { t } = useTranslation("settings");
+  return (
+    <SettingsForm
+      section="accounting"
+      schema={accountingSchema}
+      toValues={(d) => ({ reminderDays: d.reminderDays.join(", "), defaultTermDays: d.defaultTermDays })}
+      toBody={(v) => ({ reminderDays: v.reminderDays.split(",").map((x) => Number(x.trim())), defaultTermDays: v.defaultTermDays })}
+    >
+      {(control) => (
+        <FormSection title={t("accounting.reminder")} description={t("accounting.reminderHint")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField control={control} name="reminderDays" label={t("accounting.reminderDays")} placeholder="-7, -3, 0, 3, 7" />
+            <NumberField control={control} name="defaultTermDays" label={t("accounting.defaultTermDays")} min={0} />
+          </div>
+        </FormSection>
+      )}
+    </SettingsForm>
+  );
+}

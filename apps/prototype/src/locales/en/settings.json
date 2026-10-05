@@ -1,0 +1,78 @@
+{
+  "title": "Settings",
+  "save": "Save",
+  "saved": "Settings saved",
+  "readOnly": "View only. Settings are changed by the Superadmin.",
+  "sections": { "company": "Company profile", "numbering": "Numbering", "sales": "Sales", "ppic": "PPIC", "engineering": "Engineering", "accounting": "Accounting" },
+  "errors": { "required": "Required", "numberInvalid": "Invalid number", "emailInvalid": "Invalid email", "patternSeq": "Pattern must contain {SEQ:n}", "reminderDays": "Comma-separated numbers, e.g. -7, -3, 0" },
+  "company": {
+    "identity": "Identity",
+    "name": "Company name",
+    "npwp": "Tax ID (NPWP)",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "logo": "Logo",
+    "logoHint": "Shown on the letterhead of quotations, delivery notes, POs and invoices.",
+    "noLogo": "No logo",
+    "pickLogo": "Choose image…",
+    "removeLogo": "Remove logo",
+    "bank": "Bank account",
+    "bankName": "Bank",
+    "bankAccount": "Account number",
+    "bankHolder": "Account holder"
+  },
+  "numbering": {
+    "title": "Document number patterns",
+    "hint": "Numbers are issued automatically; you only control the pattern.",
+    "docType": "Document",
+    "pattern": "Pattern",
+    "reset": "Reset sequence",
+    "nextSeq": "Next sequence",
+    "preview": "Preview",
+    "tokens": "Tokens: {YYYY} year · {YY} two-digit year · {MM} month · {BRANCH} branch code · {SEQ:4} sequence with 4 digits.",
+    "period": { "none": "Never", "month": "Monthly", "year": "Yearly" },
+    "types": {
+      "quotation": "Quotation", "salesOrder": "Sales Order", "purchaseRequest": "Purchase Request", "purchaseOrder": "Purchase Order", "deliveryNote": "Delivery Note",
+      "salesReturn": "Sales Return", "workOrder": "Work Order", "batch": "Batch / Workstation", "pickingSlip": "Picking Slip", "storageSlip": "Storage Slip",
+      "stockTransfer": "Stock Transfer", "stockOpname": "Stock Opname", "invoice": "Invoice"
+    }
+  },
+  "sales": {
+    "discount": "Discount limits",
+    "discountHint": "A discount above the Sales limit needs Sales Manager approval; the Sales Manager may not exceed their own limit.",
+    "maxDiscountSales": "Max discount — Sales",
+    "maxDiscountManager": "Max discount — Sales Manager",
+    "target": "Monthly sales target",
+    "targetHint": "Used by the dashboard to compare target vs Sales Orders.",
+    "monthlyTargetTotal": "Company total target"
+  },
+  "ppic": {
+    "capacity": "Working capacity",
+    "hoursPerShift": "Effective hours per shift",
+    "shiftsPerDay": "Shifts per day",
+    "workDaysPerMonth": "Work days per month",
+    "material": "Material & BOM",
+    "defaultScrapPct": "Default scrap",
+    "grossMethod": "Gross qty method",
+    "grossMultiply": "Multiply: Net × (1 + scrap)",
+    "grossYield": "Yield: Net ÷ (1 − scrap)",
+    "defaultSafetyStock": "Default safety stock",
+    "allowancePct": "Standard time allowance"
+  },
+  "engineering": {
+    "indirect": "Default indirect cost (% of Total 1)",
+    "indirectHint": "Initial values in the HPP estimate form; Engineering can still change them per estimate.",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depreciation",
+    "safetyPct": "Safety factor",
+    "maintenancePct": "Maintenance"
+  },
+  "accounting": {
+    "reminder": "Due-date reminders",
+    "reminderHint": "Days relative to the due date; negative = before, 0 = on the day, positive = after.",
+    "reminderDays": "Reminder intervals (days)",
+    "defaultTermDays": "Default term (days)"
+  }
+}

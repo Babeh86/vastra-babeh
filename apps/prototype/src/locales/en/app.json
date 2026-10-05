@@ -12,7 +12,17 @@
     "mfgQuality": "Quality control",
     "mfgBatch": "Batch & lot",
     "developer": "Developer",
-    "gallery": "Component gallery"
+    "gallery": "Component gallery",
+    "parts": "Parts",
+    "services": "Services",
+    "suppliers": "Suppliers",
+    "machines": "Machines & Workstations",
+    "branches": "Branches & Locations",
+    "users": "Users",
+    "roles": "Roles & Permissions",
+    "references": "References",
+    "settingsGroup": "Settings",
+    "settings": "Settings"
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -29,20 +39,56 @@
   },
   "demo": {
     "admin": {
-      "label": "Admin",
-      "desc": "Full access"
+      "label": "Superadmin",
+      "desc": "Full control of the system"
     },
     "sales": {
       "label": "Sales",
-      "desc": "Read-only customers"
+      "desc": "Quotations, SO, deliveries, returns"
     },
-    "operator": {
-      "label": "Production operator",
-      "desc": "Operator terminal, kitting, output reporting"
+    "salesmgr": {
+      "label": "Sales Manager",
+      "desc": "Sales + discount approval"
     },
-    "qc": {
-      "label": "QC",
-      "desc": "Inspections & quality"
+    "purchasing": {
+      "label": "Purchasing",
+      "desc": "Requests, PO, goods receipt"
+    },
+    "purchmgr": {
+      "label": "Purchasing Manager",
+      "desc": "Purchasing + PO approval"
+    },
+    "engineering": {
+      "label": "Engineering",
+      "desc": "Price requests & cost estimates"
+    },
+    "engmgr": {
+      "label": "Engineering Manager",
+      "desc": "Engineering + estimate approval"
+    },
+    "ppic": {
+      "label": "PPIC",
+      "desc": "BOM, routing, MRP, schedule, WO"
+    },
+    "production": {
+      "label": "Production",
+      "desc": "Progress, issues, daily output"
+    },
+    "wh-jakarta": {
+      "label": "Warehouse Jakarta",
+      "desc": "Stock, transfers, opname (plant)"
+    },
+    "wh-surabaya": {
+      "label": "Warehouse Surabaya",
+      "desc": "Branch stock & transfers"
+    },
+    "wh-medan": {
+      "label": "Warehouse Medan",
+      "desc": "Branch stock & transfers"
+    },
+    "accounting": {
+      "label": "Accounting",
+      "desc": "AR/AP, invoices, reports"
     }
   }
 }

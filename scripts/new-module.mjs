@@ -20,6 +20,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const name = args[0];
@@ -39,7 +40,7 @@ const camel = name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const Pascal = camel[0].toUpperCase() + camel.slice(1);
 const ns = camel; // i18n namespace
 const perm = `${camel}.record`;
-const APP = new URL("../apps/prototype/src/", import.meta.url).pathname;
+const APP = fileURLToPath(new URL("../apps/prototype/src/", import.meta.url));
 const feature = join(APP, "features", name);
 
 if (existsSync(feature)) {

@@ -6,10 +6,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const T = {
-  id: { signIn: "Masuk", customers: "Pelanggan", newCustomer: "Pelanggan baru", save: "Simpan", code: "Kode", name: "Nama", inUse: /sudah dipakai/, added: "Pelanggan ditambahkan",
+  id: { signIn: "Masuk", customers: "Pelanggan", newCustomer: "Pelanggan baru", save: "Simpan", code: "Kode", name: "Nama", inUse: /sudah dipakai/, added: "Data ditambahkan",
         production: "Produksi", kitIncomplete: /Kitting belum lengkap/, report: "Laporkan hasil", exceeds: /Melebihi qty/, reported: /Dilaporkan: 1 baik/,
         woSelect: "Work order", saveInspection: "Simpan inspeksi", failed: /GAGAL/, account: /Buka menu akun/ },
-  en: { signIn: "Sign in", customers: "Customers", newCustomer: "New customer", save: "Save", code: "Code", name: "Name", inUse: /already in use/, added: "Customer added",
+  en: { signIn: "Sign in", customers: "Customers", newCustomer: "New customer", save: "Save", code: "Code", name: "Name", inUse: /already in use/, added: "Record added",
         production: "In production", kitIncomplete: /Kitting is incomplete/, report: "Report output", exceeds: /Exceeds the quantity/, reported: /Reported: 1 good/,
         woSelect: "Work order", saveInspection: "Save inspection", failed: /FAILED/, account: /Open account menu/ },
 } as const;
@@ -39,7 +39,7 @@ for (const lang of ["id", "en"] as const) {
     });
 
     test("customers: list, server validation, create", async ({ page }) => {
-      await page.goto("/customers");
+      await page.goto("/master/customers");
       await expect(page.getByRole("heading", { level: 1, name: t.customers })).toBeVisible();
       await page.getByRole("button", { name: t.newCustomer }).click();
       const dialog = page.getByRole("dialog");
