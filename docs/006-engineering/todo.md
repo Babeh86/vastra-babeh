@@ -40,3 +40,7 @@
 - Analisa gambar = simulasi deterministik (seed dari nama file); parser CAD nyata menggantikan isi
   `POST /engineering/estimates/{id}/analyze` saat backend ada.
 - Data demo lama: tekan **Reset data demo** agar estimasi rincian HPP & status baru terbentuk.
+
+## Penyesuaian (dev/006b)
+- Analisa gambar ditonjolkan sebagai titik mulai: saat material kosong & ada gambar, area Material
+  menampilkan ajakan "Analisa gambar untuk mulai". Engineering cross-check (tambah/kurang) sebelum HPP final.

@@ -196,7 +196,15 @@ export function EstimatePage() {
               extraAction={editing ? <AnalyzeMenu files={draft.drawings} onPick={(f) => setAnalyzeFile(f)} label={t("editor.analyze")} /> : null}
               head={[t("editor.part"), t("editor.qty"), t("editor.price"), t("editor.amount"), ""]}
               rows={draft.material}
-              empty={t("editor.noMaterial")}
+              empty={draft.drawings.length ? t("editor.noMaterialAnalyze") : t("editor.noMaterial")}
+              emptyAction={
+                editing && draft.drawings.length ? (
+                  <Button className="mt-3" size="sm" onClick={() => setAnalyzeFile(draft.drawings[0]!.name)}>
+                    <MagnifyingGlass />
+                    {t("editor.analyzeStart")}
+                  </Button>
+                ) : null
+              }
               render={(m) => {
                 const short = m.partId && stockOf(m.partId);
                 const belowQty = short && Number(short.minQty?.["br-jkt"] ?? 0) >= 0; // info saja
@@ -339,11 +347,11 @@ export function EstimatePage() {
   );
 }
 
-function LineBlock<T extends { id: string }>({ title, editing, onAdd, addLabel, extraAction, head, rows, empty, render }: { title: string; editing: boolean; onAdd: () => void; addLabel: string; extraAction?: React.ReactNode; head: string[]; rows: T[]; empty: string; render: (row: T) => React.ReactNode }) {
+function LineBlock<T extends { id: string }>({ title, editing, onAdd, addLabel, extraAction, head, rows, empty, emptyAction, render }: { title: string; editing: boolean; onAdd: () => void; addLabel: string; extraAction?: React.ReactNode; head: string[]; rows: T[]; empty: string; emptyAction?: React.ReactNode; render: (row: T) => React.ReactNode }) {
   return (
     <Section id={title} title={title} flush actions={editing ? <div className="flex gap-2">{extraAction}<Button size="sm" variant="outline" onClick={onAdd}><Plus />{addLabel}</Button></div> : undefined}>
       {rows.length === 0 ? (
-        <p className="px-5 py-3 text-sm text-muted-foreground">{empty}</p>
+        <div className="px-5 py-3"><p className="text-sm text-muted-foreground">{empty}</p>{emptyAction}</div>
       ) : (
         <div className="overflow-x-auto px-5 pb-2">
           <table className="w-full text-sm">

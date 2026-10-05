@@ -108,7 +108,9 @@
     "reject": "Tolak",
     "rejectDescription": "HPP dikembalikan ke Engineering untuk diperbaiki.",
     "rejectNote": "Alasan penolakan",
-    "rejectDefault": "Perlu diperbaiki"
+    "rejectDefault": "Perlu diperbaiki",
+    "noMaterialAnalyze": "Belum ada material. Mulai dari “Analisa gambar”, lalu cek & sesuaikan.",
+    "analyzeStart": "Analisa gambar untuk mulai"
   },
   "toast": {
     "saved": "HPP tersimpan",
