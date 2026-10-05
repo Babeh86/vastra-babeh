@@ -39,7 +39,7 @@ boleh ditekan. Izin berkode `domain.object.action`; penolakan selalu dari "serve
 
 | Peran | Akses utama | Approval yang dipegang |
 |---|---|---|
-| Superadmin | semua | semua |
+| Superadmin | semua; bisa mengubah dokumen/status/setting apa pun (override, tercatat di audit) | tidak masuk rantai approval, tapi boleh menggantikan approver mana pun |
 | Sales | Quotation, SO, Deliveries, Return | — |
 | Sales Manager | = Sales + laporan | diskon > batas Sales |
 | Purchasing | Request, PO, Goods Receipt | — |
@@ -76,8 +76,8 @@ Role & Permission · Cabang/Gudang/Lokasi · `(+)` Satuan (UoM) · `(+)` Kategor
   Bon Pengambilan, Bon Masuk, Invoice, `(+)` Purchase Request, `(+)` Stock Transfer,
   `(+)` Return, `(+)` Opname. Pola bebas dengan token `{PREFIX}{YYYY}{MM}{SEQ:4}`,
   reset urutan per bulan/tahun/tidak. Pratinjau nomor berikutnya.
-- Diskon maks: Sales, Sales Manager. Sales melebihi batas → approval Sales Manager;
-  Sales Manager melebihi batasnya → approval Superadmin.
+- Diskon maks: Sales, Sales Manager. Sales melebihi batas → approval Sales Manager
+  (puncak rantai approval). Sales Manager tidak boleh melebihi batasnya sendiri.
 - Target penjualan per bulan (per sales dan total).
 - PPIC: jam kerja/shift, hari kerja/bulan, default scrap %, metode gross (kali/yield),
   safety stock default, allowance %.
@@ -312,5 +312,7 @@ Cutplan/nesting, OEE, CRP penuh, jurnal akuntansi & neraca, payroll/HR, multi-ma
 e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF otomatis, aplikasi mobile.
 
 ## 9. Keputusan
+- 2026-10-05: rantai approval diskon berhenti di Sales Manager. Superadmin bukan tahap
+  approval, melainkan pengendali penuh sistem (override apa pun, tercatat di audit).
 - 2026-10-05: semua default v0.1 disetujui; 3 cabang (Jakarta, Surabaya, Medan); produksi
   hanya di Jakarta; HR/payroll, jurnal/neraca, multi-mata uang, e-faktur tetap di luar cakupan.
