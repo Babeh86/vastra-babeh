@@ -96,6 +96,13 @@ function validateUser(s: Say, body: Partial<UserRow>, selfId: string | undefined
 
 export function userHandlers(base: string) {
   return [
+    /** Profil user yang masuk: cabang & peran — dipakai UI untuk default filter cabang. */
+    http.get(`${base}/master/me`, ({ request }) => {
+      const guard = requireAuth(request);
+      if (guard.response) return guard.response;
+      const u = users.find(guard.user.id);
+      return ok({ id: guard.user.id, name: u?.name ?? guard.user.name, email: guard.user.email, roleId: u?.roleId ?? null, branchId: u?.branchId ?? null, isSuperadmin: guard.user.permissions.includes("*") });
+    }),
     http.get(`${base}/master/permissions`, ({ request }) => {
       const guard = requireAuth(request, "master.role.read");
       return guard.response ?? ok(permissionGroups());

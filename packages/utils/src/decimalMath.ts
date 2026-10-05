@@ -204,3 +204,23 @@ export function percentOfDecimal(amount: string, percent: string): Decimal | nul
   const hundredth = product === null ? null : multiplyDecimal(product, "0.01");
   return hundredth === null ? null : roundDecimal(hundredth, 4);
 }
+
+/**
+ * `a ÷ b`, rounded to `places` decimals half away from zero — a moving-average
+ * price on the mock "server". Null when malformed or when `b` is zero.
+ */
+export function divideDecimal(a: string, b: string, places = 4): Decimal | null {
+  const left = a.trim();
+  const right = b.trim();
+  const scale = Math.max(scaleOf(left), scaleOf(right));
+  const l = toUnits(left, scale);
+  const r = toUnits(right, scale);
+  if (l === null || r === null || r === 0n) return null;
+  // (l / r) × 10^places, with one extra digit for rounding.
+  const negative = l < 0n !== r < 0n;
+  const num = (l < 0n ? -l : l) * 10n ** BigInt(places + 1);
+  const den = r < 0n ? -r : r;
+  const raw = num / den;
+  const rounded = (raw + 5n) / 10n;
+  return fromUnits(negative ? -rounded : rounded, places);
+}

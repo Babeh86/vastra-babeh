@@ -31,7 +31,7 @@ export type CompanyProfile = {
 
 export const DOC_TYPES = [
   "quotation", "salesOrder", "purchaseRequest", "purchaseOrder", "deliveryNote", "salesReturn", "workOrder",
-  "batch", "pickingSlip", "storageSlip", "stockTransfer", "stockOpname", "invoice",
+  "batch", "pickingSlip", "storageSlip", "stockTransfer", "stockOpname", "stockMovement", "invoice",
 ] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 

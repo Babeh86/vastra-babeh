@@ -1,0 +1,84 @@
+{
+  "title": "Inventory",
+  "export": "Ekspor CSV",
+  "newPart": "Part baru",
+  "back": "Kembali",
+  "notFound": "Part tidak ditemukan",
+  "belowMinHint": "Di bawah stok minimum cabang ini",
+  "requestTransfer": "Minta transfer",
+  "groups": {
+    "all": "Semua",
+    "stock": "Stock",
+    "fg": "Finish Good",
+    "reject": "Reject"
+  },
+  "cards": {
+    "value": "Nilai stok",
+    "belowMin": "Di bawah minimum",
+    "idle": "Tidak bergerak 90 hari",
+    "transfers": "Transfer berjalan"
+  },
+  "filter": {
+    "branch": "Cabang",
+    "allBranches": "Semua cabang",
+    "category": "Kategori",
+    "allCategories": "Semua kategori",
+    "type": "Jenis mutasi",
+    "allTypes": "Semua jenis"
+  },
+  "columns": {
+    "code": "Kode",
+    "name": "Nama part",
+    "total": "Total",
+    "price": "Harga Inventory",
+    "value": "Nilai",
+    "branch": "Cabang",
+    "store": "Gudang",
+    "qty": "Qty",
+    "date": "Tanggal",
+    "document": "Dokumen",
+    "branchStore": "Cabang · gudang",
+    "counterparty": "Dari / ke",
+    "unitCost": "Harga",
+    "balanceAfter": "Saldo",
+    "user": "Oleh"
+  },
+  "empty": {
+    "title": "Tidak ada part",
+    "description": "Ubah filter atau kata kunci pencarian."
+  },
+  "detail": {
+    "summary": "Ringkasan",
+    "category": "Kategori",
+    "totalQty": "Total qty",
+    "price": "Harga Inventory",
+    "sellPrice": "Harga jual",
+    "firstIn": "Pertama masuk",
+    "lastOut": "Terakhir keluar",
+    "priceHint": "Satu harga untuk semua cabang. Harga Inventory hanya berubah saat barang masuk dari supplier di pusat (rata-rata bergerak).",
+    "balances": "Stok per cabang",
+    "noBalance": "Belum ada stok di cabang mana pun",
+    "history": "Riwayat",
+    "noHistory": "Belum ada mutasi"
+  },
+  "types": {
+    "OPENING": "Saldo awal",
+    "PURCHASE_IN": "Pembelian",
+    "SALES_OUT": "Kirim ke customer",
+    "RETURN_IN": "Retur customer",
+    "PROD_ISSUE": "Ambil produksi",
+    "PROD_RECEIPT": "Hasil produksi",
+    "TRANSFER_OUT": "Transfer keluar",
+    "TRANSFER_IN": "Transfer masuk",
+    "ADJUST": "Penyesuaian opname",
+    "MANUAL_IN": "Masuk manual",
+    "MANUAL_OUT": "Keluar manual",
+    "SCRAP": "Dibuang"
+  },
+  "stores": {
+    "stock": "Stock",
+    "wip": "WIP (setengah jadi)",
+    "fg": "Finish Good",
+    "reject": "Reject"
+  }
+}

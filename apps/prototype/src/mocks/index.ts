@@ -6,6 +6,7 @@ import { startMockServer } from "@ozwals/mock-server";
 import { demoUsers } from "./users";
 import { masterHandlers } from "./master";
 import { settingsHandlers } from "./settings.mock";
+import { warehouseHandlers } from "./inventory";
 import { mfgHandlers } from "./mfg.mock";
 // new:module imports
 
@@ -16,6 +17,7 @@ export function startMocks(basePath: string) {
     handlers: (base) => [
       ...masterHandlers(base),
       ...settingsHandlers(base),
+      ...warehouseHandlers(base),
       ...mfgHandlers(base),
       // new:module handlers
     ],

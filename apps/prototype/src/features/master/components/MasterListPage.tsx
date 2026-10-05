@@ -44,13 +44,15 @@ export type MasterListPageProps<T extends { id: string; status?: ActiveStatus },
   search: string;
   onSearchChange: (value: string) => void;
   nameOf: (row: T) => string;
+  /** Buka form baru saat halaman dibuka (mis. `?new=1`). */
+  initialNew?: boolean;
 };
 
 export function MasterListPage<T extends { id: string; status?: ActiveStatus }, V extends FieldValues, Body>(
   p: MasterListPageProps<T, V, Body>,
 ) {
   const { t } = useTranslation("master");
-  const [editing, setEditing] = useState<T | "new" | null>(null);
+  const [editing, setEditing] = useState<T | "new" | null>(p.initialNew && p.canWrite ? "new" : null);
   const [deleting, setDeleting] = useState<T | null>(null);
   const rows = useMemo(() => p.query.data?.rows ?? [], [p.query.data]);
   const activeCount = rows.filter((r) => r.status === "aktif").length;

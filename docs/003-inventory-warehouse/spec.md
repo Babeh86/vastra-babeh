@@ -148,14 +148,14 @@ POST /warehouse/opnames/{id}/start | review | post | cancel
   (lokasi hanya filter opname), lot/serial number, multi-satuan konversi.
 
 ## Kriteria selesai
-- [ ] Inventory menampilkan qty per cabang & store, nilai, dan tanda di bawah minimum
-- [ ] Detail part menampilkan saldo + riwayat lengkap; harga Inventory berubah sesuai rumus setelah barang masuk dari supplier
-- [ ] Barang keluar melebihi stok ditolak 409 dengan pesan jelas
-- [ ] Transfer: request → approve (asal berkurang) → terima (tujuan bertambah); batal mengembalikan stok
-- [ ] Gudang Surabaya tidak bisa approve transfer milik Jakarta (403)
-- [ ] Opname: buat → hitung → review selisih → posting menghasilkan ADJUST; lembar & berita acara bisa dicetak
-- [ ] Barang masuk dari supplier di Surabaya/Medan ditolak (pembelian hanya lewat pusat)
-- [ ] Semua teks en + id; `pnpm check` lolos
+- [x] Inventory menampilkan qty per cabang & store, nilai, dan tanda di bawah minimum
+- [x] Detail part menampilkan saldo + riwayat lengkap; harga Inventory berubah sesuai rumus setelah barang masuk dari supplier
+- [x] Barang keluar melebihi stok ditolak 409 dengan pesan jelas
+- [x] Transfer: request → approve (asal berkurang) → terima (tujuan bertambah); batal mengembalikan stok
+- [x] Gudang Surabaya tidak bisa approve transfer milik Jakarta (403)
+- [x] Opname: buat → hitung → review selisih → posting menghasilkan ADJUST; lembar & berita acara bisa dicetak
+- [x] Barang masuk dari supplier di Surabaya/Medan ditolak (pembelian hanya lewat pusat)
+- [x] Semua teks en + id; `pnpm check` lolos
 
 ## Keputusan (2026-10-05)
 - Satu harga untuk semua cabang: harga Inventory perusahaan, tanpa rata-rata per cabang; jadi

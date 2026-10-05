@@ -3,7 +3,9 @@
  *   common    — komponen bersama (@ozwals/ui, @ozwals/platform-ui)
  *   app       — shell prototipe: menu, beranda, login, akun demo
  *   master    — Master Data (part, jasa, mitra, mesin, cabang, user, peran)
- *   settings  — Pengaturan
+ *   settings  — Pengaturan (+ kop surat & cetak dokumen)
+ *   inventory — stok, harga Inventory, jenis mutasi & gudang
+ *   warehouse — barang masuk/keluar, transfer, stock opname
  *   mfg       — modul Manufaktur
  *   gallery   — galeri komponen (/design-system)
  * Modul baru: tambah `locales/{en,id}/<ns>.json` lalu daftarkan di `bundles` di bawah.
@@ -20,6 +22,10 @@ import masterEn from "../locales/en/master.json";
 import masterId from "../locales/id/master.json";
 import settingsEn from "../locales/en/settings.json";
 import settingsId from "../locales/id/settings.json";
+import inventoryEn from "../locales/en/inventory.json";
+import inventoryId from "../locales/id/inventory.json";
+import warehouseEn from "../locales/en/warehouse.json";
+import warehouseId from "../locales/id/warehouse.json";
 import mfgEn from "../locales/en/mfg.json";
 import mfgId from "../locales/id/mfg.json";
 import galleryEn from "../locales/en/gallery.json";
@@ -32,6 +38,8 @@ const bundles = {
     app: appEn,
     master: masterEn,
     settings: settingsEn,
+    inventory: inventoryEn,
+    warehouse: warehouseEn,
     mfg: mfgEn,
     gallery: galleryEn,
     // new:module en
@@ -41,6 +49,8 @@ const bundles = {
     app: appId,
     master: masterId,
     settings: settingsId,
+    inventory: inventoryId,
+    warehouse: warehouseId,
     mfg: mfgId,
     gallery: galleryId,
     // new:module id
