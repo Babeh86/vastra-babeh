@@ -1,9 +1,13 @@
 # docs — rekap fitur
 
-Setiap fitur yang dikembangkan direkap di sini, satu folder per fitur, bernomor urut.
+Dokumen induk: [PRD.md](PRD.md) (visi, peran, modul, alur, urutan rilis) dan
+[referensi-ppic.md](referensi-ppic.md). Setiap fitur yang dikembangkan direkap di sini,
+satu folder per fitur, bernomor urut mengikuti urutan rilis di PRD.
 
 ```
 docs/
+  PRD.md
+  referensi-ppic.md
   001-alur-docs/
   002-<nama-fitur>/
     konteks.md   kenapa fitur ini ada, kondisi sekarang, batasan

@@ -4,4 +4,4 @@
 - [x] `docs/README.md` + `_template/`
 - [x] Rekap 001
 - [x] Aturan di `CLAUDE.md`
-- [ ] Merge ke `main`
+- [x] Merge ke `main`
