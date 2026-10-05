@@ -29,3 +29,4 @@ docs/
 | No | Fitur | Status |
 |---|---|---|
 | 001 | [Alur dokumentasi fitur](001-alur-docs/spec.md) | selesai |
+| 002 | [Master Data + Settings](002-master-data/spec.md) | dikerjakan |
