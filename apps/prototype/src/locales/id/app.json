@@ -30,7 +30,10 @@
     "opname": "Stock opname",
     "salesGroup": "Penjualan",
     "quotations": "Quotation",
-    "priceRequests": "Permintaan estimasi"
+    "priceRequests": "Permintaan estimasi",
+    "orders": "Sales Order",
+    "deliveries": "Surat jalan",
+    "returns": "Retur penjualan"
   },
   "home": {
     "greeting": "Halo, {{name}}",
@@ -51,11 +54,11 @@
       "desc": "Kendali penuh sistem"
     },
     "sales": {
-      "label": "Sales",
+      "label": "Sales Jakarta",
       "desc": "Quotation, SO, pengiriman, retur"
     },
     "salesmgr": {
-      "label": "Sales Manager",
+      "label": "Sales Manager Jakarta",
       "desc": "Sales + approval diskon"
     },
     "purchasing": {
@@ -95,8 +98,32 @@
       "desc": "Stok cabang & transfer"
     },
     "accounting": {
-      "label": "Accounting",
+      "label": "Accounting Jakarta",
       "desc": "AR/AP, invoice, laporan"
+    },
+    "sales-surabaya": {
+      "label": "Sales Surabaya",
+      "desc": "Quotation & SO cabang Surabaya"
+    },
+    "salesmgr-surabaya": {
+      "label": "Sales Manager Surabaya",
+      "desc": "Approval diskon cabang Surabaya"
+    },
+    "accounting-surabaya": {
+      "label": "Accounting Surabaya",
+      "desc": "AR/AP cabang Surabaya"
+    },
+    "sales-medan": {
+      "label": "Sales Medan",
+      "desc": "Quotation & SO cabang Medan"
+    },
+    "salesmgr-medan": {
+      "label": "Sales Manager Medan",
+      "desc": "Approval diskon cabang Medan"
+    },
+    "accounting-medan": {
+      "label": "Accounting Medan",
+      "desc": "AR/AP cabang Medan"
     }
   }
 }

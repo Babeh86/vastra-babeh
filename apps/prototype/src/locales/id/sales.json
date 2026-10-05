@@ -38,7 +38,8 @@
   },
   "filter": {
     "allKinds": "Semua jalur",
-    "allSales": "Semua sales"
+    "allSales": "Semua sales",
+    "allStatuses": "Semua status"
   },
   "cards": {
     "open": "Dalam negosiasi",
@@ -176,7 +177,16 @@
     "won": "Close — Won",
     "lost": "Close — Lost",
     "reopened": "Dibuka ulang",
-    "duplicated": "Diduplikat dari"
+    "duplicated": "Diduplikat dari",
+    "confirmed": "Dikonfirmasi",
+    "sentToPpic": "Diteruskan ke PPIC",
+    "notMatching": "PO tidak sesuai — SO dibatalkan",
+    "cancelled": "Dibatalkan",
+    "picked": "Barang diambil gudang",
+    "received": "Diterima customer",
+    "returned": "Ada retur",
+    "receivedByWarehouse": "Retur diterima gudang",
+    "replacementCreated": "SO pengganti"
   },
   "compare": {
     "added": "Ditambah",
@@ -191,7 +201,8 @@
     "rejected": "Diskon ditolak oleh {{by}}: {{note}}",
     "revising": "Sedang merevisi. Menyimpan akan membuat revisi {{next}}.",
     "won": "Won — PO customer {{po}} tanggal {{date}} ({{file}}). Sales Order dibuat di modul SO.",
-    "lost": "Lost — {{reason}}. {{note}}"
+    "lost": "Lost — {{reason}}. {{note}}",
+    "openSo": "Buka {{number}}"
   },
   "win": {
     "title": "Close quotation (Won)",
@@ -282,5 +293,195 @@
       "estimated": "Estimated",
       "quoted": "Sudah jadi quotation"
     }
+  },
+  "loading": "Memuat…",
+  "order": {
+    "title": "Sales Order",
+    "search": "Cari nomor SO, PO, customer…",
+    "empty": "Belum ada Sales Order",
+    "emptyHint": "SO dibuat otomatis saat quotation di-close (Won).",
+    "notFound": "Sales Order tidak ditemukan",
+    "replacementOf": "Pengganti {{number}}",
+    "poRef": "PO {{po}}",
+    "header": "Informasi",
+    "lines": "Rincian pesanan",
+    "po": "PO customer",
+    "so": "Sales Order",
+    "branch": "Cabang",
+    "related": "Dokumen terkait",
+    "fromQuotation": "Dari quotation",
+    "confirmButton": "Konfirmasi SO",
+    "cancel": "Batalkan SO",
+    "cancelReason": "Alasan",
+    "stockShort": "Stok cabang {{qty}} — kurang",
+    "stockOk": "Stok cabang {{qty}}",
+    "columns": {
+      "progress": "Terkirim",
+      "ordered": "Dipesan",
+      "shipped": "Dikirim",
+      "received": "Diterima",
+      "returned": "Diretur",
+      "remaining": "Sisa"
+    },
+    "cards": {
+      "open": "Menunggu konfirmasi",
+      "toDeliver": "Siap dikirim",
+      "partial": "Terkirim sebagian",
+      "monthValue": "Nilai SO bulan ini"
+    },
+    "status": {
+      "open": "Open",
+      "confirmed": "Confirmed",
+      "in_ppic": "Di PPIC",
+      "partially_delivered": "Terkirim sebagian",
+      "delivered": "Terkirim",
+      "cancelled": "Dibatalkan"
+    },
+    "banner": {
+      "open": "SO baru dari quotation Won. Periksa PO customer lalu konfirmasi.",
+      "ppic": "Diteruskan ke PPIC (Order Request). Surat jalan dibuat setelah barang jadi siap.",
+      "cancelled": "Dibatalkan: {{reason}} — {{by}}"
+    },
+    "confirm": {
+      "title": "Konfirmasi Sales Order",
+      "question": "Apakah PO {{po}} sudah sesuai dengan quotation {{quotation}}?",
+      "yes": "Ya, sesuai — konfirmasi",
+      "yesPpic": "Ya, sesuai — teruskan ke PPIC",
+      "no": "Tidak sesuai",
+      "noHint": "SO akan dibatalkan dan quotation dibuka kembali untuk direvisi.",
+      "noNote": "Apa yang tidak sesuai?",
+      "noPlaceholder": "mis. qty di PO berbeda, harga, tipe barang…",
+      "cancelSo": "Batalkan SO & revisi quotation",
+      "ppicHint": "Jalur Engineering: SO diteruskan ke PPIC sebagai Order Request.",
+      "stockTitle": "Cek stok di cabang SO",
+      "stockOk": "Stok cukup untuk semua part.",
+      "stockShort_one": "{{count}} part kurang stok di cabang ini.",
+      "stockShort_other": "{{count}} part kurang stok di cabang ini.",
+      "needed": "Perlu",
+      "available": "Tersedia",
+      "otherBranches": "Minta transfer dari",
+      "partialHint": "SO tetap bisa dikonfirmasi; kirim sebagian sesuai stok yang ada, sisanya setelah transfer masuk."
+    },
+    "toast": {
+      "confirmed": "{{number}} dikonfirmasi",
+      "ppic": "{{number}} diteruskan ke PPIC",
+      "notMatching": "{{number}} dibatalkan — revisi quotation",
+      "cancelled": "{{number}} dibatalkan"
+    }
+  },
+  "delivery": {
+    "title": "Surat jalan",
+    "search": "Cari nomor SJ, SO, customer…",
+    "empty": "Belum ada surat jalan",
+    "emptyHint": "Surat jalan dibuat dari Sales Order yang sudah dikonfirmasi.",
+    "notFound": "Surat jalan tidak ditemukan",
+    "new": "Buat surat jalan",
+    "newHint": "Kirim dari sisa {{so}}. Jasa tidak ikut surat jalan.",
+    "create": "Buat surat jalan",
+    "qtyToShip": "Qty dikirim",
+    "shipTo": "Alamat kirim",
+    "shipToHint": "Kosongkan untuk memakai alamat customer.",
+    "items": "Item",
+    "header": "Informasi",
+    "lines": "Barang dikirim",
+    "fromBranch": "Dikirim dari",
+    "stockAt": "Stok gudang {{qty}}",
+    "confirm": "Konfirmasi kirim",
+    "pick": "Barang sudah diambil",
+    "cancel": "Batalkan surat jalan",
+    "status": {
+      "waiting": "Menunggu konfirmasi",
+      "picking": "Picking",
+      "in_transit": "Dalam pengiriman",
+      "received": "Diterima",
+      "returned": "Retur part",
+      "cancelled": "Dibatalkan"
+    },
+    "banner": {
+      "waiting": "Periksa barang & alamat, lalu konfirmasi agar gudang menyiapkan.",
+      "picking": "Menunggu gudang {{branch}} mengambil barang.",
+      "pickingYou": "Tugas gudang: ambil barang sesuai daftar, lalu tekan \"Barang sudah diambil\" — stok berkurang.",
+      "transit": "Dalam pengiriman. Setelah sampai, lampirkan foto bukti terima dan nama penerima.",
+      "cancelled": "Dibatalkan: {{reason}} — {{by}}"
+    },
+    "pod": {
+      "button": "Bukti terima",
+      "title": "Bukti terima",
+      "description": "Foto barang diterima (atau ditolak) dan nama penerima wajib diisi.",
+      "submit": "Simpan — Diterima",
+      "photo": "Foto bukti terima",
+      "receiver": "Nama penerima",
+      "receivedAt": "Waktu diterima"
+    },
+    "print": {
+      "button": "Cetak surat jalan",
+      "title": "SURAT JALAN",
+      "to": "Dikirim kepada",
+      "refs": "SO {{so}} · PO {{po}}",
+      "from": "Dari gudang {{branch}}",
+      "check": "Cek",
+      "notice": "Barang telah diterima dalam keadaan baik dan jumlah sesuai.",
+      "sender": "Pengirim",
+      "driver": "Sopir / ekspedisi",
+      "receiver": "Penerima",
+      "nameDate": "Nama & tanggal"
+    },
+    "toast": {
+      "created": "Surat jalan {{number}} dibuat",
+      "confirm": "{{number}} dikonfirmasi — tugas gudang",
+      "pick": "{{number}} dikirim — stok berkurang",
+      "pod": "{{number}} diterima customer",
+      "cancel": "{{number}} dibatalkan"
+    }
+  },
+  "return": {
+    "title": "Retur penjualan",
+    "new": "Buat retur",
+    "newHint": "Pilih barang dari surat jalan yang sudah diterima customer.",
+    "create": "Ajukan retur",
+    "empty": "Belum ada retur",
+    "emptyHint": "Retur dibuat dari surat jalan yang sudah Diterima.",
+    "delivery": "Surat jalan",
+    "pickDelivery": "— pilih surat jalan —",
+    "returnable": "Bisa diretur",
+    "qty": "Qty retur",
+    "reason": "Alasan",
+    "effect": "Dampak stok",
+    "reasonHint": "Salah part: kembali ke stok (bernilai). Reject: masuk gudang reject (tanpa nilai). Kekurangan dibuat ulang lewat SO pengganti.",
+    "reasons": {
+      "wrong_part": "Salah part",
+      "reject": "Reject"
+    },
+    "effects": {
+      "wrong_part": "Kembali ke stok, nilai bertambah",
+      "reject": "Masuk gudang reject, tanpa nilai"
+    },
+    "receive": "Terima barang retur",
+    "cancel": "Batalkan retur",
+    "replacement": "Buat SO pengganti",
+    "openReplacement": "Buka SO pengganti",
+    "status": {
+      "submitted": "Diajukan",
+      "received": "Diterima gudang",
+      "cancelled": "Dibatalkan"
+    },
+    "banner": {
+      "waiting": "Menunggu gudang {{branch}} menerima barang retur.",
+      "youReceive": "Tugas gudang: periksa barang retur lalu terima — stok bergerak sesuai alasan."
+    },
+    "toast": {
+      "created": "Retur {{number}} diajukan",
+      "received": "{{number}} diterima — stok diperbarui",
+      "replacement": "SO pengganti {{number}} dibuat"
+    }
+  },
+  "customer360": {
+    "title": "Customer",
+    "notFound": "Customer tidak ditemukan",
+    "orderValue": "Nilai SO 12 bulan",
+    "openQuotations": "Quotation terbuka",
+    "winRate": "Win rate",
+    "profile": "Profil",
+    "creditLimit": "Limit kredit"
   }
 }

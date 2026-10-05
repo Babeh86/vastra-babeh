@@ -51,12 +51,13 @@ export function getSetting<T>(section: string): T {
   return settings.find(section)?.value as T;
 }
 
-type Rule = { docType: string; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
+type Rule = { docType: string; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string; counters?: Record<string, number> };
 
 /**
  * Menerbitkan nomor dokumen berikutnya — dipakai handler `next` dan mock modul lain
- * (gudang, penjualan, …). `date` hanya untuk seed yang menerbitkan nomor masa lalu secara
- * berurutan; urutan direset saat periode berganti.
+ * (gudang, penjualan, …). Urutan disimpan **per periode** (`counters`), jadi seed boleh
+ * menerbitkan nomor tanggal lampau dalam urutan apa pun tanpa menghasilkan nomor ganda.
+ * `nextSeq`/`periodKey` mencerminkan periode terbaru (untuk pratinjau di Settings).
  */
 export function issueNumber(docType: string, branch = "", date = new Date()): string | null {
   const rules = (settings.find("numbering")?.value ?? []) as Rule[];
@@ -69,12 +70,14 @@ export function issueNumber(docType: string, branch = "", date = new Date()): st
   }
   if (!rule) return null;
   const key = periodKey(rule.resetPeriod, date);
-  if (key !== rule.periodKey) {
+  const counters = (rule.counters ??= {});
+  const seq = counters[key] ?? (key === rule.periodKey ? rule.nextSeq : 1);
+  counters[key] = seq + 1;
+  if (key >= rule.periodKey) {
     rule.periodKey = key;
-    rule.nextSeq = 1;
+    rule.nextSeq = counters[key]!;
   }
-  const number = formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch, date });
-  rule.nextSeq += 1;
+  const number = formatDocNumber(rule.pattern, { seq, branch, date });
   settings.update("numbering", { value: rules });
   return number;
 }

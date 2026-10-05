@@ -11,10 +11,12 @@ import { users } from "../master/users.mock";
 import { issueNumber } from "../settings.mock";
 import { pageOf } from "../inventory/inventory.mock";
 import {
-  addDays, availabilityOf, canApprove, isSuperadmin, maxDiscountFor, normalizeLines, seesAll, withTotals,
+  addDays, availabilityOf, branchOfUser, canApprove, canSee, isSuperadmin, maxDiscountFor, normalizeLines, withTotals,
   type Activity, type LineInput, type QuotationKind, type QuotationRow, type Terms,
 } from "./core";
 import { priceRequests, quotations } from "./state";
+import { createOrderForQuotation } from "./orders.mock";
+import { orders } from "./state";
 
 type Body = {
   kind: QuotationKind;
@@ -39,6 +41,10 @@ function present(q: QuotationRow) {
     ...q,
     displayNumber: q.revision ? `${q.number}-R${q.revision}` : q.number,
     expired: isExpired(q),
+    order: (() => {
+      const so = orders.all().find((o) => o.quotationId === q.id && o.status !== "cancelled");
+      return so ? { id: so.id, number: so.number } : undefined;
+    })(),
     lines: q.lines.map((l) => (l.type === "part" && l.refId ? { ...l, availability: availabilityOf(l.refId) } : l)),
   };
 }
@@ -64,10 +70,10 @@ export function quotationHandlers(base: string) {
 
   const load = (s: Say, user: DemoUser, id: string): QuotationRow | Response => {
     const q = quotations.find(id);
-    if (!q || (!seesAll(user) && q.salesId !== user.id)) return notFound(s("Quotation tidak ditemukan.", "Quotation not found."));
+    if (!q || !canSee(user, q)) return notFound(s("Quotation tidak ditemukan.", "Quotation not found."));
     return q;
   };
-  const visible = (user: DemoUser) => quotations.where((q) => seesAll(user) || q.salesId === user.id);
+  const visible = (user: DemoUser) => quotations.where((q) => canSee(user, q));
 
   return [
     http.get(`${url}/summary`, ({ request }) => {
@@ -286,12 +292,15 @@ export function quotationHandlers(base: string) {
       if (!po.date) errors.date = [s("Tanggal PO wajib diisi.", "The PO date is required.")];
       if (!po.fileName) errors.fileName = [s("Lampirkan file PO customer.", "Attach the customer PO file.")];
       if (Object.keys(errors).length) return invalid(errors);
-      return ok(present(quotations.update(q.id, {
+      quotations.update(q.id, {
         status: "won",
         po: { number: po.number!.trim(), date: po.date!, fileName: po.fileName! },
         activity: [...q.activity, act(guard.user, "won", po.number)],
         updatedAt: new Date().toISOString(),
-      })!));
+      });
+      // Won → Sales Order otomatis.
+      createOrderForQuotation(q.id, guard.user);
+      return ok(present(quotations.find(q.id)!));
     }),
 
     http.post(`${url}/:id/lose`, async ({ request, params }) => {
@@ -364,7 +373,7 @@ export function quotationHandlers(base: string) {
 export function priceRequestHandlers(base: string) {
   const url = `${base}/sales/price-requests`;
   const canRead = (u: DemoUser) => isSuperadmin(u) || u.permissions.includes("sales.quotation.read") || u.permissions.includes("engineering.request.read");
-  const seesAllRequests = (u: DemoUser) => seesAll(u) || u.permissions.includes("engineering.request.read");
+  const seesRequest = (u: DemoUser, r: { salesId: string }) => u.permissions.includes("engineering.request.read") || canSee(u, { branchId: branchOfUser(r.salesId) ?? "", salesId: r.salesId });
 
   return [
     http.get(url, ({ request }) => {
@@ -376,7 +385,7 @@ export function priceRequestHandlers(base: string) {
       const search = q.search?.toLowerCase();
       const rows = priceRequests.where(
         (r) =>
-          (seesAllRequests(guard.user) || r.salesId === guard.user.id) &&
+          seesRequest(guard.user, r) &&
           (!f.status || r.status === f.status) &&
           (!search || r.number.toLowerCase().includes(search) || r.title.toLowerCase().includes(search) || (customers.find(r.customerId)?.name ?? "").toLowerCase().includes(search)),
       );
@@ -418,7 +427,7 @@ export function priceRequestHandlers(base: string) {
       const guard = requireAuth(request, "sales.quotation.write");
       if (guard.response) return guard.response;
       const pr = priceRequests.find(String(params.id));
-      if (!pr || (!seesAll(guard.user) && pr.salesId !== guard.user.id)) return notFound(s("Permintaan tidak ditemukan.", "Request not found."));
+      if (!pr || !seesRequest(guard.user, pr)) return notFound(s("Permintaan tidak ditemukan.", "Request not found."));
       if (pr.status !== "estimated" || !pr.estimate) return conflict("not_estimated", s("Permintaan belum diestimasi Engineering.", "The request has not been estimated by Engineering yet."));
       const cust = customers.find(pr.customerId);
       const date = new Date().toISOString().slice(0, 10);

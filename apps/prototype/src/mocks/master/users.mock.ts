@@ -29,31 +29,38 @@ export const roles = createCollection<RoleRow>(
   { searchFields: ["code", "name"], idPrefix: "role" },
 );
 
-/** Akun demo yang tampil di layar login (urutan = kartu). Samakan dengan core/demo-accounts.ts. */
-export const DEMO_USERS: { key: string; name: string; role: string; branchId: string | null }[] = [
-  { key: "admin", name: "Admin Demo", role: "superadmin", branchId: null },
-  { key: "sales", name: "Rina Kartika", role: "sales", branchId: BRANCH_JAKARTA },
-  { key: "salesmgr", name: "Bagus Prasetyo", role: "salesmgr", branchId: BRANCH_JAKARTA },
-  { key: "purchasing", name: "Dewi Anggraini", role: "purchasing", branchId: BRANCH_JAKARTA },
-  { key: "purchmgr", name: "Hendra Wijaya", role: "purchmgr", branchId: BRANCH_JAKARTA },
-  { key: "engineering", name: "Fajar Nugroho", role: "engineering", branchId: BRANCH_JAKARTA },
-  { key: "engmgr", name: "Yusuf Hidayat", role: "engmgr", branchId: BRANCH_JAKARTA },
-  { key: "ppic", name: "Lina Marlina", role: "ppic", branchId: BRANCH_JAKARTA },
-  { key: "production", name: "Wawan Setiawan", role: "production", branchId: BRANCH_JAKARTA },
-  { key: "wh-jakarta", name: "Agus Santoso", role: "warehouse", branchId: BRANCH_JAKARTA },
-  { key: "wh-surabaya", name: "Putri Rahayu", role: "warehouse", branchId: BRANCH_SURABAYA },
-  { key: "wh-medan", name: "Rizky Ramadhan", role: "warehouse", branchId: BRANCH_MEDAN },
-  { key: "accounting", name: "Sinta Dewi", role: "accounting", branchId: BRANCH_JAKARTA },
+/**
+ * Akun demo yang tampil di layar login (urutan = kartu, dikelompokkan per cabang). Email =
+ * `{key}@demo.id`. Samakan dengan core/demo-accounts.ts. `id` dipakai seed lain — jangan diubah.
+ */
+export const DEMO_USERS: { id: string; key: string; name: string; role: string; branchId: string | null }[] = [
+  { id: "u-admin", key: "admin", name: "Admin Demo", role: "superadmin", branchId: null },
+  // Jakarta (pusat & pabrik)
+  { id: "u-sales", key: "sales", name: "Rina Kartika", role: "sales", branchId: BRANCH_JAKARTA },
+  { id: "u-salesmgr", key: "salesmgr", name: "Bagus Prasetyo", role: "salesmgr", branchId: BRANCH_JAKARTA },
+  { id: "u-wh-jakarta", key: "wh-jakarta", name: "Agus Santoso", role: "warehouse", branchId: BRANCH_JAKARTA },
+  { id: "u-accounting", key: "accounting", name: "Sinta Dewi", role: "accounting", branchId: BRANCH_JAKARTA },
+  { id: "u-purchasing", key: "purchasing", name: "Dewi Anggraini", role: "purchasing", branchId: BRANCH_JAKARTA },
+  { id: "u-purchmgr", key: "purchmgr", name: "Hendra Wijaya", role: "purchmgr", branchId: BRANCH_JAKARTA },
+  { id: "u-engineering", key: "engineering", name: "Fajar Nugroho", role: "engineering", branchId: BRANCH_JAKARTA },
+  { id: "u-engmgr", key: "engmgr", name: "Yusuf Hidayat", role: "engmgr", branchId: BRANCH_JAKARTA },
+  { id: "u-ppic", key: "ppic", name: "Lina Marlina", role: "ppic", branchId: BRANCH_JAKARTA },
+  { id: "u-production", key: "production", name: "Wawan Setiawan", role: "production", branchId: BRANCH_JAKARTA },
+  // Surabaya
+  { id: "u-sales2", key: "sales-surabaya", name: "Dedi Kurniawan", role: "sales", branchId: BRANCH_SURABAYA },
+  { id: "u-salesmgr-sby", key: "salesmgr-surabaya", name: "Andi Wirawan", role: "salesmgr", branchId: BRANCH_SURABAYA },
+  { id: "u-wh-surabaya", key: "wh-surabaya", name: "Putri Rahayu", role: "warehouse", branchId: BRANCH_SURABAYA },
+  { id: "u-accounting-sby", key: "accounting-surabaya", name: "Nanda Puspita", role: "accounting", branchId: BRANCH_SURABAYA },
+  // Medan
+  { id: "u-sales3", key: "sales-medan", name: "Maya Sari", role: "sales", branchId: BRANCH_MEDAN },
+  { id: "u-salesmgr-mdn", key: "salesmgr-medan", name: "Rudi Siregar", role: "salesmgr", branchId: BRANCH_MEDAN },
+  { id: "u-wh-medan", key: "wh-medan", name: "Rizky Ramadhan", role: "warehouse", branchId: BRANCH_MEDAN },
+  { id: "u-accounting-mdn", key: "accounting-medan", name: "Lestari Nasution", role: "accounting", branchId: BRANCH_MEDAN },
 ];
 
 export const users = createCollection<UserRow>(
   "master-users",
-  () => [
-    ...DEMO_USERS.map((u) => ({ id: `u-${u.key}`, name: u.name, email: `${u.key}@demo.id`, roleId: `role-${u.role}`, branchId: u.branchId, password: DEMO_PASSWORD, status: "aktif" as const, createdAt: T0 })),
-    // Sales tambahan untuk target penjualan per orang (tidak tampil di kartu login).
-    { id: "u-sales2", name: "Dedi Kurniawan", email: "dedi@demo.id", roleId: "role-sales", branchId: BRANCH_SURABAYA, password: DEMO_PASSWORD, status: "aktif" as const, createdAt: T0 },
-    { id: "u-sales3", name: "Maya Sari", email: "maya@demo.id", roleId: "role-sales", branchId: BRANCH_MEDAN, password: DEMO_PASSWORD, status: "aktif" as const, createdAt: T0 },
-  ],
+  () => DEMO_USERS.map((u) => ({ id: u.id, name: u.name, email: `${u.key}@demo.id`, roleId: `role-${u.role}`, branchId: u.branchId, password: DEMO_PASSWORD, status: "aktif" as const, createdAt: T0 })),
   { searchFields: ["name", "email"], idPrefix: "u" },
 );
 

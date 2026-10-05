@@ -52,6 +52,8 @@ export type Quotation = {
   kind: QuotationKind;
   status: QuotationStatus;
   expired: boolean;
+  /** SO yang dibuat saat Won. */
+  order?: { id: string; number: string };
   customerId: string;
   branchId: string;
   salesId: string;
