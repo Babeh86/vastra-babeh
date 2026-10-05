@@ -4,16 +4,17 @@
  */
 import { faker } from "@faker-js/faker/locale/id_ID";
 import type { Say } from "@ozwals/mock-server";
-import { compareDecimal, roundDecimal } from "@ozwals/utils";
+import { compareDecimal, computeEstimate, roundDecimal, type EstimateInput } from "@ozwals/utils";
 import { BRANCH_JAKARTA, BRANCH_MEDAN, BRANCH_SURABAYA, branches } from "../master/branches.mock";
 import { parts, services } from "../master/parts.mock";
+import { getSetting } from "../settings.mock";
 import { customers, suppliers } from "../master/partners.mock";
-import { materials } from "../master/references.mock";
+import { categories, materials } from "../master/references.mock";
 import { users } from "../master/users.mock";
 import { issueNumber } from "../settings.mock";
 import { post, qtyOf, transfers } from "../inventory/state";
 import { isPhysical, orderFromQuotation, type DeliveryRow, type SalesOrderRow, type SalesReturnRow } from "./orders";
-import { addDays, normalizeLines, withTotals, type Activity, type LineInput, type PriceRequestRow, type QuotationRow, type QuotationStatus, type Snapshot } from "./core";
+import { addDays, normalizeLines, withTotals, type Activity, type Estimate, type LineInput, type PriceRequestRow, type QuotationRow, type QuotationStatus, type Snapshot } from "./core";
 
 export type SalesSeed = { quotations: QuotationRow[]; priceRequests: PriceRequestRow[]; orders: SalesOrderRow[]; deliveries: DeliveryRow[]; returns: SalesReturnRow[] };
 
@@ -153,14 +154,35 @@ export function buildSalesSeed(): SalesSeed {
     });
   }
 
-  // Price request.
+  // Price request + estimasi Engineering (006).
   const mats = materials.all().filter((m) => m.code !== "NA");
-  const reqs: { title: string; qty: string; status: PriceRequestRow["status"]; ago: number; price?: string; lead?: number }[] = [
-    { title: "Rangka conveyor custom 12 m + support kaki", qty: "2", status: "estimation_on_process", ago: 2 },
-    { title: "Hopper stainless 3 m³ dengan vibrator", qty: "1", status: "estimation_on_process", ago: 1 },
-    { title: "Chute transfer liner UHMW", qty: "4", status: "estimated", ago: 9, price: "18750000", lead: 21 },
-    { title: "Bucket elevator 15 m kapasitas 30 tph", qty: "1", status: "estimated", ago: 6, price: "485000000", lead: 45 },
-    { title: "Screw conveyor Ø300 x 6 m", qty: "3", status: "quoted", ago: 20, price: "72500000", lead: 30 },
+  const engParts = parts.all().filter((p) => ["PLAT", "FASTENER", "BEARING", "MOTOR", "ROLLER"].includes(categories.all().find((c) => c.id === p.categoryId)?.code ?? ""));
+  const engSetting = getSetting<{ overheadPct: string; adminPct: string; depreciationPct: string; safetyPct: string; maintenancePct: string }>("engineering") ?? { overheadPct: "12", adminPct: "5", depreciationPct: "2", safetyPct: "2", maintenancePct: "3" };
+  const priceOf = (partId: string) => parts.find(partId)?.avgPrice ?? "0";
+
+  /** Bangun estimasi HPP wajar untuk sebuah job fabrikasi. */
+  function buildEstimate(qty: string, scale: number, at: Date): Estimate {
+    const material = faker.helpers.arrayElements(engParts, { min: 3, max: 6 }).map((p, i) => ({ id: `em-${i}`, partId: p.id, qty: String(faker.number.int({ min: 2, max: 20 }) * scale) }));
+    const labor = [
+      { id: "el-1", desc: "Fabrikasi & pengelasan", people: String(faker.number.int({ min: 2, max: 4 })), hours: String(faker.number.int({ min: 24, max: 80 })), rate: "45000" },
+      { id: "el-2", desc: "Finishing & pengecatan", people: "2", hours: String(faker.number.int({ min: 8, max: 24 })), rate: "40000" },
+    ];
+    const consumable = [
+      { id: "ec-1", desc: "Kawat las, gas, batu gerinda", amount: String(faker.number.int({ min: 5, max: 20 }) * 100_000) },
+      { id: "ec-2", desc: "Cat & thinner", amount: String(faker.number.int({ min: 3, max: 12 }) * 100_000) },
+    ];
+    const input: EstimateInput = { material, labor, consumable, indirect: engSetting };
+    const t = computeEstimate(input, qty, priceOf);
+    return { material, labor, consumable, indirect: engSetting, drawings: [{ name: "gambar-teknik-rev0.dwg", size: 1_284_000, type: "application/acad" }], total1: t.total1, total2: t.total2, hpp: t.hpp, hppPerUnit: t.hppPerUnit, note: "Estimasi fabrikasi, termasuk pengecatan.", by: nameOf("u-engmgr"), at: at.toISOString() };
+  }
+
+  const reqs: { title: string; qty: string; status: PriceRequestRow["status"]; ago: number; scale: number; sell?: string }[] = [
+    { title: "Rangka conveyor custom 12 m + support kaki", qty: "2", status: "requested", ago: 2, scale: 2 },
+    { title: "Hopper stainless 3 m³ dengan vibrator", qty: "1", status: "on_process", ago: 4, scale: 3 },
+    { title: "Modifikasi chute transfer + liner UHMW", qty: "4", status: "waiting_approval", ago: 3, scale: 1 },
+    { title: "Chute transfer liner UHMW", qty: "4", status: "estimated", ago: 9, scale: 1 },
+    { title: "Bucket elevator 15 m kapasitas 30 tph", qty: "1", status: "estimated", ago: 6, scale: 8 },
+    { title: "Screw conveyor Ø300 x 6 m", qty: "3", status: "quoted", ago: 20, scale: 2, sell: "72500000" },
   ];
   reqs.sort((a, b) => b.ago - a.ago).forEach((r, i) => {
     const created = dayAt(-r.ago, 10);
@@ -180,14 +202,17 @@ export function buildSalesSeed(): SalesSeed {
       salesName: nameOf(seller.id),
       createdAt: created.toISOString(),
     };
-    if (r.price) row.estimate = { unitPrice: r.price, leadTimeDays: r.lead!, note: "HPP + margin 25%", by: nameOf("u-engmgr"), at: dayAt(-r.ago + 3, 15).toISOString() };
+    // HPP terisi mulai tahap on_process (sebagian), lengkap sejak waiting_approval.
+    if (r.status !== "requested") row.estimate = buildEstimate(r.qty, r.scale, dayAt(-r.ago + 2, 15));
+    if (r.status === "on_process") row.estimate!.consumable = []; // belum lengkap
     if (r.status === "quoted") {
       const at = dayAt(-r.ago + 4, 11);
-      const { lines, totals } = withTotals(normalizeLines([{ type: "item", name: r.title, uom: "UNIT", qty: r.qty }], s, row.estimate!.unitPrice).lines, "0", true);
+      const sell = r.sell ?? row.estimate!.hppPerUnit;
+      const { lines, totals } = withTotals(normalizeLines([{ type: "item", name: r.title, uom: "UNIT", qty: r.qty, unitPrice: sell }], s).lines, "0", true);
       const q: QuotationRow = {
         id: "qt-seed-eng", number: "", revision: 0, kind: "engineering", status: "won", customerId: cust.id, branchId: seller.branchId, salesId: seller.id,
         salesName: nameOf(seller.id), date: at.toISOString().slice(0, 10), validUntil: addDays(at.toISOString(), 30), lines, discountPct: "0", ppn: true, totals,
-        terms: { paymentDays: 30, validityDays: 30, minOrder: `${r.qty} unit`, deliveryTime: `${r.lead} hari setelah PO` }, priceRequestId: row.id, sentAt: at.toISOString(), revisions: [],
+        terms: { paymentDays: 30, validityDays: 30, minOrder: `${r.qty} unit`, deliveryTime: "30 hari setelah PO" }, priceRequestId: row.id, sentAt: at.toISOString(), revisions: [],
         activity: [act(at, seller.id, "created"), act(at, seller.id, "sent")], createdAt: at.toISOString(), updatedAt: at.toISOString(),
       };
       const wonAt = dayAt(-r.ago + 8, 14);

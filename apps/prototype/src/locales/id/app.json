@@ -33,7 +33,9 @@
     "priceRequests": "Permintaan estimasi",
     "orders": "Sales Order",
     "deliveries": "Surat jalan",
-    "returns": "Retur penjualan"
+    "returns": "Retur penjualan",
+    "engineeringGroup": "Engineering",
+    "estimates": "Estimasi HPP"
   },
   "home": {
     "greeting": "Halo, {{name}}",

@@ -33,7 +33,9 @@
     "priceRequests": "Price requests",
     "orders": "Sales orders",
     "deliveries": "Delivery notes",
-    "returns": "Sales returns"
+    "returns": "Sales returns",
+    "engineeringGroup": "Engineering",
+    "estimates": "Cost estimates"
   },
   "home": {
     "greeting": "Hello, {{name}}",

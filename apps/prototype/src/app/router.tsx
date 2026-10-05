@@ -28,6 +28,8 @@ const ReferencesPage = page(() => import("../features/master/pages/ReferencesPag
 const SettingsPage = page(() => import("../features/settings/pages/SettingsPage"), "SettingsPage");
 const QuotationsPage = page(() => import("../features/sales/pages/QuotationsPage"), "QuotationsPage");
 const QuotationPage = page(() => import("../features/sales/pages/QuotationPage"), "QuotationPage");
+const EstimatesPage = page(() => import("../features/engineering/pages/EstimatesPage"), "EstimatesPage");
+const EstimatePage = page(() => import("../features/engineering/pages/EstimatePage"), "EstimatePage");
 const OrdersPage = page(() => import("../features/sales/pages/OrdersPage"), "OrdersPage");
 const OrderPage = page(() => import("../features/sales/pages/OrderPage"), "OrderPage");
 const DeliveriesPage = page(() => import("../features/sales/pages/DeliveriesPage"), "DeliveriesPage");
@@ -100,6 +102,10 @@ export function AppRouter() {
           <Route path="deliveries/:id" element={<DeliveryPage />} />
           <Route path="returns" element={<ReturnsPage />} />
           <Route path="customers/:id" element={<CustomerPage />} />
+        </Route>
+        <Route path="engineering">
+          <Route path="estimates" element={<EstimatesPage />} />
+          <Route path="estimates/:id" element={<EstimatePage />} />
         </Route>
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="inventory/:partId" element={<InventoryItemPage />} />

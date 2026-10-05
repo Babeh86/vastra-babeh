@@ -3,7 +3,7 @@
  * dari master), hitungan (fungsi bersama `computeQuotation`), ketersediaan Ready/Indent dari
  * saldo gudang, dan batas diskon per peran.
  */
-import { compareDecimal, computeQuotation, sumDecimals, type QuotationTotals } from "@ozwals/utils";
+import { compareDecimal, computeQuotation, sumDecimals, type EstimateConsumable, type EstimateIndirect, type EstimateLabor, type EstimateMaterial, type QuotationTotals } from "@ozwals/utils";
 import type { DemoUser, Say } from "@ozwals/mock-server";
 import { branches } from "../master/branches.mock";
 import { parts, services } from "../master/parts.mock";
@@ -16,7 +16,7 @@ export type QuotationKind = "customer" | "engineering";
 export type QuotationStatus = "draft" | "waiting_approval" | "created" | "negotiation" | "won" | "lost";
 export type LineType = "part" | "service" | "custom" | "item";
 
-export type QuotationLine = { id: string; type: LineType; refId?: string; name: string; uom: string; qty: string; unitPrice: string; amount: string };
+export type QuotationLine = { id: string; type: LineType; refId?: string; name: string; uom: string; qty: string; unitPrice: string; amount: string; costPerUnit?: string };
 export type Terms = { paymentDays: number; validityDays: number; indent?: string; workDuration?: string; minOrder?: string; deliveryTime?: string };
 export type Activity = { at: string; userId: string; userName: string; action: string; note?: string };
 export type Snapshot = { revision: number; savedAt: string; userName: string; lines: QuotationLine[]; discountPct: string; ppn: boolean; totals: QuotationTotals; terms: Terms };
@@ -50,7 +50,23 @@ export type QuotationRow = {
   updatedAt: string;
 };
 
-export type PriceRequestStatus = "estimation_on_process" | "estimated" | "quoted";
+export type PriceRequestStatus = "requested" | "on_process" | "waiting_approval" | "estimated" | "quoted";
+
+/** Rincian HPP yang diisi Engineering (006). Hanya biaya pokok — harga jual ditentukan Sales. */
+export type Estimate = {
+  material: EstimateMaterial[];
+  labor: EstimateLabor[];
+  consumable: EstimateConsumable[];
+  indirect: EstimateIndirect;
+  drawings: { name: string; size: number; type: string }[];
+  total1: string;
+  total2: string;
+  hpp: string;
+  hppPerUnit: string;
+  note?: string;
+  by: string;
+  at: string;
+};
 export type PriceRequestRow = {
   id: string;
   number: string;
@@ -61,14 +77,14 @@ export type PriceRequestRow = {
   files: { name: string; size: number; type: string }[];
   note?: string;
   status: PriceRequestStatus;
-  estimate?: { unitPrice: string; leadTimeDays: number; note?: string; by: string; at: string };
+  estimate?: Estimate;
   quotationId?: string;
   salesId: string;
   salesName: string;
   createdAt: string;
 };
 
-export type LineInput = { type: LineType; refId?: string; name?: string; uom?: string; qty: string; unitPrice?: string };
+export type LineInput = { type: LineType; refId?: string; name?: string; uom?: string; qty: string; unitPrice?: string; costPerUnit?: string };
 
 const isQty = (v: unknown) => typeof v === "string" && /^\d+(\.\d+)?$/.test(v) && compareDecimal(v, "0") === 1;
 const isPrice = (v: unknown) => typeof v === "string" && /^\d+(\.\d+)?$/.test(v);
@@ -77,7 +93,7 @@ let lineSeq = 0;
 const lineId = () => `ln-${Date.now().toString(36)}${(lineSeq++).toString(36)}`;
 
 /** Harga part/jasa diambil dari master; item engineering dari estimasi; custom bebas. */
-export function normalizeLines(input: LineInput[], s: Say, itemPrice?: string): { lines: QuotationLine[]; errors: Record<string, string[]> } {
+export function normalizeLines(input: LineInput[], s: Say): { lines: QuotationLine[]; errors: Record<string, string[]> } {
   const errors: Record<string, string[]> = {};
   const lines: QuotationLine[] = [];
   (input ?? []).forEach((l, i) => {
@@ -102,14 +118,15 @@ export function normalizeLines(input: LineInput[], s: Say, itemPrice?: string): 
         uom = uomCode(sv.uomId);
         unitPrice = sv.price;
       }
-    } else if (l.type === "item" && itemPrice !== undefined) {
-      unitPrice = itemPrice;
+    } else if (l.type === "item") {
+      // Item engineering: nama & qty dari estimasi, tetapi harga diisi Sales di quotation.
       if (!name) errors[`lines.${i}.name`] = [s("Nama item wajib diisi.", "Item name is required.")];
+      if (!isPrice(unitPrice)) errors[`lines.${i}.unitPrice`] = [s("Harga wajib diisi.", "Price is required.")];
     } else {
       if (!name) errors[`lines.${i}.name`] = [s("Nama wajib diisi.", "Name is required.")];
       if (!isPrice(unitPrice)) errors[`lines.${i}.unitPrice`] = [s("Harga tidak valid.", "Invalid price.")];
     }
-    lines.push({ id: lineId(), type: l.type, refId: l.refId, name, uom, qty: l.qty, unitPrice, amount: "0" });
+    lines.push({ id: lineId(), type: l.type, refId: l.refId, name, uom, qty: l.qty, unitPrice, amount: "0", costPerUnit: l.costPerUnit });
   });
   if (!lines.length) errors.lines = [s("Minimal satu baris.", "At least one line.")];
   return { lines, errors };

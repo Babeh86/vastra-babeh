@@ -1,0 +1,119 @@
+{
+  "title": "Estimasi HPP",
+  "new": "Permintaan baru",
+  "search": "Cari nomor atau item…",
+  "back": "Kembali",
+  "cancel": "Batal",
+  "notFound": "Estimasi tidak ditemukan",
+  "request": "Permintaan dari Sales",
+  "customer": "Customer",
+  "item": "Item / pekerjaan",
+  "qty": "Qty job",
+  "requestedBy": "Diminta oleh",
+  "files": "File gambar",
+  "note": "Catatan",
+  "tabs": {
+    "all": "Semua"
+  },
+  "status": {
+    "requested": "Price Request",
+    "on_process": "On Process",
+    "waiting_approval": "Menunggu Approval",
+    "estimated": "Estimated",
+    "quoted": "Sudah jadi quotation"
+  },
+  "columns": {
+    "number": "Nomor",
+    "item": "Item",
+    "qty": "Qty",
+    "hpp": "HPP",
+    "hppPerUnit": "HPP/unit",
+    "status": "Status",
+    "date": "Tanggal"
+  },
+  "cards": {
+    "requested": "Belum dikerjakan",
+    "onProcess": "Sedang dihitung",
+    "waitingApproval": "Menunggu approval",
+    "estimated": "Sudah diestimasi"
+  },
+  "empty": {
+    "title": "Belum ada permintaan estimasi",
+    "description": "Permintaan dari Sales atau dibuat di sini akan muncul."
+  },
+  "banner": {
+    "waiting": "Menunggu persetujuan Engineering Manager.",
+    "estimated": "HPP disetujui. Siap di-Proceed oleh Sales — harga jual ditentukan Sales.",
+    "quoted": "Sudah jadi quotation oleh Sales."
+  },
+  "aside": {
+    "status": "Status",
+    "quotation": "Quotation",
+    "openQuotation": "Buka quotation",
+    "estimatedBy": "Dihitung oleh"
+  },
+  "analyze": {
+    "title": "Analisa gambar",
+    "description": "Saran material dari {{file}}.",
+    "simulated": "Saran otomatis (simulasi). Tinjau & sesuaikan sebelum menambahkan.",
+    "loading": "Menganalisa…",
+    "add": "Tambahkan ke material"
+  },
+  "editor": {
+    "hppTitle": "HPP (biaya pokok)",
+    "hppHint": "Engineering hanya menentukan HPP. Harga jual, min order, dan delivery time ditentukan Sales di quotation.",
+    "material": "Material",
+    "addMaterial": "Tambah material",
+    "noMaterial": "Belum ada material.",
+    "part": "Part",
+    "pickPart": "Pilih part…",
+    "search": "Cari…",
+    "noResult": "Tidak ditemukan",
+    "qty": "Qty",
+    "price": "Harga Inventory",
+    "amount": "Jumlah",
+    "analyze": "Analisa gambar",
+    "remove": "Hapus",
+    "labor": "Tenaga kerja",
+    "addLabor": "Tambah baris",
+    "noLabor": "Belum ada tenaga kerja.",
+    "laborDesc": "Uraian",
+    "people": "Orang",
+    "hours": "Jam",
+    "rate": "Tarif/jam",
+    "consumable": "Consumable",
+    "addConsumable": "Tambah baris",
+    "noConsumable": "Belum ada consumable.",
+    "consumableDesc": "Uraian",
+    "indirect": "Biaya tidak langsung (% dari Total 1)",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depresiasi",
+    "safetyPct": "Safety",
+    "maintenancePct": "Maintenance",
+    "drawings": "Gambar teknik",
+    "addDrawing": "Tambah gambar",
+    "noDrawing": "Belum ada gambar.",
+    "materialTotal": "Material",
+    "laborTotal": "Tenaga kerja",
+    "consumableTotal": "Consumable",
+    "total1": "Total 1 (direct)",
+    "total2": "Total 2 (indirect)",
+    "hpp": "HPP",
+    "hppPerUnit": "HPP / unit",
+    "preview": "Pratinjau",
+    "save": "Simpan",
+    "submit": "Kirim untuk approval",
+    "approve": "Setujui HPP",
+    "reject": "Tolak",
+    "rejectDescription": "HPP dikembalikan ke Engineering untuk diperbaiki.",
+    "rejectNote": "Alasan penolakan",
+    "rejectDefault": "Perlu diperbaiki"
+  },
+  "toast": {
+    "saved": "HPP tersimpan",
+    "submitted": "HPP dikirim untuk approval",
+    "approved": "HPP disetujui",
+    "rejected": "HPP ditolak"
+  }
+}

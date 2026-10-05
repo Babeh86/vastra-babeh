@@ -119,12 +119,12 @@ harga jual di quotation). Nilai HPP wajar untuk pekerjaan conveyor.
   dokumen PPIC (disiapkan sebagai data untuk 007), upload file sungguhan (hanya nama + pratinjau).
 
 ## Kriteria selesai
-- [ ] Engineering menghitung HPP (material + stok warning, labor, consumable, indirect %) → HPP & HPP/unit
-- [ ] Angka editor = angka server (computeEstimate dipakai keduanya)
-- [ ] Submit → Waiting Approval; Manager approve → Estimated, reject (alasan) → On Process
-- [ ] Engineering tak bisa approve estimasinya sendiri
-- [ ] Proceed to Quotation: item engineering harga **diisi Sales** (bukan master, bukan Engineering),
+- [x] Engineering menghitung HPP (material + stok warning, labor, consumable, indirect %) → HPP & HPP/unit
+- [x] Angka editor = angka server (computeEstimate dipakai keduanya)
+- [x] Submit → Waiting Approval; Manager approve → Estimated, reject (alasan) → On Process
+- [x] Engineering tak bisa approve estimasinya sendiri
+- [x] Proceed to Quotation: item engineering harga **diisi Sales** (bukan master, bukan Engineering),
       HPP/unit tampil sebagai acuan
-- [ ] Permintaan bisa dari Sales maupun dibuat Engineering sendiri
-- [ ] Analisa gambar mengembalikan saran material; ditinjau lalu ditambahkan ke perhitungan
-- [ ] Semua teks en + id; `pnpm check` lolos
+- [x] Permintaan bisa dari Sales maupun dibuat Engineering sendiri
+- [x] Analisa gambar mengembalikan saran material; ditinjau lalu ditambahkan ke perhitungan
+- [x] Semua teks en + id; `pnpm check` lolos

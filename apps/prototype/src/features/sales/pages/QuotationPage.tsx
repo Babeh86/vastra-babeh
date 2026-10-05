@@ -27,7 +27,7 @@ import { AddLineDialog, type PickedLine } from "../components/AddLineDialog";
 import { LoseDialog, NoteDialog, WinDialog } from "../components/QuotationDialogs";
 import { QuotationPrint } from "../components/QuotationPrint";
 
-type EditLine = { key: string; type: LineType; refId?: string; name: string; uom: string; qty: string; unitPrice: string };
+type EditLine = { key: string; type: LineType; refId?: string; name: string; uom: string; qty: string; unitPrice: string; costPerUnit?: string };
 type Draft = { customerId: string; date: string; discountPct: string; ppn: boolean; terms: Terms; notes: string; lines: EditLine[] };
 
 const ORDER: Record<LineType, number> = { part: 0, item: 0, service: 1, custom: 2 };
@@ -45,7 +45,7 @@ function draftOf(q: Quotation): Draft {
     ppn: q.ppn,
     terms: q.terms,
     notes: q.notes ?? "",
-    lines: q.lines.map((l) => ({ key: newKey(), type: l.type, refId: l.refId, name: l.name, uom: l.uom, qty: l.qty, unitPrice: l.unitPrice })),
+    lines: q.lines.map((l) => ({ key: newKey(), type: l.type, refId: l.refId, name: l.name, uom: l.uom, qty: l.qty, unitPrice: l.unitPrice, costPerUnit: l.costPerUnit })),
   };
 }
 
@@ -113,7 +113,7 @@ export function QuotationPage() {
     ppn: draft.ppn,
     terms: draft.terms,
     notes: draft.notes || undefined,
-    lines: byGroup(draft.lines).map(({ type, refId, name, uom, qty, unitPrice }) => ({ type, refId, name, uom, qty, unitPrice })),
+    lines: byGroup(draft.lines).map(({ type, refId, name, uom, qty, unitPrice, costPerUnit }) => ({ type, refId, name, uom, qty, unitPrice, costPerUnit })),
   });
 
   const persist = (then?: (saved: Quotation) => void) =>
@@ -193,12 +193,19 @@ export function QuotationPage() {
       header: t("editor.unitPrice"),
       kind: "custom",
       value: (r) => r.unitPrice,
-      render: (r) =>
-        editing && r.type === "custom" ? (
-          <Input aria-label={t("editor.unitPrice")} inputMode="decimal" value={r.unitPrice} onChange={(e) => setLine(r.key, { unitPrice: e.target.value.replace(/[^\d.]/g, "") })} className={`text-right ${isPrice(r.unitPrice) ? "" : "border-danger"}`} />
-        ) : (
-          <Money value={r.unitPrice} />
-        ),
+      render: (r) => {
+        const editable = editing && (r.type === "custom" || r.type === "item");
+        return (
+          <div className="flex flex-col items-end gap-0.5">
+            {editable ? (
+              <Input aria-label={t("editor.unitPrice")} inputMode="decimal" value={r.unitPrice} onChange={(e) => setLine(r.key, { unitPrice: e.target.value.replace(/[^\d.]/g, "") })} className={`text-right ${isPrice(r.unitPrice) ? "" : "border-danger"}`} />
+            ) : (
+              <Money value={r.unitPrice} />
+            )}
+            {r.type === "item" && r.costPerUnit ? <span className="text-xs text-muted-foreground">{t("editor.hppRef", { value: Number(r.costPerUnit).toLocaleString("id-ID") })}</span> : null}
+          </div>
+        );
+      },
     },
     { id: "amount", header: t("editor.amount"), kind: "money", value: (r) => amountOf.get(r.key) ?? "0", total: calc.totals.subtotal },
     ...(kind === "customer"

@@ -112,7 +112,8 @@
     "removeLine": "Remove line",
     "preview": "Preview",
     "limitHint": "Your discount limit is {{max}}%",
-    "overLimit": "The discount exceeds your limit ({{max}}%). The quotation will wait for Sales Manager approval."
+    "overLimit": "The discount exceeds your limit ({{max}}%). The quotation will wait for Sales Manager approval.",
+    "hppRef": "COGS/unit: Rp {{value}}"
   },
   "lineType": {
     "part": "Part",
@@ -282,17 +283,20 @@
     "files": "Drawing / AutoCAD / Excel files",
     "filesHint": "Click to choose (jpg, png, dwg, dxf, xls, xlsx, pdf — max 5)",
     "removeFile": "Remove file",
-    "estimate": "Estimated price",
+    "estimate": "COGS",
     "leadTime": "{{days}} days",
     "proceed": "Proceed to Quotation",
     "openQuotation": "Open quotation",
     "empty": "No requests yet",
     "emptyHint": "Price requests for custom work appear here.",
     "status": {
-      "estimation_on_process": "Estimation on process",
       "estimated": "Estimated",
-      "quoted": "Quoted"
-    }
+      "quoted": "Quoted",
+      "requested": "Price Request",
+      "on_process": "On Process",
+      "waiting_approval": "Waiting Approval"
+    },
+    "hppPerUnit": "COGS/unit {{value}}"
   },
   "loading": "Loading…",
   "order": {
