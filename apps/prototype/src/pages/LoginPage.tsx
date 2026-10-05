@@ -154,7 +154,7 @@ export function LoginPage() {
                   {t("app:login.resetDemo")}
                 </button>
               </div>
-              <div className="space-y-2">
+              <div className="grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
                 {demoAccounts.map((account) => (
                   <button
                     key={account.email}

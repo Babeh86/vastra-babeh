@@ -1,27 +1,9 @@
+/**
+ * Akun yang bisa login saat mode mock — diturunkan dari master User + Role
+ * (`mocks/master/users.mock.ts`), jadi satu sumber dengan layar Master Data.
+ * Kartu di layar login: core/demo-accounts.ts (UI tidak boleh mengimpor mocks/).
+ */
 import type { DemoUser } from "@ozwals/mock-server";
+import { toDemoUsers } from "./master/users.mock";
 
-/** Samakan dengan core/demo-accounts.ts. Izin memakai format backend: {domain}.{object}.{action}. */
-export const demoUsers: DemoUser[] = [
-  { id: "u-admin", name: "Admin Demo", email: "admin@demo.id", password: "demo123", permissions: ["*"] },
-  {
-    id: "u-sales",
-    name: "Sales Demo",
-    email: "sales@demo.id",
-    password: "demo123",
-    permissions: ["sales.customer.read"],
-  },
-  {
-    id: "u-operator",
-    name: "Wawan (Operator)",
-    email: "operator@demo.id",
-    password: "demo123",
-    permissions: ["mfg.workorder.read", "mfg.operation.write"],
-  },
-  {
-    id: "u-qc",
-    name: "Sinta (QC)",
-    email: "qc@demo.id",
-    password: "demo123",
-    permissions: ["mfg.workorder.read", "mfg.quality.write"],
-  },
-];
+export const demoUsers: DemoUser[] = toDemoUsers();

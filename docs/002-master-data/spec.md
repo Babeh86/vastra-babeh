@@ -75,9 +75,11 @@ Modul `manufacturing` **tidak disentuh** di nomor ini (diganti di 007/008).
 ```
 
 ## Kriteria selesai
-- [ ] 13 akun demo bisa login; menu Master & Settings tampil sesuai izin
-- [ ] CRUD 8 master + referensi kecil berjalan, validasi 422/409 dari mock tampil di form
-- [ ] Impor CSV Part/Customer/Supplier dan ekspor berjalan
-- [ ] Penomoran: ubah pattern → pratinjau berubah; `next` menaikkan urutan & reset per periode
-- [ ] Seed: ≥60 part, 15 jasa, 30 customer, 20 supplier, 10 mesin/WS (Jakarta), 3 cabang + lokasi
-- [ ] Semua teks en + id; `pnpm check` lolos
+- [x] 13 akun demo bisa login; menu Master & Settings tampil sesuai izin
+- [x] CRUD 8 master + referensi kecil berjalan, validasi 422/409 dari mock tampil di form
+- [x] Impor CSV Part/Customer/Supplier dan ekspor berjalan
+- [x] Penomoran: ubah pattern → pratinjau berubah; `next` menaikkan urutan & reset per periode
+- [x] Seed: ≥60 part, 15 jasa, 30 customer, 20 supplier, 10 mesin/WS (Jakarta), 3 cabang + lokasi
+- [x] Semua teks en + id; `pnpm check` lolos
+
+Penyimpangan kecil dari spec dicatat di [todo.md](todo.md).

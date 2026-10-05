@@ -16,7 +16,16 @@ const page = <T extends Record<string, React.ComponentType>>(load: () => Promise
 
 const LoginPage = page(() => import("../pages/LoginPage"), "LoginPage");
 const HomePage = page(() => import("../pages/HomePage"), "HomePage");
-const CustomersPage = page(() => import("../features/customers/pages/CustomersPage"), "CustomersPage");
+const PartsPage = page(() => import("../features/master/pages/PartsPage"), "PartsPage");
+const ServicesPage = page(() => import("../features/master/pages/ServicesPage"), "ServicesPage");
+const CustomersPage = page(() => import("../features/master/pages/PartnersPage"), "CustomersPage");
+const SuppliersPage = page(() => import("../features/master/pages/PartnersPage"), "SuppliersPage");
+const MachinesPage = page(() => import("../features/master/pages/MachinesPage"), "MachinesPage");
+const BranchesPage = page(() => import("../features/master/pages/BranchesPage"), "BranchesPage");
+const UsersPage = page(() => import("../features/master/pages/UsersPage"), "UsersPage");
+const RolesPage = page(() => import("../features/master/pages/RolesPage"), "RolesPage");
+const ReferencesPage = page(() => import("../features/master/pages/ReferencesPage"), "ReferencesPage");
+const SettingsPage = page(() => import("../features/settings/pages/SettingsPage"), "SettingsPage");
 const WorkOrdersPage = page(() => import("../features/manufacturing/pages/WorkOrdersPage"), "WorkOrdersPage");
 const WorkOrderPage = page(() => import("../features/manufacturing/pages/WorkOrderPage"), "WorkOrderPage");
 const OperatorTerminalPage = page(() => import("../features/manufacturing/pages/OperatorTerminalPage"), "OperatorTerminalPage");
@@ -53,7 +62,18 @@ export function AppRouter() {
       />
       <Route element={<AppFrame />}>
         <Route index element={<HomePage />} />
-        <Route path="customers" element={<CustomersPage />} />
+        <Route path="master">
+          <Route path="parts" element={<PartsPage />} />
+          <Route path="services" element={<ServicesPage />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="suppliers" element={<SuppliersPage />} />
+          <Route path="machines" element={<MachinesPage />} />
+          <Route path="branches" element={<BranchesPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="roles" element={<RolesPage />} />
+          <Route path="references" element={<ReferencesPage />} />
+        </Route>
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="manufacturing">
           <Route path="work-orders" element={<WorkOrdersPage />} />
           <Route path="work-orders/:id" element={<WorkOrderPage />} />

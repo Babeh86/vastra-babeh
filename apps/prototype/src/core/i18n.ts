@@ -2,7 +2,8 @@
  * Semua teks UI lewat i18next. Satu namespace per area:
  *   common    — komponen bersama (@ozwals/ui, @ozwals/platform-ui)
  *   app       — shell prototipe: menu, beranda, login, akun demo
- *   customers — modul Pelanggan
+ *   master    — Master Data (part, jasa, mitra, mesin, cabang, user, peran)
+ *   settings  — Pengaturan
  *   mfg       — modul Manufaktur
  *   gallery   — galeri komponen (/design-system)
  * Modul baru: tambah `locales/{en,id}/<ns>.json` lalu daftarkan di `bundles` di bawah.
@@ -15,8 +16,10 @@ import commonEn from "../locales/en/common.json";
 import commonId from "../locales/id/common.json";
 import appEn from "../locales/en/app.json";
 import appId from "../locales/id/app.json";
-import customersEn from "../locales/en/customers.json";
-import customersId from "../locales/id/customers.json";
+import masterEn from "../locales/en/master.json";
+import masterId from "../locales/id/master.json";
+import settingsEn from "../locales/en/settings.json";
+import settingsId from "../locales/id/settings.json";
 import mfgEn from "../locales/en/mfg.json";
 import mfgId from "../locales/id/mfg.json";
 import galleryEn from "../locales/en/gallery.json";
@@ -27,7 +30,8 @@ const bundles = {
   en: {
     common: commonEn,
     app: appEn,
-    customers: customersEn,
+    master: masterEn,
+    settings: settingsEn,
     mfg: mfgEn,
     gallery: galleryEn,
     // new:module en
@@ -35,7 +39,8 @@ const bundles = {
   id: {
     common: commonId,
     app: appId,
-    customers: customersId,
+    master: masterId,
+    settings: settingsId,
     mfg: mfgId,
     gallery: galleryId,
     // new:module id

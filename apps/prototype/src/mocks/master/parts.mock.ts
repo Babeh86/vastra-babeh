@@ -1,0 +1,134 @@
+/** /master/parts dan /master/services. Part merujuk uom/kategori/material/supplier/cabang. */
+import { faker } from "@faker-js/faker/locale/id_ID";
+import { createCollection, type Say } from "@ozwals/mock-server";
+import { crudHandlers, decimalField, required, uniqueCode, type FieldErrors } from "./crud";
+import { categories, materials, uoms } from "./references.mock";
+import { branches } from "./branches.mock";
+import { suppliers } from "./partners.mock";
+
+export type PartRow = {
+  id: string;
+  code: string;
+  name: string;
+  categoryId: string;
+  uomId: string;
+  materialId?: string;
+  lastBuyPrice: string;
+  avgPrice: string;
+  sellPrice?: string;
+  leadTimeDays: number;
+  mainSupplierId?: string;
+  imageUrl?: string;
+  minQty: Record<string, string>;
+  status: "aktif" | "nonaktif";
+  createdAt: string;
+};
+
+export type ServiceRow = { id: string; code: string; name: string; uomId: string; price: string; status: "aktif" | "nonaktif"; createdAt: string };
+
+const CATALOG: Record<string, string[]> = {
+  BEARING: ["Bearing UCP 205", "Bearing UCF 206", "Bearing 6204 ZZ", "Bearing 6305 2RS", "Pillow Block UCP 208", "Bushing Bronze 25x30", "Bearing Housing SN 510", "Thrust Bearing 51105"],
+  ROLLER: ["Carrying Roller Ø89 x 380", "Carrying Roller Ø108 x 465", "Impact Roller Ø108 x 380", "Return Roller Ø89 x 1150", "Guide Roller Ø76 x 200", "Head Pulley Ø400 x 950", "Tail Pulley Ø315 x 950", "Snub Pulley Ø250 x 950"],
+  BELT: ["Belt EP 200 3Ply 800mm", "Belt EP 315 4Ply 1000mm", "Belt PVC Hijau 2mm", "Belt Modular 50mm", "Sabuk V A-52", "Sabuk V B-60", "Timing Belt HTD 8M", "Belt Fastener Flexco 190"],
+  MOTOR: ["Motor 3 Phase 5.5 kW", "Motor 3 Phase 7.5 kW", "Gearbox WPA 60 1:30", "Gear Motor 2.2 kW 1:20", "Inverter 5.5 kW", "Kopling Flexible FCL 140", "Gearbox Helical R47", "Motor Brake 3 kW"],
+  PLAT: ["Plat SS400 1.0 mm 4x8", "Plat SS400 2.0 mm 4x8", "Plat SUS304 1.2 mm 4x8", "Besi Siku 50x50x5", "Besi UNP 100", "Pipa Ø60 x 6000", "Hollow 40x40x2", "Plat Bordes 3 mm"],
+  FASTENER: ["Baut M12x40 HTB", "Baut M16x60 HTB", "Mur M12", "Mur M16", "Ring Per M12", "Baut Anchor M12", "Baut Tanam M10", "Dyna Bolt M10"],
+  ELECTRIC: ["Limit Switch XCK", "Photo Sensor E3Z", "Push Button 22mm", "Emergency Stop", "Kontaktor 25A", "MCB 3P 32A", "Pull Cord Switch", "Belt Sway Switch"],
+  CONSUMABLE: ["Kawat Las ER70S 1.2", "Elektroda RB 2.6", "Cat Powder RAL 7035", "Thinner A", "Gas CO2 25 kg", "Batu Gerinda 4 inch", "Amplas #120", "Grease EP2"],
+};
+
+export const parts = createCollection<PartRow>(
+  "master-parts",
+  () => {
+    faker.seed(44);
+    const cats = categories.all();
+    const mats = materials.all();
+    const sups = suppliers.all();
+    const brs = branches.all();
+    const uomBy = (code: string) => uoms.all().find((u) => u.code === code)?.id ?? uoms.all()[0]!.id;
+    let n = 0;
+    return cats.flatMap((cat) =>
+      (CATALOG[cat.code] ?? []).map((name) => {
+        n += 1;
+        const buy = faker.number.int({ min: 15, max: 4500 }) * 1000;
+        const uom = cat.code === "PLAT" ? (name.startsWith("Pipa") || name.startsWith("Besi") || name.startsWith("Hollow") ? "BTG" : "LBR") : cat.code === "CONSUMABLE" ? faker.helpers.arrayElement(["KG", "PCS", "LTR"]) : "PCS";
+        return {
+          id: `part-${n}`,
+          code: `${cat.code.slice(0, 3)}-${String(n).padStart(4, "0")}`,
+          name,
+          categoryId: cat.id,
+          uomId: uomBy(uom),
+          materialId: cat.code === "PLAT" ? faker.helpers.arrayElement(mats.filter((m) => m.code !== "NA")).id : mats.find((m) => m.code === "NA")!.id,
+          lastBuyPrice: String(buy),
+          avgPrice: String(Math.round(buy * faker.number.float({ min: 0.95, max: 1.02 }))),
+          sellPrice: String(Math.round((buy * faker.number.float({ min: 1.2, max: 1.45 })) / 1000) * 1000),
+          leadTimeDays: faker.helpers.arrayElement([3, 7, 14, 21]),
+          mainSupplierId: faker.helpers.arrayElement(sups).id,
+          minQty: Object.fromEntries(brs.map((b) => [b.id, String(b.isProduction ? faker.number.int({ min: 5, max: 40 }) : faker.number.int({ min: 0, max: 10 }))])),
+          status: faker.helpers.weightedArrayElement([{ value: "aktif" as const, weight: 9 }, { value: "nonaktif" as const, weight: 1 }]),
+          createdAt: faker.date.past({ years: 2 }).toISOString(),
+        };
+      }),
+    );
+  },
+  { searchFields: ["code", "name"], idPrefix: "part" },
+);
+
+export const services = createCollection<ServiceRow>(
+  "master-services",
+  () => {
+    const jam = uoms.all().find((u) => u.code === "JAM")!.id;
+    const paket = uoms.all().find((u) => u.code === "PAKET")!.id;
+    const m = uoms.all().find((u) => u.code === "M")!.id;
+    const items: [string, string, string, number][] = [
+      ["JS-001", "Jasa Pemasangan Conveyor", paket, 7_500_000], ["JS-002", "Jasa Vulkanisir Belt", m, 350_000], ["JS-003", "Jasa Splicing Belt (Hot)", paket, 4_500_000],
+      ["JS-004", "Jasa Splicing Belt (Mechanical)", paket, 1_750_000], ["JS-005", "Jasa Alignment Pulley", jam, 450_000], ["JS-006", "Jasa Penggantian Roller", jam, 300_000],
+      ["JS-007", "Jasa Perbaikan Gearbox", paket, 3_250_000], ["JS-008", "Jasa Rewinding Motor", paket, 2_800_000], ["JS-009", "Jasa Fabrikasi Rangka (per jam)", jam, 275_000],
+      ["JS-010", "Jasa Pengelasan (per jam)", jam, 250_000], ["JS-011", "Jasa Pengecatan Powder Coating", m, 185_000], ["JS-012", "Jasa Komisioning & Uji Coba", paket, 5_000_000],
+      ["JS-013", "Jasa Survey & Pengukuran", paket, 1_500_000], ["JS-014", "Jasa Preventive Maintenance", paket, 2_250_000], ["JS-015", "Jasa Transportasi & Mobilisasi", paket, 3_000_000],
+    ];
+    return items.map(([code, name, uomId, price], i) => ({ id: `svc-${i + 1}`, code, name, uomId, price: String(price), status: "aktif" as const, createdAt: "2026-01-01T00:00:00.000Z" }));
+  },
+  { searchFields: ["code", "name"], idPrefix: "svc" },
+);
+
+function validatePart(s: Say, body: Partial<PartRow>, selfId?: string): FieldErrors {
+  const errors = uniqueCode(parts, s, body.code, selfId);
+  required(s, errors, "name", body.name);
+  required(s, errors, "categoryId", body.categoryId);
+  required(s, errors, "uomId", body.uomId);
+  decimalField(s, errors, "lastBuyPrice", body.lastBuyPrice);
+  decimalField(s, errors, "sellPrice", body.sellPrice, { optional: true });
+  if (body.leadTimeDays === undefined || body.leadTimeDays < 0) errors.leadTimeDays = [s("Lead time tidak valid.", "Invalid lead time.")];
+  for (const [branchId, qty] of Object.entries(body.minQty ?? {})) decimalField(s, errors, `minQty.${branchId}`, qty);
+  return errors;
+}
+
+export function partHandlers(base: string) {
+  return [
+    ...crudHandlers<PartRow>({
+      url: `${base}/master/parts`,
+      collection: parts,
+      permission: { read: "master.part.read", write: "master.part.write" },
+      notFoundMessage: ["Part tidak ditemukan.", "Part not found."],
+      validate: (s, body, selfId) => validatePart(s, body, selfId),
+      // avgPrice dihitung dari pergerakan stok (modul 003); part baru mulai dari harga beli.
+      normalize: (body) => {
+        const current = parts.all().find((p) => p.code === body.code);
+        return { ...body, avgPrice: current?.avgPrice ?? body.lastBuyPrice ?? "0" };
+      },
+    }),
+    ...crudHandlers<ServiceRow>({
+      url: `${base}/master/services`,
+      collection: services,
+      permission: { read: "master.service.read", write: "master.service.write" },
+      notFoundMessage: ["Jasa tidak ditemukan.", "Service not found."],
+      validate: (s, body, selfId) => {
+        const errors = uniqueCode(services, s, body.code, selfId);
+        required(s, errors, "name", body.name);
+        required(s, errors, "uomId", body.uomId);
+        return decimalField(s, errors, "price", body.price);
+      },
+    }),
+  ];
+}
