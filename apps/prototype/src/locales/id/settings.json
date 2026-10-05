@@ -3,8 +3,21 @@
   "save": "Simpan",
   "saved": "Pengaturan disimpan",
   "readOnly": "Anda hanya bisa melihat. Perubahan pengaturan dilakukan oleh Superadmin.",
-  "sections": { "company": "Profil perusahaan", "numbering": "Penomoran", "sales": "Penjualan", "ppic": "PPIC", "engineering": "Engineering", "accounting": "Akuntansi" },
-  "errors": { "required": "Wajib diisi", "numberInvalid": "Angka tidak valid", "emailInvalid": "Email tidak valid", "patternSeq": "Pola harus memuat {SEQ:n}", "reminderDays": "Isi angka dipisah koma, mis. -7, -3, 0" },
+  "sections": {
+    "company": "Profil perusahaan",
+    "numbering": "Penomoran",
+    "sales": "Penjualan",
+    "ppic": "PPIC",
+    "engineering": "Engineering",
+    "accounting": "Akuntansi"
+  },
+  "errors": {
+    "required": "Wajib diisi",
+    "numberInvalid": "Angka tidak valid",
+    "emailInvalid": "Email tidak valid",
+    "patternSeq": "Pola harus memuat {SEQ:n}",
+    "reminderDays": "Isi angka dipisah koma, mis. -7, -3, 0"
+  },
   "company": {
     "identity": "Identitas",
     "name": "Nama perusahaan",
@@ -31,11 +44,26 @@
     "nextSeq": "Urutan berikutnya",
     "preview": "Pratinjau",
     "tokens": "Token: {YYYY} tahun · {YY} dua digit tahun · {MM} bulan · {BRANCH} kode cabang · {SEQ:4} urutan dengan 4 digit.",
-    "period": { "none": "Tidak pernah", "month": "Tiap bulan", "year": "Tiap tahun" },
+    "period": {
+      "none": "Tidak pernah",
+      "month": "Tiap bulan",
+      "year": "Tiap tahun"
+    },
     "types": {
-      "quotation": "Quotation", "salesOrder": "Sales Order", "purchaseRequest": "Purchase Request", "purchaseOrder": "Purchase Order", "deliveryNote": "Surat Jalan",
-      "salesReturn": "Retur Penjualan", "workOrder": "Work Order", "batch": "Batch / Workstation", "pickingSlip": "Bon Pengambilan Barang", "storageSlip": "Bon Penyimpanan Barang",
-      "stockTransfer": "Transfer Stok", "stockOpname": "Stock Opname", "invoice": "Invoice"
+      "quotation": "Quotation",
+      "salesOrder": "Sales Order",
+      "purchaseRequest": "Purchase Request",
+      "purchaseOrder": "Purchase Order",
+      "deliveryNote": "Surat Jalan",
+      "salesReturn": "Retur Penjualan",
+      "workOrder": "Work Order",
+      "batch": "Batch / Workstation",
+      "pickingSlip": "Bon Pengambilan Barang",
+      "storageSlip": "Bon Penyimpanan Barang",
+      "stockTransfer": "Transfer Stok",
+      "stockOpname": "Stock Opname",
+      "stockMovement": "Mutasi Stok (masuk/keluar)",
+      "invoice": "Invoice"
     }
   },
   "sales": {
@@ -74,5 +102,11 @@
     "reminderHint": "Hari relatif terhadap jatuh tempo; negatif = sebelum, 0 = hari-H, positif = sesudah.",
     "reminderDays": "Interval pengingat (hari)",
     "defaultTermDays": "Termin default (hari)"
+  },
+  "print": {
+    "close": "Tutup pratinjau",
+    "page": "Halaman",
+    "print": "Cetak / Simpan PDF",
+    "printedAt": "Dicetak {at}"
   }
 }

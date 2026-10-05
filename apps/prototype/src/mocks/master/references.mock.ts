@@ -22,7 +22,7 @@ export const categories = createCollection<ReferenceRow>(
   () =>
     mk("cat", [
       ["BEARING", "Bearing & Bushing"], ["ROLLER", "Roller & Idler"], ["BELT", "Belt & Sabuk"], ["MOTOR", "Motor & Gearbox"],
-      ["PLAT", "Plat & Profil"], ["FASTENER", "Baut & Mur"], ["ELECTRIC", "Komponen Listrik"], ["CONSUMABLE", "Consumable"],
+      ["PLAT", "Plat & Profil"], ["FASTENER", "Baut & Mur"], ["ELECTRIC", "Komponen Listrik"], ["CONSUMABLE", "Consumable"], ["FG", "Produk Jadi & Sub-assy"],
     ]),
   { searchFields: ["code", "name"], idPrefix: "cat" },
 );

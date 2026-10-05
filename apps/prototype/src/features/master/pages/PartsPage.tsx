@@ -4,6 +4,7 @@
  */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Package } from "@phosphor-icons/react";
 import { z } from "zod";
 import { Code, CurrencyField, DecimalField, Money, NumberField, SelectField, Status, TextField, type DataTableColumn } from "@ozwals/ui";
@@ -42,6 +43,7 @@ export function PartsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"" | ActiveStatus>("");
   const [importing, setImporting] = useState(false);
+  const [params] = useSearchParams();
   const query = partQueries.useList({ q: search, filter: { status }, sort: [{ field: "code", direction: "asc" }] });
   const save = partQueries.useSave();
   const remove = partQueries.useDelete();
@@ -99,6 +101,7 @@ export function PartsPage() {
     <>
       <MasterListPage<Part, Values, PartBody>
         prefix="parts"
+        initialNew={params.get("new") === "1"}
         icon={Package}
         canWrite={canWrite}
         query={query}

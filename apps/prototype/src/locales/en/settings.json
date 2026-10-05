@@ -3,8 +3,21 @@
   "save": "Save",
   "saved": "Settings saved",
   "readOnly": "View only. Settings are changed by the Superadmin.",
-  "sections": { "company": "Company profile", "numbering": "Numbering", "sales": "Sales", "ppic": "PPIC", "engineering": "Engineering", "accounting": "Accounting" },
-  "errors": { "required": "Required", "numberInvalid": "Invalid number", "emailInvalid": "Invalid email", "patternSeq": "Pattern must contain {SEQ:n}", "reminderDays": "Comma-separated numbers, e.g. -7, -3, 0" },
+  "sections": {
+    "company": "Company profile",
+    "numbering": "Numbering",
+    "sales": "Sales",
+    "ppic": "PPIC",
+    "engineering": "Engineering",
+    "accounting": "Accounting"
+  },
+  "errors": {
+    "required": "Required",
+    "numberInvalid": "Invalid number",
+    "emailInvalid": "Invalid email",
+    "patternSeq": "Pattern must contain {SEQ:n}",
+    "reminderDays": "Comma-separated numbers, e.g. -7, -3, 0"
+  },
   "company": {
     "identity": "Identity",
     "name": "Company name",
@@ -31,11 +44,26 @@
     "nextSeq": "Next sequence",
     "preview": "Preview",
     "tokens": "Tokens: {YYYY} year · {YY} two-digit year · {MM} month · {BRANCH} branch code · {SEQ:4} sequence with 4 digits.",
-    "period": { "none": "Never", "month": "Monthly", "year": "Yearly" },
+    "period": {
+      "none": "Never",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
     "types": {
-      "quotation": "Quotation", "salesOrder": "Sales Order", "purchaseRequest": "Purchase Request", "purchaseOrder": "Purchase Order", "deliveryNote": "Delivery Note",
-      "salesReturn": "Sales Return", "workOrder": "Work Order", "batch": "Batch / Workstation", "pickingSlip": "Picking Slip", "storageSlip": "Storage Slip",
-      "stockTransfer": "Stock Transfer", "stockOpname": "Stock Opname", "invoice": "Invoice"
+      "quotation": "Quotation",
+      "salesOrder": "Sales Order",
+      "purchaseRequest": "Purchase Request",
+      "purchaseOrder": "Purchase Order",
+      "deliveryNote": "Delivery Note",
+      "salesReturn": "Sales Return",
+      "workOrder": "Work Order",
+      "batch": "Batch / Workstation",
+      "pickingSlip": "Picking Slip",
+      "storageSlip": "Storage Slip",
+      "stockTransfer": "Stock Transfer",
+      "stockOpname": "Stock Opname",
+      "stockMovement": "Stock Movement (in/out)",
+      "invoice": "Invoice"
     }
   },
   "sales": {
@@ -74,5 +102,11 @@
     "reminderHint": "Days relative to the due date; negative = before, 0 = on the day, positive = after.",
     "reminderDays": "Reminder intervals (days)",
     "defaultTermDays": "Default term (days)"
+  },
+  "print": {
+    "close": "Close preview",
+    "page": "Page",
+    "print": "Print / Save PDF",
+    "printedAt": "Printed {at}"
   }
 }

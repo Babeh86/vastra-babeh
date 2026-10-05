@@ -1,0 +1,84 @@
+{
+  "title": "Inventory",
+  "export": "Export CSV",
+  "newPart": "New part",
+  "back": "Back",
+  "notFound": "Part not found",
+  "belowMinHint": "Below this branch's minimum stock",
+  "requestTransfer": "Request transfer",
+  "groups": {
+    "all": "All",
+    "stock": "Stock",
+    "fg": "Finished goods",
+    "reject": "Reject"
+  },
+  "cards": {
+    "value": "Stock value",
+    "belowMin": "Below minimum",
+    "idle": "No movement in 90 days",
+    "transfers": "Open transfers"
+  },
+  "filter": {
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "category": "Category",
+    "allCategories": "All categories",
+    "type": "Movement type",
+    "allTypes": "All types"
+  },
+  "columns": {
+    "code": "Code",
+    "name": "Part name",
+    "total": "Total",
+    "price": "Inventory price",
+    "value": "Value",
+    "branch": "Branch",
+    "store": "Store",
+    "qty": "Qty",
+    "date": "Date",
+    "document": "Document",
+    "branchStore": "Branch · store",
+    "counterparty": "From / to",
+    "unitCost": "Price",
+    "balanceAfter": "Balance",
+    "user": "By"
+  },
+  "empty": {
+    "title": "No parts",
+    "description": "Change the filter or search term."
+  },
+  "detail": {
+    "summary": "Summary",
+    "category": "Category",
+    "totalQty": "Total qty",
+    "price": "Inventory price",
+    "sellPrice": "Sell price",
+    "firstIn": "First received",
+    "lastOut": "Last issued",
+    "priceHint": "One price for every branch. The Inventory price only changes when goods arrive from a supplier at head office (moving average).",
+    "balances": "Stock per branch",
+    "noBalance": "No stock at any branch yet",
+    "history": "History",
+    "noHistory": "No movements yet"
+  },
+  "types": {
+    "OPENING": "Opening balance",
+    "PURCHASE_IN": "Purchase",
+    "SALES_OUT": "Shipped to customer",
+    "RETURN_IN": "Customer return",
+    "PROD_ISSUE": "Issued to production",
+    "PROD_RECEIPT": "Production output",
+    "TRANSFER_OUT": "Transfer out",
+    "TRANSFER_IN": "Transfer in",
+    "ADJUST": "Count adjustment",
+    "MANUAL_IN": "Manual in",
+    "MANUAL_OUT": "Manual out",
+    "SCRAP": "Scrapped"
+  },
+  "stores": {
+    "stock": "Stock",
+    "wip": "WIP (semi-finished)",
+    "fg": "Finished goods",
+    "reject": "Reject"
+  }
+}

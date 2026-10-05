@@ -22,7 +22,12 @@
     "roles": "Peran & Izin",
     "references": "Referensi",
     "settingsGroup": "Pengaturan",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "warehouseGroup": "Gudang",
+    "inventory": "Inventory",
+    "movements": "Barang masuk/keluar",
+    "transfers": "Transfer stok",
+    "opname": "Stock opname"
   },
   "home": {
     "greeting": "Halo, {{name}}",

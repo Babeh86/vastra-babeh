@@ -1,0 +1,171 @@
+{
+  "save": "Simpan",
+  "back": "Kembali",
+  "pick": "— pilih —",
+  "allBranches": "Semua cabang",
+  "allTypes": "Semua jenis",
+  "allStores": "Semua gudang",
+  "errors": {
+    "required": "Wajib diisi",
+    "numberInvalid": "Angka tidak valid",
+    "sameBranch": "Cabang tujuan harus berbeda dari asal"
+  },
+  "fields": {
+    "branch": "Cabang",
+    "store": "Gudang",
+    "date": "Tanggal",
+    "source": "Asal barang",
+    "destination": "Tujuan barang",
+    "partyName": "Nama asal/tujuan",
+    "note": "Catatan"
+  },
+  "kinds": {
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "production": "Produksi",
+    "other": "Lainnya"
+  },
+  "columns": {
+    "date": "Tanggal",
+    "document": "Dokumen",
+    "part": "Part",
+    "branchStore": "Cabang · gudang",
+    "counterparty": "Dari / ke",
+    "qty": "Qty",
+    "value": "Nilai",
+    "user": "Oleh",
+    "type": "Jenis",
+    "number": "Nomor",
+    "status": "Status"
+  },
+  "lines": {
+    "title": "Baris part",
+    "add": "Tambah baris",
+    "part": "Part",
+    "pickPart": "Pilih part…",
+    "searchPart": "Cari kode atau nama…",
+    "noPart": "Part tidak ditemukan",
+    "qty": "Qty",
+    "price": "Harga satuan",
+    "remove": "Hapus baris",
+    "available": "Tersedia {{qty}} {{uom}}"
+  },
+  "movement": {
+    "title": "Barang masuk / keluar",
+    "in": "Barang masuk",
+    "out": "Barang keluar",
+    "titleIn": "Catat barang masuk",
+    "titleOut": "Catat barang keluar",
+    "search": "Cari nomor, part, customer…",
+    "empty": "Belum ada mutasi",
+    "saved": "Mutasi {{number}} tersimpan",
+    "hqOnly": "Barang dari supplier hanya boleh masuk di kantor pusat (Jakarta). Cabang diisi lewat transfer."
+  },
+  "transfer": {
+    "title": "Transfer stok",
+    "new": "Minta transfer",
+    "newHint": "Permintaan dibuat oleh cabang tujuan; gudang cabang asal yang menyetujui dan mengirim.",
+    "submit": "Kirim permintaan",
+    "from": "Dari cabang",
+    "to": "Ke cabang",
+    "route": "Rute",
+    "items": "Item",
+    "requestedAt": "Diminta",
+    "empty": "Belum ada transfer",
+    "created": "Permintaan {{number}} dikirim",
+    "availableAtSource": "Stok di asal",
+    "approve": "Setujui & kirim",
+    "receive": "Terima barang",
+    "cancel": "Batalkan",
+    "confirmCancel": "Batalkan transfer",
+    "cancelReason": "Alasan pembatalan",
+    "waitingSource": "Menunggu gudang {{branch}} menyetujui dan mengirim.",
+    "waitingDestination": "Menunggu gudang {{branch}} menerima barang.",
+    "tabs": {
+      "in": "Masuk ke cabang saya",
+      "out": "Keluar dari cabang saya",
+      "all": "Semua"
+    },
+    "status": {
+      "requested": "Diminta",
+      "in_transit": "Dalam perjalanan",
+      "received": "Diterima",
+      "cancelled": "Dibatalkan"
+    },
+    "steps": {
+      "requested": "Diminta",
+      "approved": "Disetujui & dikirim",
+      "received": "Diterima",
+      "cancelled": "Dibatalkan"
+    },
+    "done": {
+      "approve": "{{number}} dikirim — stok asal berkurang",
+      "receive": "{{number}} diterima — stok tujuan bertambah",
+      "cancel": "{{number}} dibatalkan"
+    }
+  },
+  "opname": {
+    "title": "Stock opname",
+    "new": "Opname baru",
+    "newHint": "Sistem mengambil snapshot qty saat opname dibuat.",
+    "create": "Buat & ambil snapshot",
+    "empty": "Belum ada opname",
+    "progress": "Dihitung",
+    "created": "Dibuat",
+    "category": "Kategori (opsional)",
+    "allCategories": "Semua kategori",
+    "location": "Lokasi (opsional)",
+    "allLocations": "Semua lokasi",
+    "createdToast": "Opname {{number}} dibuat dengan {{count}} part",
+    "notFound": "Opname tidak ditemukan",
+    "info": "Informasi",
+    "scope": "Cakupan",
+    "printSheet": "Cetak lembar hitung",
+    "printReport": "Cetak berita acara",
+    "cancel": "Batalkan",
+    "start": "Mulai hitung",
+    "save": "Simpan hitungan",
+    "toReview": "Lanjut review",
+    "reopen": "Kembali hitung",
+    "post": "Posting penyesuaian",
+    "saved": "Hitungan tersimpan",
+    "movedWarning": "{{count}} part bergerak sejak snapshot. Selisih dihitung terhadap stok saat posting — pastikan hitungan fisik sudah memperhitungkannya.",
+    "cards": {
+      "lines": "Part",
+      "counted": "Sudah dihitung",
+      "diffLines": "Baris selisih",
+      "diffValue": "Nilai selisih"
+    },
+    "diffTitle": "Selisih",
+    "sheetTitle": "Lembar hitung",
+    "blind": "Sembunyikan qty sistem",
+    "systemQty": "Qty sistem",
+    "countedQty": "Qty fisik",
+    "diff": "Selisih",
+    "diffValue": "Nilai selisih",
+    "postTitle": "Posting penyesuaian stok?",
+    "postDescription": "{{lines}} baris selisih akan dibukukan sebagai penyesuaian dan tidak bisa dibatalkan.",
+    "reportTitle": "Berita Acara Stock Opname",
+    "sheetPrintTitle": "Lembar Hitung Stock Opname",
+    "print": {
+      "code": "Kode",
+      "uom": "Satuan",
+      "counter": "Petugas hitung",
+      "head": "Kepala gudang"
+    },
+    "status": {
+      "draft": "Draft",
+      "counting": "Dihitung",
+      "review": "Review",
+      "posted": "Diposting",
+      "cancelled": "Dibatalkan"
+    },
+    "done": {
+      "start": "{{number}} mulai dihitung",
+      "review": "{{number}} masuk review",
+      "reopen": "{{number}} kembali dihitung",
+      "post": "{{number}} diposting — stok disesuaikan",
+      "cancel": "{{number}} dibatalkan"
+    }
+  }
+}

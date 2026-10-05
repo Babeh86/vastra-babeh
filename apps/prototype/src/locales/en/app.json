@@ -22,7 +22,12 @@
     "roles": "Roles & Permissions",
     "references": "References",
     "settingsGroup": "Settings",
-    "settings": "Settings"
+    "settings": "Settings",
+    "warehouseGroup": "Warehouse",
+    "inventory": "Inventory",
+    "movements": "Goods in/out",
+    "transfers": "Stock transfers",
+    "opname": "Stock counts"
   },
   "home": {
     "greeting": "Hello, {{name}}",

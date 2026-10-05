@@ -34,6 +34,7 @@ const CATALOG: Record<string, string[]> = {
   PLAT: ["Plat SS400 1.0 mm 4x8", "Plat SS400 2.0 mm 4x8", "Plat SUS304 1.2 mm 4x8", "Besi Siku 50x50x5", "Besi UNP 100", "Pipa Ø60 x 6000", "Hollow 40x40x2", "Plat Bordes 3 mm"],
   FASTENER: ["Baut M12x40 HTB", "Baut M16x60 HTB", "Mur M12", "Mur M16", "Ring Per M12", "Baut Anchor M12", "Baut Tanam M10", "Dyna Bolt M10"],
   ELECTRIC: ["Limit Switch XCK", "Photo Sensor E3Z", "Push Button 22mm", "Emergency Stop", "Kontaktor 25A", "MCB 3P 32A", "Pull Cord Switch", "Belt Sway Switch"],
+  FG: ["Belt Conveyor Unit 800 x 6 m", "Belt Conveyor Unit 1000 x 12 m", "Rangka Conveyor 6 m (sub-assy)", "Idler Set Troughing 35°", "Panel Kontrol Conveyor 7.5 kW", "Hopper Feeder 2 m³"],
   CONSUMABLE: ["Kawat Las ER70S 1.2", "Elektroda RB 2.6", "Cat Powder RAL 7035", "Thinner A", "Gas CO2 25 kg", "Batu Gerinda 4 inch", "Amplas #120", "Grease EP2"],
 };
 
@@ -51,7 +52,7 @@ export const parts = createCollection<PartRow>(
       (CATALOG[cat.code] ?? []).map((name) => {
         n += 1;
         const buy = faker.number.int({ min: 15, max: 4500 }) * 1000;
-        const uom = cat.code === "PLAT" ? (name.startsWith("Pipa") || name.startsWith("Besi") || name.startsWith("Hollow") ? "BTG" : "LBR") : cat.code === "CONSUMABLE" ? faker.helpers.arrayElement(["KG", "PCS", "LTR"]) : "PCS";
+        const uom = cat.code === "FG" ? "SET" : cat.code === "PLAT" ? (name.startsWith("Pipa") || name.startsWith("Besi") || name.startsWith("Hollow") ? "BTG" : "LBR") : cat.code === "CONSUMABLE" ? faker.helpers.arrayElement(["KG", "PCS", "LTR"]) : "PCS";
         return {
           id: `part-${n}`,
           code: `${cat.code.slice(0, 3)}-${String(n).padStart(4, "0")}`,

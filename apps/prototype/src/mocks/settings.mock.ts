@@ -21,6 +21,7 @@ const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
   storageSlip: ["BSB/{YYYY}/{MM}/{SEQ:4}", "month"],
   stockTransfer: ["TRF/{BRANCH}/{YYYY}/{SEQ:4}", "year"],
   stockOpname: ["OPN/{BRANCH}/{YYYY}/{SEQ:3}", "year"],
+  stockMovement: ["MV/{BRANCH}/{YY}{MM}/{SEQ:4}", "month"],
   invoice: ["INV/{YYYY}/{MM}/{SEQ:4}", "month"],
 };
 
@@ -44,6 +45,34 @@ function seed(): Row[] {
 const settings = createCollection<Row>("settings", seed);
 const SECTIONS = new Set(seed().map((r) => r.id));
 
+type Rule = { docType: string; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
+
+/**
+ * Menerbitkan nomor dokumen berikutnya — dipakai handler `next` dan mock modul lain
+ * (gudang, penjualan, …). `date` hanya untuk seed yang menerbitkan nomor masa lalu secara
+ * berurutan; urutan direset saat periode berganti.
+ */
+export function issueNumber(docType: string, branch = "", date = new Date()): string | null {
+  const rules = (settings.find("numbering")?.value ?? []) as Rule[];
+  let rule = rules.find((r) => r.docType === docType);
+  if (!rule && DOC_PATTERNS[docType]) {
+    // Pola baru yang belum ada di data tersimpan (demo lama) — tambahkan dengan default.
+    const [pattern, resetPeriod] = DOC_PATTERNS[docType]!;
+    rule = { docType, pattern, resetPeriod, nextSeq: 1, periodKey: periodKey(resetPeriod, date) };
+    rules.push(rule);
+  }
+  if (!rule) return null;
+  const key = periodKey(rule.resetPeriod, date);
+  if (key !== rule.periodKey) {
+    rule.periodKey = key;
+    rule.nextSeq = 1;
+  }
+  const number = formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch, date });
+  rule.nextSeq += 1;
+  settings.update("numbering", { value: rules });
+  return number;
+}
+
 export function settingsHandlers(base: string) {
   const url = `${base}/settings`;
   return [
@@ -51,19 +80,8 @@ export function settingsHandlers(base: string) {
       const s = say(request);
       const guard = requireAuth(request);
       if (guard.response) return guard.response;
-      const rules = (settings.find("numbering")?.value ?? []) as Array<{ docType: string; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string }>;
-      const rule = rules.find((r) => r.docType === params.docType);
-      if (!rule) return notFound(s("Jenis dokumen tidak dikenal.", "Unknown document type."));
-      const branch = new URL(request.url).searchParams.get("branch") ?? "";
-      const key = periodKey(rule.resetPeriod);
-      if (key !== rule.periodKey) {
-        rule.periodKey = key;
-        rule.nextSeq = 1;
-      }
-      const number = formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch });
-      rule.nextSeq += 1;
-      settings.update("numbering", { value: rules });
-      return ok({ number });
+      const number = issueNumber(String(params.docType), new URL(request.url).searchParams.get("branch") ?? "");
+      return number ? ok({ number }) : notFound(s("Jenis dokumen tidak dikenal.", "Unknown document type."));
     }),
 
     http.get(`${url}/:section`, ({ request, params }) => {

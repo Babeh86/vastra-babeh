@@ -51,7 +51,9 @@ boleh ditekan. Izin berkode `domain.object.action`; penolakan selalu dari "serve
 | Warehouse (per cabang) | Stock in/out, FG, transfer, opname, goods receipt, picking SJ | bon pengambilan |
 | Accounting | AR/AP, invoice, reimbursement, laporan | reimbursement |
 
-Setiap user terikat ke **satu cabang** (Superadmin: semua). PPIC, Production, dan Finish
+Setiap user terikat ke **satu cabang** (Superadmin: semua). **Purchasing dan Accounting hanya ada
+di kantor pusat (Jakarta)**: semua permintaan & pembelian barang lewat pusat, cabang diisi lewat
+transfer. PPIC, Production, dan Finish
 Good Warehouse hanya ada di Jakarta; Surabaya & Medan hanya stok jual + transfer. Reimbursement bisa diajukan
 semua peran.
 
@@ -93,8 +95,9 @@ jenis, ref dokumen, dari/ke, qty, harga, oleh siapa).
 - Sinkron dengan Master Data Part; Superadmin boleh tambah part langsung di sini.
 - Filter cabang / kategori / di bawah min qty. `(+)` Kartu KPI: nilai stok, item di bawah
   minimum, item mati (tidak bergerak > N hari).
-- **Nilai stok = moving average**: masuk pakai harga dokumen, keluar pakai rata-rata saat
-  itu. Stok reject dipisah tanpa nilai.
+- **Satu harga untuk semua cabang** = harga Inventory perusahaan (rata-rata bergerak, hanya
+  berubah saat barang masuk dari supplier di pusat). Harga ini patokan untuk barang yang dijual /
+  di-invoice. Qty tetap per cabang. Stok reject dipisah tanpa nilai.
 
 ### 4.4 Warehouse
 **Layar**: Stock In/Out · Stock Warehouse (barang beli) · Finish Good Warehouse (hasil
@@ -312,6 +315,8 @@ Cutplan/nesting, OEE, CRP penuh, jurnal akuntansi & neraca, payroll/HR, multi-ma
 e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF otomatis, aplikasi mobile.
 
 ## 9. Keputusan
+- 2026-10-05: satu harga stok untuk semua cabang (harga Inventory perusahaan), tanpa rata-rata
+  per cabang. Purchasing & Accounting hanya di pusat; semua pembelian lewat pusat.
 - 2026-10-05: rantai approval diskon berhenti di Sales Manager. Superadmin bukan tahap
   approval, melainkan pengendali penuh sistem (override apa pun, tercatat di audit).
 - 2026-10-05: semua default v0.1 disetujui; 3 cabang (Jakarta, Surabaya, Medan); produksi

@@ -1,0 +1,171 @@
+{
+  "save": "Save",
+  "back": "Back",
+  "pick": "— select —",
+  "allBranches": "All branches",
+  "allTypes": "All types",
+  "allStores": "All stores",
+  "errors": {
+    "required": "Required",
+    "numberInvalid": "Invalid number",
+    "sameBranch": "Destination must differ from source"
+  },
+  "fields": {
+    "branch": "Branch",
+    "store": "Store",
+    "date": "Date",
+    "source": "Received from",
+    "destination": "Issued to",
+    "partyName": "Source/destination name",
+    "note": "Note"
+  },
+  "kinds": {
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "production": "Production",
+    "other": "Other"
+  },
+  "columns": {
+    "date": "Date",
+    "document": "Document",
+    "part": "Part",
+    "branchStore": "Branch · store",
+    "counterparty": "From / to",
+    "qty": "Qty",
+    "value": "Value",
+    "user": "By",
+    "type": "Type",
+    "number": "Number",
+    "status": "Status"
+  },
+  "lines": {
+    "title": "Part lines",
+    "add": "Add line",
+    "part": "Part",
+    "pickPart": "Choose a part…",
+    "searchPart": "Search code or name…",
+    "noPart": "No part found",
+    "qty": "Qty",
+    "price": "Unit price",
+    "remove": "Remove line",
+    "available": "{{qty}} {{uom}} available"
+  },
+  "movement": {
+    "title": "Goods in / out",
+    "in": "Goods in",
+    "out": "Goods out",
+    "titleIn": "Record goods in",
+    "titleOut": "Record goods out",
+    "search": "Search number, part, customer…",
+    "empty": "No movements yet",
+    "saved": "Movement {{number}} saved",
+    "hqOnly": "Goods from suppliers may only be received at head office (Jakarta). Branches are supplied by transfer."
+  },
+  "transfer": {
+    "title": "Stock transfers",
+    "new": "Request transfer",
+    "newHint": "The destination branch raises the request; the source branch warehouse approves and ships.",
+    "submit": "Send request",
+    "from": "From branch",
+    "to": "To branch",
+    "route": "Route",
+    "items": "Items",
+    "requestedAt": "Requested",
+    "empty": "No transfers yet",
+    "created": "Request {{number}} sent",
+    "availableAtSource": "Stock at source",
+    "approve": "Approve & ship",
+    "receive": "Receive goods",
+    "cancel": "Cancel",
+    "confirmCancel": "Cancel transfer",
+    "cancelReason": "Cancellation reason",
+    "waitingSource": "Waiting for the {{branch}} warehouse to approve and ship.",
+    "waitingDestination": "Waiting for the {{branch}} warehouse to receive the goods.",
+    "tabs": {
+      "in": "Into my branch",
+      "out": "Out of my branch",
+      "all": "All"
+    },
+    "status": {
+      "requested": "Requested",
+      "in_transit": "In transit",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "steps": {
+      "requested": "Requested",
+      "approved": "Approved & shipped",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "done": {
+      "approve": "{{number}} shipped — source stock reduced",
+      "receive": "{{number}} received — destination stock increased",
+      "cancel": "{{number}} cancelled"
+    }
+  },
+  "opname": {
+    "title": "Stock counts",
+    "new": "New stock count",
+    "newHint": "The system snapshots quantities when the count is created.",
+    "create": "Create & snapshot",
+    "empty": "No stock counts yet",
+    "progress": "Counted",
+    "created": "Created",
+    "category": "Category (optional)",
+    "allCategories": "All categories",
+    "location": "Location (optional)",
+    "allLocations": "All locations",
+    "createdToast": "Stock count {{number}} created with {{count}} parts",
+    "notFound": "Stock count not found",
+    "info": "Details",
+    "scope": "Scope",
+    "printSheet": "Print count sheet",
+    "printReport": "Print count report",
+    "cancel": "Cancel",
+    "start": "Start counting",
+    "save": "Save counts",
+    "toReview": "Go to review",
+    "reopen": "Back to counting",
+    "post": "Post adjustment",
+    "saved": "Counts saved",
+    "movedWarning": "{{count}} parts moved since the snapshot. Differences are computed against stock at posting — make sure the physical count accounts for it.",
+    "cards": {
+      "lines": "Parts",
+      "counted": "Counted",
+      "diffLines": "Lines with difference",
+      "diffValue": "Difference value"
+    },
+    "diffTitle": "Differences",
+    "sheetTitle": "Count sheet",
+    "blind": "Hide system qty",
+    "systemQty": "System qty",
+    "countedQty": "Counted qty",
+    "diff": "Difference",
+    "diffValue": "Difference value",
+    "postTitle": "Post the stock adjustment?",
+    "postDescription": "{{lines}} lines with a difference will be booked as adjustments and cannot be undone.",
+    "reportTitle": "Stock Count Report",
+    "sheetPrintTitle": "Stock Count Sheet",
+    "print": {
+      "code": "Code",
+      "uom": "Unit",
+      "counter": "Counted by",
+      "head": "Warehouse head"
+    },
+    "status": {
+      "draft": "Draft",
+      "counting": "Counting",
+      "review": "Review",
+      "posted": "Posted",
+      "cancelled": "Cancelled"
+    },
+    "done": {
+      "start": "{{number}} counting started",
+      "review": "{{number}} in review",
+      "reopen": "{{number}} back to counting",
+      "post": "{{number}} posted — stock adjusted",
+      "cancel": "{{number}} cancelled"
+    }
+  }
+}

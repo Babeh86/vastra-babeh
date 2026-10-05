@@ -11,10 +11,12 @@
  *   /master/roles        Role        · permissions[]; role bawaan tidak bisa dihapus
  *   /master/references/{uom|categories|materials}  Reference · code + name
  *   GET /master/permissions  → PermissionGroup[]  (katalog izin untuk editor role)
+ *   GET /master/me           → Me  (cabang & peran user yang masuk)
  *
  *   Tiap koleksi: GET ?q=&status=&page=&pageSize=&sort= · GET {id} · POST (201 | 422 fieldErrors |
  *   409 duplicate) · PUT {id} · DELETE {id} (204 | 409 in_use)
  */
+import { useQuery } from "@tanstack/react-query";
 import { toDecimal, type Decimal } from "@ozwals/types";
 import { client } from "@/core/api";
 import { crudApi, crudQueries, type ActiveStatus } from "./lib/crud";
@@ -134,3 +136,8 @@ export type User = Base & { name: string; email: string; roleId: string; branchI
 export type UserBody = Omit<User, "id" | "createdAt"> & { password?: string };
 export const userApi = crudApi<User, User, UserBody>("/master/users", (r) => r);
 export const userQueries = crudQueries("master-users", userApi);
+
+// ── User yang masuk ─────────────────────────────────────────────────────────
+export type Me = { id: string; name: string; email: string; roleId: string | null; branchId: string | null; isSuperadmin: boolean };
+export const getMe = () => client.get<Me>("/master/me");
+export const useMe = () => useQuery({ queryKey: ["master-me"], queryFn: getMe, staleTime: 5 * 60_000 });

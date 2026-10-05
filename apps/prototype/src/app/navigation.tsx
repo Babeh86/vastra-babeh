@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import type { NavigationGroup } from "@ozwals/module-sdk";
-import { Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
+import { ArrowsDownUp, ArrowsLeftRight, Buildings, ClipboardText, Warehouse, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
 
 export const navGroups: NavigationGroup[] = [
   {
@@ -28,6 +28,16 @@ export const navGroups: NavigationGroup[] = [
       { id: "roles", label: "app:nav.roles", path: "/master/roles", icon: "ShieldCheck", permission: "master.role.read" },
       { id: "references", label: "app:nav.references", path: "/master/references", icon: "ListBullets", permission: "master.reference.read" },
       // new:module nav
+    ],
+  },
+  {
+    id: "warehouse",
+    label: "app:nav.warehouseGroup",
+    sections: [
+      { id: "inventory", label: "app:nav.inventory", path: "/inventory", icon: "Warehouse", permission: "inventory.stock.read" },
+      { id: "movements", label: "app:nav.movements", path: "/warehouse/movements", icon: "ArrowsDownUp", permission: "warehouse.movement.read" },
+      { id: "transfers", label: "app:nav.transfers", path: "/warehouse/transfers", icon: "ArrowsLeftRight", permission: "warehouse.transfer.read" },
+      { id: "opname", label: "app:nav.opname", path: "/warehouse/opname", icon: "ClipboardText", permission: "warehouse.opname.read" },
     ],
   },
   {
@@ -54,7 +64,7 @@ export const navGroups: NavigationGroup[] = [
   },
 ];
 
-const icons: Record<string, Icon> = { Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
+const icons: Record<string, Icon> = { ArrowsDownUp, ArrowsLeftRight, Warehouse, Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
 
 export function navIcon(name: string | undefined): Icon {
   return (name && icons[name]) || Question;
