@@ -40,8 +40,8 @@ boleh ditekan. Izin berkode `domain.object.action`; penolakan selalu dari "serve
 | Peran | Akses utama | Approval yang dipegang |
 |---|---|---|
 | Superadmin | semua; bisa mengubah dokumen/status/setting apa pun (override, tercatat di audit) | tidak masuk rantai approval, tapi boleh menggantikan approver mana pun |
-| Sales | Quotation, SO, Deliveries, Return | — |
-| Sales Manager | = Sales + laporan | diskon > batas Sales |
+| Sales (per cabang) | Quotation, SO, Deliveries, Return — dokumen miliknya | — |
+| Sales Manager (per cabang) | = Sales + semua dokumen penjualan cabangnya + laporan | diskon > batas Sales di cabangnya |
 | Purchasing | Request, PO, Goods Receipt | — |
 | Purchasing Manager | = Purchasing | PO |
 | Engineering | Price Request, HPP | — |
@@ -49,9 +49,10 @@ boleh ditekan. Izin berkode `domain.object.action`; penolakan selalu dari "serve
 | PPIC | Order Request, BOM, Routing, MRP, Schedule, WO, Inventory Control, Project | bon simpan FG, re-planning |
 | Production | Progress, kendala, hasil harian, bon simpan | — |
 | Warehouse (per cabang) | Stock in/out, FG, transfer, opname, goods receipt, picking SJ | bon pengambilan |
-| Accounting | AR/AP, invoice, reimbursement, laporan | reimbursement |
+| Accounting (per cabang) | AR/AP, invoice, reimbursement, laporan cabangnya | reimbursement |
 
-Setiap user terikat ke **satu cabang** (Superadmin: semua). **Purchasing dan Accounting hanya ada
+Setiap user terikat ke **satu cabang** (Superadmin: semua). **Sales, Sales Manager, Warehouse, dan
+Accounting ada di setiap cabang** dan hanya bekerja dengan dokumen cabangnya. **Purchasing hanya ada
 di kantor pusat (Jakarta)**: semua permintaan & pembelian barang lewat pusat, cabang diisi lewat
 transfer. PPIC, Production, dan Finish
 Good Warehouse hanya ada di Jakarta; Surabaya & Medan hanya stok jual + transfer. Reimbursement bisa diajukan
@@ -315,6 +316,9 @@ Cutplan/nesting, OEE, CRP penuh, jurnal akuntansi & neraca, payroll/HR, multi-ma
 e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF otomatis, aplikasi mobile.
 
 ## 9. Keputusan
+- 2026-10-05: Sales, Sales Manager, Warehouse, dan Accounting per cabang (dokumen & approval
+  terbatas pada cabangnya). Purchasing tetap hanya di pusat. Menggantikan keputusan "Accounting
+  hanya di pusat".
 - 2026-10-05: satu harga stok untuk semua cabang (harga Inventory perusahaan), tanpa rata-rata
   per cabang. Purchasing & Accounting hanya di pusat; semua pembelian lewat pusat.
 - 2026-10-05: rantai approval diskon berhenti di Sales Manager. Superadmin bukan tahap
