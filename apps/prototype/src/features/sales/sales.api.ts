@@ -22,7 +22,7 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toDecimal, type Decimal, type ListQuery } from "@ozwals/types";
-import type { QuotationTotals } from "@ozwals/utils";
+import type { EstimateConsumable, EstimateIndirect, EstimateLabor, EstimateMaterial, QuotationTotals } from "@ozwals/utils";
 import { client, getPage } from "@/core/api";
 
 export type QuotationKind = "customer" | "engineering";
@@ -32,13 +32,13 @@ export type LineType = "part" | "service" | "custom" | "item";
 export const LOST_REASONS = ["price", "lead_time", "competitor", "cancelled", "other"] as const;
 
 export type Availability = { branchId: string; code: string; qty: Decimal };
-export type QuotationLine = { id: string; type: LineType; refId?: string; name: string; uom: string; qty: Decimal; unitPrice: Decimal; amount: Decimal; availability?: Availability[] };
+export type QuotationLine = { id: string; type: LineType; refId?: string; name: string; uom: string; qty: Decimal; unitPrice: Decimal; amount: Decimal; availability?: Availability[]; costPerUnit?: Decimal };
 export type Terms = { paymentDays: number; validityDays: number; indent?: string; workDuration?: string; minOrder?: string; deliveryTime?: string };
 export type Activity = { at: string; userId: string; userName: string; action: string; note?: string };
 export type Snapshot = { revision: number; savedAt: string; userName: string; lines: QuotationLine[]; discountPct: Decimal; ppn: boolean; totals: QuotationTotals; terms: Terms };
 
 type Raw = Omit<Quotation, "lines" | "discountPct" | "totals" | "revisions"> & {
-  lines: (Omit<QuotationLine, "qty" | "unitPrice" | "amount" | "availability"> & { qty: string; unitPrice: string; amount: string; availability?: { branchId: string; code: string; qty: string }[] })[];
+  lines: (Omit<QuotationLine, "qty" | "unitPrice" | "amount" | "availability" | "costPerUnit"> & { qty: string; unitPrice: string; amount: string; availability?: { branchId: string; code: string; qty: string }[]; costPerUnit?: string })[];
   discountPct: string;
   totals: Record<keyof QuotationTotals, string>;
   revisions: (Omit<Snapshot, "lines" | "discountPct" | "totals"> & { lines: Raw["lines"]; discountPct: string; totals: Record<keyof QuotationTotals, string> })[];
@@ -92,8 +92,25 @@ export type QuotationBody = {
 
 export type QuotationSummary = { openValue: Decimal; winRate: Decimal; waitingApproval: number; expired: number; awaitingSo: number };
 
-export type PriceRequestStatus = "estimation_on_process" | "estimated" | "quoted";
-type RawPriceRequest = Omit<PriceRequest, "qty" | "estimate"> & { qty: string; estimate?: { unitPrice: string; leadTimeDays: number; note?: string; by: string; at: string } };
+export type PriceRequestStatus = "requested" | "on_process" | "waiting_approval" | "estimated" | "quoted";
+
+/** Rincian HPP dari Engineering (006). Qty desimal dipakai editor; mentah = string. */
+export type RawEstimate = {
+  material: EstimateMaterial[];
+  labor: EstimateLabor[];
+  consumable: EstimateConsumable[];
+  indirect: EstimateIndirect;
+  drawings: { name: string; size: number; type: string }[];
+  total1: string;
+  total2: string;
+  hpp: string;
+  hppPerUnit: string;
+  note?: string;
+  by: string;
+  at: string;
+};
+export type Estimate = Omit<RawEstimate, "total1" | "total2" | "hpp" | "hppPerUnit"> & { total1: Decimal; total2: Decimal; hpp: Decimal; hppPerUnit: Decimal };
+type RawPriceRequest = Omit<PriceRequest, "qty" | "estimate"> & { qty: string; estimate?: RawEstimate };
 export type PriceRequest = {
   id: string;
   number: string;
@@ -104,7 +121,7 @@ export type PriceRequest = {
   files: { name: string; size: number; type: string }[];
   note?: string;
   status: PriceRequestStatus;
-  estimate?: { unitPrice: Decimal; leadTimeDays: number; note?: string; by: string; at: string };
+  estimate?: Estimate;
   quotationId?: string;
   salesId: string;
   salesName: string;
@@ -120,6 +137,7 @@ const mapLine = (l: Raw["lines"][number]): QuotationLine => ({
   unitPrice: toDecimal(l.unitPrice),
   amount: toDecimal(l.amount),
   availability: l.availability?.map((a) => ({ ...a, qty: toDecimal(a.qty) })),
+  costPerUnit: l.costPerUnit ? toDecimal(l.costPerUnit) : undefined,
 });
 const mapQuotation = (r: Raw): Quotation => ({
   ...r,
@@ -128,7 +146,8 @@ const mapQuotation = (r: Raw): Quotation => ({
   totals: mapTotals(r.totals),
   revisions: r.revisions.map((v) => ({ ...v, lines: v.lines.map(mapLine), discountPct: toDecimal(v.discountPct), totals: mapTotals(v.totals) })),
 });
-const mapPriceRequest = (r: RawPriceRequest): PriceRequest => ({ ...r, qty: toDecimal(r.qty), estimate: r.estimate ? { ...r.estimate, unitPrice: toDecimal(r.estimate.unitPrice) } : undefined });
+export const mapEstimate = (e: RawEstimate): Estimate => ({ ...e, total1: toDecimal(e.total1), total2: toDecimal(e.total2), hpp: toDecimal(e.hpp), hppPerUnit: toDecimal(e.hppPerUnit) });
+export const mapPriceRequest = (r: RawPriceRequest): PriceRequest => ({ ...r, qty: toDecimal(r.qty), estimate: r.estimate ? mapEstimate(r.estimate) : undefined });
 
 const Q = "/sales/quotations";
 export const listQuotations = (query: ListQuery & { q?: string }) => getPage(Q, query, mapQuotation);

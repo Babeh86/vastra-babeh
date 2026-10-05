@@ -1,0 +1,119 @@
+{
+  "title": "Cost estimates",
+  "new": "New request",
+  "search": "Search number or item…",
+  "back": "Back",
+  "cancel": "Cancel",
+  "notFound": "Estimate not found",
+  "request": "Request from Sales",
+  "customer": "Customer",
+  "item": "Item / job",
+  "qty": "Job qty",
+  "requestedBy": "Requested by",
+  "files": "Drawing files",
+  "note": "Note",
+  "tabs": {
+    "all": "All"
+  },
+  "status": {
+    "requested": "Price Request",
+    "on_process": "On Process",
+    "waiting_approval": "Waiting Approval",
+    "estimated": "Estimated",
+    "quoted": "Quoted"
+  },
+  "columns": {
+    "number": "Number",
+    "item": "Item",
+    "qty": "Qty",
+    "hpp": "COGS",
+    "hppPerUnit": "COGS/unit",
+    "status": "Status",
+    "date": "Date"
+  },
+  "cards": {
+    "requested": "Not started",
+    "onProcess": "Being estimated",
+    "waitingApproval": "Waiting approval",
+    "estimated": "Estimated"
+  },
+  "empty": {
+    "title": "No estimate requests yet",
+    "description": "Requests from Sales or created here will appear."
+  },
+  "banner": {
+    "waiting": "Waiting for Engineering Manager approval.",
+    "estimated": "COGS approved. Ready for Sales to proceed — Sales sets the sell price.",
+    "quoted": "Turned into a quotation by Sales."
+  },
+  "aside": {
+    "status": "Status",
+    "quotation": "Quotation",
+    "openQuotation": "Open quotation",
+    "estimatedBy": "Estimated by"
+  },
+  "analyze": {
+    "title": "Analyze drawing",
+    "description": "Material suggestions from {{file}}.",
+    "simulated": "Automatic suggestions (simulated). Review & adjust before adding.",
+    "loading": "Analyzing…",
+    "add": "Add to materials"
+  },
+  "editor": {
+    "hppTitle": "COGS",
+    "hppHint": "Engineering only sets the COGS. Sell price, minimum order and delivery time are set by Sales in the quotation.",
+    "material": "Material",
+    "addMaterial": "Add material",
+    "noMaterial": "No material yet.",
+    "part": "Part",
+    "pickPart": "Choose a part…",
+    "search": "Search…",
+    "noResult": "Nothing found",
+    "qty": "Qty",
+    "price": "Inventory price",
+    "amount": "Amount",
+    "analyze": "Analyze drawing",
+    "remove": "Remove",
+    "labor": "Labor",
+    "addLabor": "Add row",
+    "noLabor": "No labor yet.",
+    "laborDesc": "Description",
+    "people": "People",
+    "hours": "Hours",
+    "rate": "Rate/hour",
+    "consumable": "Consumable",
+    "addConsumable": "Add row",
+    "noConsumable": "No consumable yet.",
+    "consumableDesc": "Description",
+    "indirect": "Indirect cost (% of Total 1)",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depreciation",
+    "safetyPct": "Safety",
+    "maintenancePct": "Maintenance",
+    "drawings": "Technical drawings",
+    "addDrawing": "Add drawing",
+    "noDrawing": "No drawing yet.",
+    "materialTotal": "Material",
+    "laborTotal": "Labor",
+    "consumableTotal": "Consumable",
+    "total1": "Total 1 (direct)",
+    "total2": "Total 2 (indirect)",
+    "hpp": "COGS",
+    "hppPerUnit": "COGS / unit",
+    "preview": "Preview",
+    "save": "Save",
+    "submit": "Submit for approval",
+    "approve": "Approve COGS",
+    "reject": "Reject",
+    "rejectDescription": "The COGS goes back to Engineering for revision.",
+    "rejectNote": "Rejection reason",
+    "rejectDefault": "Needs revision"
+  },
+  "toast": {
+    "saved": "COGS saved",
+    "submitted": "COGS submitted for approval",
+    "approved": "COGS approved",
+    "rejected": "COGS rejected"
+  }
+}

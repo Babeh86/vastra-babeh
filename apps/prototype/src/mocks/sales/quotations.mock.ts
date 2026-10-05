@@ -49,7 +49,7 @@ function present(q: QuotationRow) {
   };
 }
 
-function validateBody(s: Say, user: DemoUser, body: Body, itemPrice?: string) {
+function validateBody(s: Say, user: DemoUser, body: Body) {
   const errors: Record<string, string[]> = {};
   const cust = customers.find(body.customerId ?? "");
   if (!cust || cust.status !== "aktif") errors.customerId = [s("Customer wajib dipilih (aktif).", "An active customer is required.")];
@@ -60,7 +60,7 @@ function validateBody(s: Say, user: DemoUser, body: Body, itemPrice?: string) {
   }
   if (!body.terms || !(body.terms.validityDays > 0)) errors["terms.validityDays"] = [s("Masa berlaku wajib diisi.", "Validity is required.")];
   if (!body.terms || body.terms.paymentDays < 0) errors["terms.paymentDays"] = [s("Termin tidak valid.", "Invalid payment term.")];
-  const norm = normalizeLines(body.lines, s, itemPrice);
+  const norm = normalizeLines(body.lines, s);
   Object.assign(errors, norm.errors);
   return { errors, lines: norm.lines };
 }
@@ -127,7 +127,7 @@ export function quotationHandlers(base: string) {
       if (guard.response) return guard.response;
       const body = (await request.json()) as Body;
       const pr = body.priceRequestId ? priceRequests.find(body.priceRequestId) : undefined;
-      const { errors, lines } = validateBody(s, guard.user, body, pr?.estimate?.unitPrice);
+      const { errors, lines } = validateBody(s, guard.user, body);
       if (Object.keys(errors).length) return invalid(errors);
       const me = users.find(guard.user.id);
       const salesId = canApprove(guard.user) && body.salesId ? body.salesId : guard.user.id;
@@ -172,7 +172,7 @@ export function quotationHandlers(base: string) {
       if (q.status === "won" || q.status === "lost") return conflict("quotation_closed", s("Quotation yang sudah Won/Lost tidak bisa diubah.", "A Won/Lost quotation cannot be changed."));
       const body = (await request.json()) as Body;
       const pr = q.priceRequestId ? priceRequests.find(q.priceRequestId) : undefined;
-      const { errors, lines } = validateBody(s, guard.user, { ...body, kind: q.kind }, pr?.estimate?.unitPrice);
+      const { errors, lines } = validateBody(s, guard.user, { ...body, kind: q.kind });
       if (Object.keys(errors).length) return invalid(errors);
       const calc = withTotals(lines, body.discountPct, body.ppn);
       const date = body.date ?? q.date;
@@ -341,7 +341,7 @@ export function quotationHandlers(base: string) {
       const date = new Date().toISOString().slice(0, 10);
       const now = new Date().toISOString();
       // Harga part/jasa dibaca ulang dari master.
-      const { lines } = normalizeLines(q.lines.map((l) => ({ type: l.type, refId: l.refId, name: l.name, uom: l.uom, qty: l.qty, unitPrice: l.unitPrice })), s, q.lines.find((l) => l.type === "item")?.unitPrice);
+      const { lines } = normalizeLines(q.lines.map((l) => ({ type: l.type, refId: l.refId, name: l.name, uom: l.uom, qty: l.qty, unitPrice: l.unitPrice })), s);
       const calc = withTotals(lines, q.discountPct, q.ppn);
       const row = quotations.insert({
         ...q,
@@ -413,7 +413,7 @@ export function priceRequestHandlers(base: string) {
         materialId: body.materialId || undefined,
         files: body.files!,
         note: body.note || undefined,
-        status: "estimation_on_process",
+        status: "requested",
         salesId: guard.user.id,
         salesName: nameOf(guard.user),
         createdAt: new Date().toISOString(),
@@ -432,10 +432,12 @@ export function priceRequestHandlers(base: string) {
       const cust = customers.find(pr.customerId);
       const date = new Date().toISOString().slice(0, 10);
       const now = new Date().toISOString();
-      const { lines } = normalizeLines([{ type: "item", name: pr.title, uom: "UNIT", qty: pr.qty }], s, pr.estimate.unitPrice);
+      // Item engineering: harga diisi Sales nanti (mulai 0); qty = qty job dari estimasi.
+      const { lines } = normalizeLines([{ type: "item", name: pr.title, uom: "UNIT", qty: pr.qty, unitPrice: "0" }], s);
+      lines.forEach((l) => (l.costPerUnit = pr.estimate?.hppPerUnit)); // acuan HPP/unit untuk Sales
       const calc = withTotals(lines, "0", true);
       const seller = users.find(pr.salesId);
-      const terms: Terms = { paymentDays: cust?.paymentTermDays || 30, validityDays: 30, minOrder: `${Number(pr.qty)} unit`, deliveryTime: s(`${pr.estimate.leadTimeDays} hari setelah PO`, `${pr.estimate.leadTimeDays} days after PO`) };
+      const terms: Terms = { paymentDays: cust?.paymentTermDays || 30, validityDays: 30, minOrder: "", deliveryTime: "" };
       const row = quotations.insert({
         number: issueNumber("quotation") ?? "QT",
         revision: 0,

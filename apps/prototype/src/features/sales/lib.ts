@@ -14,7 +14,7 @@ const TONE: Record<QuotationStatus, StatusDescriptor["tone"]> = {
   won: "success",
   lost: "danger",
 };
-const PR_TONE: Record<PriceRequestStatus, StatusDescriptor["tone"]> = { estimation_on_process: "warning", estimated: "success", quoted: "neutral" };
+const PR_TONE: Record<PriceRequestStatus, StatusDescriptor["tone"]> = { requested: "neutral", on_process: "warning", waiting_approval: "warning", estimated: "success", quoted: "info" };
 
 export function useSalesLabels() {
   const { t } = useTranslation("sales");

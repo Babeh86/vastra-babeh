@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import type { NavigationGroup } from "@ozwals/module-sdk";
-import { FileText, Calculator, Receipt, ArrowUUpLeft, ArrowsDownUp, ArrowsLeftRight, Buildings, ClipboardText, Warehouse, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
+import { FileText, Calculator, Blueprint, Receipt, ArrowUUpLeft, ArrowsDownUp, ArrowsLeftRight, Buildings, ClipboardText, Warehouse, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench, Question, type Icon } from "@phosphor-icons/react";
 
 export const navGroups: NavigationGroup[] = [
   {
@@ -57,6 +57,11 @@ export const navGroups: NavigationGroup[] = [
     sections: [{ id: "settings", label: "app:nav.settings", path: "/settings", icon: "GearSix", permission: "settings.config.manage" }],
   },
   {
+    id: "engineering",
+    label: "app:nav.engineeringGroup",
+    sections: [{ id: "estimates", label: "app:nav.estimates", path: "/engineering/estimates", icon: "Blueprint", permission: ["engineering.estimate.read", "engineering.request.read"] }],
+  },
+  {
     id: "manufacturing",
     label: "app:nav.manufacturing",
     sections: [
@@ -75,7 +80,7 @@ export const navGroups: NavigationGroup[] = [
   },
 ];
 
-const icons: Record<string, Icon> = { Receipt, ArrowUUpLeft, FileText, Calculator, ArrowsDownUp, ArrowsLeftRight, Warehouse, Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
+const icons: Record<string, Icon> = { Blueprint, Receipt, ArrowUUpLeft, FileText, Calculator, ArrowsDownUp, ArrowsLeftRight, Warehouse, Buildings, ClipboardText, Cpu, Factory, Folders, Flask, Gauge, GearSix, ListBullets, Package, Palette, SealCheck, ShieldCheck, SquaresFour, Television, Truck, UserCircle, UsersThree, Wrench };
 
 export function navIcon(name: string | undefined): Icon {
   return (name && icons[name]) || Question;

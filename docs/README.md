@@ -33,3 +33,4 @@ docs/
 | 003 | [Inventory + Warehouse](003-inventory-warehouse/spec.md) | selesai |
 | 004 | [Sales: Quotation](004-sales-quotation/spec.md) | selesai |
 | 005 | [Sales: SO, Deliveries, Return](005-sales-order/spec.md) | selesai |
+| 006 | [Engineering](006-engineering/spec.md) | selesai |

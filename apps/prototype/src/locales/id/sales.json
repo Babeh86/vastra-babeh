@@ -112,7 +112,8 @@
     "removeLine": "Hapus baris",
     "preview": "Pratinjau",
     "limitHint": "Batas diskon Anda {{max}}%",
-    "overLimit": "Diskon melebihi batas Anda ({{max}}%). Quotation akan menunggu approval Sales Manager."
+    "overLimit": "Diskon melebihi batas Anda ({{max}}%). Quotation akan menunggu approval Sales Manager.",
+    "hppRef": "HPP/unit: Rp {{value}}"
   },
   "lineType": {
     "part": "Part",
@@ -282,17 +283,20 @@
     "files": "File gambar / AutoCAD / Excel",
     "filesHint": "Klik untuk memilih (jpg, png, dwg, dxf, xls, xlsx, pdf — maks. 5)",
     "removeFile": "Hapus file",
-    "estimate": "Harga estimasi",
+    "estimate": "HPP",
     "leadTime": "{{days}} hari",
     "proceed": "Proceed to Quotation",
     "openQuotation": "Buka quotation",
     "empty": "Belum ada permintaan",
     "emptyHint": "Permintaan estimasi untuk pekerjaan custom muncul di sini.",
     "status": {
-      "estimation_on_process": "Estimation on process",
       "estimated": "Estimated",
-      "quoted": "Sudah jadi quotation"
-    }
+      "quoted": "Sudah jadi quotation",
+      "requested": "Price Request",
+      "on_process": "On Process",
+      "waiting_approval": "Menunggu Approval"
+    },
+    "hppPerUnit": "HPP/unit {{value}}"
   },
   "loading": "Memuat…",
   "order": {
