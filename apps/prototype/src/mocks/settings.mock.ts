@@ -10,6 +10,7 @@ type Row = { id: string; value: unknown };
 
 const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
   quotation: ["QT/{YYYY}/{MM}/{SEQ:4}", "month"],
+  priceRequest: ["PRQ/{YYYY}/{MM}/{SEQ:4}", "month"],
   salesOrder: ["SO/{YYYY}/{MM}/{SEQ:4}", "month"],
   purchaseRequest: ["PR/{YYYY}/{MM}/{SEQ:4}", "month"],
   purchaseOrder: ["PO/{YYYY}/{MM}/{SEQ:4}", "month"],
@@ -44,6 +45,11 @@ function seed(): Row[] {
 
 const settings = createCollection<Row>("settings", seed);
 const SECTIONS = new Set(seed().map((r) => r.id));
+
+/** Nilai satu bagian pengaturan untuk mock modul lain (batas diskon, termin, …). */
+export function getSetting<T>(section: string): T {
+  return settings.find(section)?.value as T;
+}
 
 type Rule = { docType: string; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
 

@@ -6,6 +6,7 @@
  *   settings  — Pengaturan (+ kop surat & cetak dokumen)
  *   inventory — stok, harga Inventory, jenis mutasi & gudang
  *   warehouse — barang masuk/keluar, transfer, stock opname
+ *   sales     — quotation, permintaan estimasi (nanti SO, pengiriman, retur)
  *   mfg       — modul Manufaktur
  *   gallery   — galeri komponen (/design-system)
  * Modul baru: tambah `locales/{en,id}/<ns>.json` lalu daftarkan di `bundles` di bawah.
@@ -26,6 +27,8 @@ import inventoryEn from "../locales/en/inventory.json";
 import inventoryId from "../locales/id/inventory.json";
 import warehouseEn from "../locales/en/warehouse.json";
 import warehouseId from "../locales/id/warehouse.json";
+import salesEn from "../locales/en/sales.json";
+import salesId from "../locales/id/sales.json";
 import mfgEn from "../locales/en/mfg.json";
 import mfgId from "../locales/id/mfg.json";
 import galleryEn from "../locales/en/gallery.json";
@@ -40,6 +43,7 @@ const bundles = {
     settings: settingsEn,
     inventory: inventoryEn,
     warehouse: warehouseEn,
+    sales: salesEn,
     mfg: mfgEn,
     gallery: galleryEn,
     // new:module en
@@ -51,6 +55,7 @@ const bundles = {
     settings: settingsId,
     inventory: inventoryId,
     warehouse: warehouseId,
+    sales: salesId,
     mfg: mfgId,
     gallery: galleryId,
     // new:module id

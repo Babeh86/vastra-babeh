@@ -125,3 +125,22 @@ export function useStockMap(branchId: string | undefined, store: Store | undefin
     enabled: !!branchId && !!store,
   });
 }
+
+/** Qty siap jual (stock + fg) per part per cabang — untuk keterangan Ready/Indent di penawaran. */
+export function useSellableStock() {
+  return useQuery({
+    queryKey: [...inventoryKeys.all, "stock", "sellable"],
+    queryFn: async () => {
+      const rows = await client.get<RawBalance[]>("/inventory/stock");
+      const map = new Map<string, Map<string, number>>();
+      for (const r of rows) {
+        if (r.store !== "stock" && r.store !== "fg") continue;
+        const byBranch = map.get(r.partId) ?? new Map<string, number>();
+        byBranch.set(r.branchId, (byBranch.get(r.branchId) ?? 0) + Number(r.qty));
+        map.set(r.partId, byBranch);
+      }
+      return map;
+    },
+    staleTime: 30_000,
+  });
+}

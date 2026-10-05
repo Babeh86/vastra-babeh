@@ -31,3 +31,4 @@ docs/
 | 001 | [Alur dokumentasi fitur](001-alur-docs/spec.md) | selesai |
 | 002 | [Master Data + Settings](002-master-data/spec.md) | selesai |
 | 003 | [Inventory + Warehouse](003-inventory-warehouse/spec.md) | selesai |
+| 004 | [Sales: Quotation](004-sales-quotation/spec.md) | selesai |

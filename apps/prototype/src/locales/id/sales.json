@@ -1,0 +1,286 @@
+{
+  "title": "Quotation",
+  "back": "Kembali",
+  "cancel": "Batal",
+  "search": "Cari nomor atau customer…",
+  "notFound": "Quotation tidak ditemukan",
+  "expired": "Kedaluwarsa",
+  "awaitingSo": "Menunggu SO",
+  "ready": "Ready {{branches}}",
+  "indent": "Indent",
+  "days": "hari",
+  "daysValue_one": "{{count}} hari",
+  "daysValue_other": "{{count}} hari",
+  "kind": {
+    "customer": "Customer",
+    "engineering": "Engineering"
+  },
+  "status": {
+    "draft": "Draft",
+    "waiting_approval": "Menunggu approval",
+    "created": "Created",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "tabs": {
+    "all": "Semua"
+  },
+  "columns": {
+    "number": "Nomor",
+    "customer": "Customer",
+    "total": "Total",
+    "status": "Status",
+    "sales": "Sales",
+    "date": "Tanggal",
+    "validUntil": "Berlaku s/d",
+    "kind": "Jalur"
+  },
+  "filter": {
+    "allKinds": "Semua jalur",
+    "allSales": "Semua sales"
+  },
+  "cards": {
+    "open": "Dalam negosiasi",
+    "winRate": "Win rate 90 hari",
+    "waitingApproval": "Menunggu approval",
+    "expired": "Kedaluwarsa"
+  },
+  "empty": {
+    "title": "Belum ada quotation",
+    "description": "Buat quotation pertama dari tombol Quotation baru."
+  },
+  "new": {
+    "button": "Quotation baru",
+    "title": "Quotation baru",
+    "description": "Penawaran ini ditujukan untuk siapa?",
+    "customer": "Customer",
+    "customerHint": "Part dari stok + jasa. Harga dari master, keterangan Ready/Indent otomatis.",
+    "engineering": "Engineering",
+    "engineeringHint": "Pekerjaan custom. Minta estimasi harga ke Engineering dulu (gambar/AutoCAD/Excel)."
+  },
+  "actions": {
+    "menu": "Aksi",
+    "open": "Buka",
+    "duplicate": "Duplikat",
+    "print": "Cetak / PDF",
+    "saveDraft": "Simpan draft",
+    "finalize": "Simpan & finalkan",
+    "requestApproval": "Simpan & ajukan approval",
+    "approve": "Setujui diskon",
+    "reject": "Tolak",
+    "send": "Kirim ke customer",
+    "resend": "Kirim ulang",
+    "revise": "Revisi",
+    "edit": "Ubah",
+    "cancelEdit": "Batal ubah",
+    "win": "Close (Won)",
+    "lose": "Lost",
+    "reopen": "Buka ulang",
+    "delete": "Hapus"
+  },
+  "editor": {
+    "newCustomer": "Quotation baru — Customer",
+    "newEngineering": "Quotation baru — Engineering",
+    "to": "Kepada",
+    "customer": "Customer",
+    "pickCustomer": "Pilih customer…",
+    "contact": "Kontak",
+    "date": "Tanggal",
+    "search": "Cari…",
+    "noResult": "Tidak ditemukan",
+    "lines": "Rincian penawaran",
+    "addPart": "Part",
+    "addService": "Jasa",
+    "addCustom": "Baris custom",
+    "add": "Tambahkan",
+    "pick": "Pilih…",
+    "sellPrice": "Harga jual",
+    "noSellPrice": "Harga jual belum diisi di Master Part",
+    "qty": "Qty",
+    "item": "Item",
+    "customName": "Nama barang / jasa",
+    "unitPrice": "Harga satuan",
+    "amount": "Jumlah",
+    "remark": "Keterangan",
+    "empty": "Tidak ada baris",
+    "emptyEdit": "Tambahkan part, jasa, atau baris custom.",
+    "duplicateLine": "Duplikat baris",
+    "moveDown": "Turunkan",
+    "moveUp": "Naikkan",
+    "removeLine": "Hapus baris",
+    "preview": "Pratinjau",
+    "limitHint": "Batas diskon Anda {{max}}%",
+    "overLimit": "Diskon melebihi batas Anda ({{max}}%). Quotation akan menunggu approval Sales Manager."
+  },
+  "lineType": {
+    "part": "Part",
+    "service": "Jasa",
+    "custom": "Custom",
+    "item": "Item engineering"
+  },
+  "groups": {
+    "parts": "Part",
+    "services": "Jasa",
+    "custom": "Lainnya"
+  },
+  "totals": {
+    "title": "Ringkasan harga",
+    "parts": "Subtotal part",
+    "services": "Subtotal jasa",
+    "custom": "Subtotal lainnya",
+    "subtotal": "Subtotal",
+    "discount": "Diskon {{pct}}%",
+    "dpp": "DPP",
+    "ppn": "PPN 11%",
+    "total": "Total",
+    "discountInput": "Diskon",
+    "ppnToggle": "Kenakan PPN 11%",
+    "excludePpn": "Harga belum termasuk PPN."
+  },
+  "terms": {
+    "title": "Term & condition",
+    "indent": "Lama indent",
+    "workDuration": "Lama pengerjaan",
+    "minOrder": "Minimum order",
+    "deliveryTime": "Delivery time",
+    "paymentDays": "Termin pembayaran",
+    "validityDays": "Masa berlaku",
+    "notes": "Catatan",
+    "indentLine": "Barang indent: {{value}}.",
+    "workLine": "Lama pengerjaan: {{value}}.",
+    "minOrderLine": "Minimum order: {{value}}.",
+    "deliveryLine": "Delivery time: {{value}}.",
+    "paymentLine": "Pembayaran {{days}} hari setelah invoice.",
+    "cashLine": "Pembayaran tunai / di muka.",
+    "validityLine": "Penawaran berlaku {{days}} hari sejak tanggal penawaran."
+  },
+  "aside": {
+    "status": "Status",
+    "revisions": "Revisi",
+    "original": "Awal",
+    "current": "Sekarang",
+    "activity": "Riwayat",
+    "noActivity": "Belum ada aktivitas",
+    "compareTitle": "Perbandingan {{from}} → {{to}}"
+  },
+  "activity": {
+    "created": "Dibuat",
+    "updated": "Diubah",
+    "revised": "Direvisi",
+    "finalized": "Difinalkan",
+    "approvalRequested": "Mengajukan approval diskon",
+    "approved": "Diskon disetujui",
+    "rejected": "Diskon ditolak",
+    "sent": "Dikirim ke customer",
+    "won": "Close — Won",
+    "lost": "Close — Lost",
+    "reopened": "Dibuka ulang",
+    "duplicated": "Diduplikat dari"
+  },
+  "compare": {
+    "added": "Ditambah",
+    "changed": "Berubah",
+    "removed": "Dihapus",
+    "identical": "Tidak ada perubahan",
+    "identicalHint": "Isi revisi ini sama.",
+    "summary": "{{changed}} berubah, {{unchanged}} sama"
+  },
+  "banner": {
+    "waiting": "Menunggu approval Sales Manager — diskon {{pct}}% diajukan oleh {{by}}.",
+    "rejected": "Diskon ditolak oleh {{by}}: {{note}}",
+    "revising": "Sedang merevisi. Menyimpan akan membuat revisi {{next}}.",
+    "won": "Won — PO customer {{po}} tanggal {{date}} ({{file}}). Sales Order dibuat di modul SO.",
+    "lost": "Lost — {{reason}}. {{note}}"
+  },
+  "win": {
+    "title": "Close quotation (Won)",
+    "description": "Lampirkan PO dari customer. Quotation ini akan diteruskan menjadi Sales Order.",
+    "submit": "Close (Won)",
+    "poNumber": "Nomor PO customer",
+    "poDate": "Tanggal PO",
+    "poFile": "File PO (PDF/gambar)"
+  },
+  "lose": {
+    "title": "Tutup sebagai Lost",
+    "submit": "Tandai Lost",
+    "reason": "Alasan",
+    "note": "Catatan"
+  },
+  "lostReason": {
+    "price": "Harga tidak masuk",
+    "lead_time": "Waktu pengerjaan/indent terlalu lama",
+    "competitor": "Kalah dari kompetitor",
+    "cancelled": "Proyek dibatalkan/ditunda",
+    "other": "Lainnya"
+  },
+  "reject": {
+    "title": "Tolak diskon",
+    "note": "Alasan penolakan"
+  },
+  "delete": {
+    "title": "Hapus draft?",
+    "description": "{{number}} akan dihapus permanen."
+  },
+  "toast": {
+    "saved": "{{number}} tersimpan",
+    "finalize": "{{number}} difinalkan",
+    "approve": "Diskon {{number}} disetujui",
+    "reject": "Diskon {{number}} ditolak",
+    "send": "{{number}} dikirim — status Negotiation",
+    "win": "{{number}} Won",
+    "lose": "{{number}} ditandai Lost",
+    "reopen": "{{number}} dibuka ulang",
+    "duplicate": "Duplikat dibuat: {{number}}",
+    "duplicated": "Duplikat dibuat: {{number}}",
+    "deleted": "Draft dihapus",
+    "quoted": "Quotation {{number}} dibuat dari estimasi",
+    "priceRequested": "Permintaan {{number}} dikirim ke Engineering"
+  },
+  "mail": {
+    "subject": "Penawaran {{number}}",
+    "body": "Yth. {{name}},\n\nBersama ini kami kirimkan penawaran {{number}} (terlampir PDF).\nMohon kabari kami bila ada pertanyaan.\n\nTerima kasih,\n{{sales}}",
+    "noEmail": "Customer belum punya email di master data."
+  },
+  "print": {
+    "to": "Kepada",
+    "attn": "Up. {{name}}",
+    "title": "PENAWARAN HARGA",
+    "validUntil": "Berlaku s/d {{date}}",
+    "item": "Uraian",
+    "qty": "Qty",
+    "unitPrice": "Harga satuan",
+    "amount": "Jumlah",
+    "remark": "Ket.",
+    "thanks": "Terima kasih atas kepercayaan Anda. Kami tunggu kabar baiknya.",
+    "salesTitle": "Sales"
+  },
+  "errors": {
+    "qty": "Qty harus lebih dari 0",
+    "check": "Periksa isian yang ditandai."
+  },
+  "priceRequest": {
+    "title": "Permintaan estimasi",
+    "new": "Permintaan estimasi baru",
+    "newHint": "Engineering akan menghitung harga; setelah Estimated, Anda bisa membuat quotation.",
+    "create": "Kirim ke Engineering",
+    "item": "Nama item / pekerjaan",
+    "itemPlaceholder": "mis. Rangka conveyor 12 m + support",
+    "material": "Jenis material",
+    "pickMaterial": "— pilih —",
+    "files": "File gambar / AutoCAD / Excel",
+    "filesHint": "Klik untuk memilih (jpg, png, dwg, dxf, xls, xlsx, pdf — maks. 5)",
+    "removeFile": "Hapus file",
+    "estimate": "Harga estimasi",
+    "leadTime": "{{days}} hari",
+    "proceed": "Proceed to Quotation",
+    "openQuotation": "Buka quotation",
+    "empty": "Belum ada permintaan",
+    "emptyHint": "Permintaan estimasi untuk pekerjaan custom muncul di sini.",
+    "status": {
+      "estimation_on_process": "Estimation on process",
+      "estimated": "Estimated",
+      "quoted": "Sudah jadi quotation"
+    }
+  }
+}

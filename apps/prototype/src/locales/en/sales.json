@@ -1,0 +1,286 @@
+{
+  "title": "Quotations",
+  "back": "Back",
+  "cancel": "Cancel",
+  "search": "Search number or customer…",
+  "notFound": "Quotation not found",
+  "expired": "Expired",
+  "awaitingSo": "Awaiting SO",
+  "ready": "Ready {{branches}}",
+  "indent": "Indent",
+  "days": "days",
+  "daysValue_one": "{{count}} day",
+  "daysValue_other": "{{count}} days",
+  "kind": {
+    "customer": "Customer",
+    "engineering": "Engineering"
+  },
+  "status": {
+    "draft": "Draft",
+    "waiting_approval": "Waiting approval",
+    "created": "Created",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "tabs": {
+    "all": "All"
+  },
+  "columns": {
+    "number": "Number",
+    "customer": "Customer",
+    "total": "Total",
+    "status": "Status",
+    "sales": "Sales",
+    "date": "Date",
+    "validUntil": "Valid until",
+    "kind": "Track"
+  },
+  "filter": {
+    "allKinds": "All tracks",
+    "allSales": "All sales"
+  },
+  "cards": {
+    "open": "In negotiation",
+    "winRate": "Win rate, 90 days",
+    "waitingApproval": "Waiting approval",
+    "expired": "Expired"
+  },
+  "empty": {
+    "title": "No quotations yet",
+    "description": "Create the first one with New quotation."
+  },
+  "new": {
+    "button": "New quotation",
+    "title": "New quotation",
+    "description": "Who is this quotation for?",
+    "customer": "Customer",
+    "customerHint": "Parts from stock + services. Prices from master data, Ready/Indent shown automatically.",
+    "engineering": "Engineering",
+    "engineeringHint": "Custom work. Ask Engineering for a price estimate first (drawing/AutoCAD/Excel)."
+  },
+  "actions": {
+    "menu": "Actions",
+    "open": "Open",
+    "duplicate": "Duplicate",
+    "print": "Print / PDF",
+    "saveDraft": "Save draft",
+    "finalize": "Save & finalise",
+    "requestApproval": "Save & request approval",
+    "approve": "Approve discount",
+    "reject": "Reject",
+    "send": "Send to customer",
+    "resend": "Send again",
+    "revise": "Revise",
+    "edit": "Edit",
+    "cancelEdit": "Cancel editing",
+    "win": "Close (Won)",
+    "lose": "Lost",
+    "reopen": "Reopen",
+    "delete": "Delete"
+  },
+  "editor": {
+    "newCustomer": "New quotation — Customer",
+    "newEngineering": "New quotation — Engineering",
+    "to": "To",
+    "customer": "Customer",
+    "pickCustomer": "Choose a customer…",
+    "contact": "Contact",
+    "date": "Date",
+    "search": "Search…",
+    "noResult": "Nothing found",
+    "lines": "Quotation lines",
+    "addPart": "Part",
+    "addService": "Service",
+    "addCustom": "Custom line",
+    "add": "Add",
+    "pick": "Choose…",
+    "sellPrice": "Sell price",
+    "noSellPrice": "No sell price in Master Part",
+    "qty": "Qty",
+    "item": "Item",
+    "customName": "Item / service name",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "remark": "Remark",
+    "empty": "No lines",
+    "emptyEdit": "Add parts, services or custom lines.",
+    "duplicateLine": "Duplicate line",
+    "moveDown": "Move down",
+    "moveUp": "Move up",
+    "removeLine": "Remove line",
+    "preview": "Preview",
+    "limitHint": "Your discount limit is {{max}}%",
+    "overLimit": "The discount exceeds your limit ({{max}}%). The quotation will wait for Sales Manager approval."
+  },
+  "lineType": {
+    "part": "Part",
+    "service": "Service",
+    "custom": "Custom",
+    "item": "Engineering item"
+  },
+  "groups": {
+    "parts": "Parts",
+    "services": "Services",
+    "custom": "Other"
+  },
+  "totals": {
+    "title": "Price summary",
+    "parts": "Parts subtotal",
+    "services": "Services subtotal",
+    "custom": "Other subtotal",
+    "subtotal": "Subtotal",
+    "discount": "Discount {{pct}}%",
+    "dpp": "Tax base",
+    "ppn": "VAT 11%",
+    "total": "Total",
+    "discountInput": "Discount",
+    "ppnToggle": "Charge 11% VAT",
+    "excludePpn": "Prices exclude VAT."
+  },
+  "terms": {
+    "title": "Terms & conditions",
+    "indent": "Indent lead time",
+    "workDuration": "Work duration",
+    "minOrder": "Minimum order",
+    "deliveryTime": "Delivery time",
+    "paymentDays": "Payment term",
+    "validityDays": "Validity",
+    "notes": "Notes",
+    "indentLine": "Indent items: {{value}}.",
+    "workLine": "Work duration: {{value}}.",
+    "minOrderLine": "Minimum order: {{value}}.",
+    "deliveryLine": "Delivery time: {{value}}.",
+    "paymentLine": "Payment {{days}} days after invoice.",
+    "cashLine": "Cash / advance payment.",
+    "validityLine": "This quotation is valid for {{days}} days from its date."
+  },
+  "aside": {
+    "status": "Status",
+    "revisions": "Revisions",
+    "original": "Original",
+    "current": "Current",
+    "activity": "History",
+    "noActivity": "No activity yet",
+    "compareTitle": "Comparing {{from}} → {{to}}"
+  },
+  "activity": {
+    "created": "Created",
+    "updated": "Edited",
+    "revised": "Revised",
+    "finalized": "Finalised",
+    "approvalRequested": "Requested discount approval",
+    "approved": "Discount approved",
+    "rejected": "Discount rejected",
+    "sent": "Sent to customer",
+    "won": "Closed — Won",
+    "lost": "Closed — Lost",
+    "reopened": "Reopened",
+    "duplicated": "Duplicated from"
+  },
+  "compare": {
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "identical": "No changes",
+    "identicalHint": "This revision is identical.",
+    "summary": "{{changed}} changed, {{unchanged}} unchanged"
+  },
+  "banner": {
+    "waiting": "Waiting for Sales Manager approval — {{pct}}% discount requested by {{by}}.",
+    "rejected": "Discount rejected by {{by}}: {{note}}",
+    "revising": "Revising. Saving creates revision {{next}}.",
+    "won": "Won — customer PO {{po}} dated {{date}} ({{file}}). The Sales Order is created in the SO module.",
+    "lost": "Lost — {{reason}}. {{note}}"
+  },
+  "win": {
+    "title": "Close quotation (Won)",
+    "description": "Attach the customer's PO. This quotation will become a Sales Order.",
+    "submit": "Close (Won)",
+    "poNumber": "Customer PO number",
+    "poDate": "PO date",
+    "poFile": "PO file (PDF/image)"
+  },
+  "lose": {
+    "title": "Close as Lost",
+    "submit": "Mark Lost",
+    "reason": "Reason",
+    "note": "Note"
+  },
+  "lostReason": {
+    "price": "Price not accepted",
+    "lead_time": "Lead time too long",
+    "competitor": "Lost to a competitor",
+    "cancelled": "Project cancelled/postponed",
+    "other": "Other"
+  },
+  "reject": {
+    "title": "Reject discount",
+    "note": "Reason for rejection"
+  },
+  "delete": {
+    "title": "Delete draft?",
+    "description": "{{number}} will be permanently deleted."
+  },
+  "toast": {
+    "saved": "{{number}} saved",
+    "finalize": "{{number}} finalised",
+    "approve": "Discount on {{number}} approved",
+    "reject": "Discount on {{number}} rejected",
+    "send": "{{number}} sent — now in Negotiation",
+    "win": "{{number}} Won",
+    "lose": "{{number}} marked Lost",
+    "reopen": "{{number}} reopened",
+    "duplicate": "Duplicate created: {{number}}",
+    "duplicated": "Duplicate created: {{number}}",
+    "deleted": "Draft deleted",
+    "quoted": "Quotation {{number}} created from the estimate",
+    "priceRequested": "Request {{number}} sent to Engineering"
+  },
+  "mail": {
+    "subject": "Quotation {{number}}",
+    "body": "Dear {{name}},\n\nPlease find attached our quotation {{number}} (PDF).\nLet us know if you have any questions.\n\nBest regards,\n{{sales}}",
+    "noEmail": "This customer has no email in master data."
+  },
+  "print": {
+    "to": "To",
+    "attn": "Attn. {{name}}",
+    "title": "QUOTATION",
+    "validUntil": "Valid until {{date}}",
+    "item": "Description",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "remark": "Remark",
+    "thanks": "Thank you for your trust. We look forward to hearing from you.",
+    "salesTitle": "Sales"
+  },
+  "errors": {
+    "qty": "Qty must be greater than 0",
+    "check": "Check the highlighted fields."
+  },
+  "priceRequest": {
+    "title": "Price requests",
+    "new": "New price request",
+    "newHint": "Engineering will price it; once Estimated you can create the quotation.",
+    "create": "Send to Engineering",
+    "item": "Item / job name",
+    "itemPlaceholder": "e.g. 12 m conveyor frame + supports",
+    "material": "Material",
+    "pickMaterial": "— select —",
+    "files": "Drawing / AutoCAD / Excel files",
+    "filesHint": "Click to choose (jpg, png, dwg, dxf, xls, xlsx, pdf — max 5)",
+    "removeFile": "Remove file",
+    "estimate": "Estimated price",
+    "leadTime": "{{days}} days",
+    "proceed": "Proceed to Quotation",
+    "openQuotation": "Open quotation",
+    "empty": "No requests yet",
+    "emptyHint": "Price requests for custom work appear here.",
+    "status": {
+      "estimation_on_process": "Estimation on process",
+      "estimated": "Estimated",
+      "quoted": "Quoted"
+    }
+  }
+}

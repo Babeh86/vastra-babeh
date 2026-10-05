@@ -27,7 +27,10 @@
     "inventory": "Inventory",
     "movements": "Barang masuk/keluar",
     "transfers": "Transfer stok",
-    "opname": "Stock opname"
+    "opname": "Stock opname",
+    "salesGroup": "Penjualan",
+    "quotations": "Quotation",
+    "priceRequests": "Permintaan estimasi"
   },
   "home": {
     "greeting": "Halo, {{name}}",
