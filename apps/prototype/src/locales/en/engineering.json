@@ -108,7 +108,9 @@
     "reject": "Reject",
     "rejectDescription": "The COGS goes back to Engineering for revision.",
     "rejectNote": "Rejection reason",
-    "rejectDefault": "Needs revision"
+    "rejectDefault": "Needs revision",
+    "noMaterialAnalyze": "No material yet. Start from “Analyze drawing”, then review & adjust.",
+    "analyzeStart": "Analyze drawing to start"
   },
   "toast": {
     "saved": "COGS saved",
