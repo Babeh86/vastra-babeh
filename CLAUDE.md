@@ -2,6 +2,21 @@
 
 @AGENTS.md
 
+## Alur kerja fitur (wajib)
+
+1. **Selalu mulai dari branch baru** `dev/<nomor>-<nama>` dari `main` terbaru
+   (mis. `git checkout main && git pull && git checkout -b dev/002-modul-pemasok`).
+   Jangan commit langsung ke `main`.
+2. **Rekap di `docs/<nomor>-<nama>/`** — salin `docs/_template/`, nomor 3 digit
+   melanjutkan nomor terakhir di `docs/README.md`.
+3. **Urutan kerja: konteks → spec → plan → todo → kode.** Spec & plan ditulis
+   (dan disetujui pengguna bila ada keraguan) sebelum menulis kode. Centang
+   `todo.md` selama implementasi.
+4. **Jangan over-engineering.** Bangun yang diminta spec saja, cara paling
+   sederhana, pakai komponen/pola yang sudah ada. Dokumen juga singkat.
+5. Selesai: `pnpm check` lolos → merge branch ke `main` → update status di
+   `docs/README.md`.
+
 ## Catatan khusus Claude
 
 - **Jangan pernah menjalankan `docker build` / `docker run` untuk development
