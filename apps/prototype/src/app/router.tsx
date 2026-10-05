@@ -28,6 +28,12 @@ const ReferencesPage = page(() => import("../features/master/pages/ReferencesPag
 const SettingsPage = page(() => import("../features/settings/pages/SettingsPage"), "SettingsPage");
 const QuotationsPage = page(() => import("../features/sales/pages/QuotationsPage"), "QuotationsPage");
 const QuotationPage = page(() => import("../features/sales/pages/QuotationPage"), "QuotationPage");
+const OrdersPage = page(() => import("../features/sales/pages/OrdersPage"), "OrdersPage");
+const OrderPage = page(() => import("../features/sales/pages/OrderPage"), "OrderPage");
+const DeliveriesPage = page(() => import("../features/sales/pages/DeliveriesPage"), "DeliveriesPage");
+const DeliveryPage = page(() => import("../features/sales/pages/DeliveryPage"), "DeliveryPage");
+const ReturnsPage = page(() => import("../features/sales/pages/ReturnsPage"), "ReturnsPage");
+const CustomerPage = page(() => import("../features/sales/pages/CustomerPage"), "CustomerPage");
 const PriceRequestsPage = page(() => import("../features/sales/pages/PriceRequestsPage"), "PriceRequestsPage");
 const InventoryPage = page(() => import("../features/inventory/pages/InventoryPage"), "InventoryPage");
 const InventoryItemPage = page(() => import("../features/inventory/pages/InventoryItemPage"), "InventoryItemPage");
@@ -88,6 +94,12 @@ export function AppRouter() {
           <Route path="quotations/new" element={<QuotationPage />} />
           <Route path="quotations/:id" element={<QuotationPage />} />
           <Route path="price-requests" element={<PriceRequestsPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:id" element={<OrderPage />} />
+          <Route path="deliveries" element={<DeliveriesPage />} />
+          <Route path="deliveries/:id" element={<DeliveryPage />} />
+          <Route path="returns" element={<ReturnsPage />} />
+          <Route path="customers/:id" element={<CustomerPage />} />
         </Route>
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="inventory/:partId" element={<InventoryItemPage />} />

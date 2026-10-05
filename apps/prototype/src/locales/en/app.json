@@ -30,7 +30,10 @@
     "opname": "Stock counts",
     "salesGroup": "Sales",
     "quotations": "Quotations",
-    "priceRequests": "Price requests"
+    "priceRequests": "Price requests",
+    "orders": "Sales orders",
+    "deliveries": "Delivery notes",
+    "returns": "Sales returns"
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -51,11 +54,11 @@
       "desc": "Full control of the system"
     },
     "sales": {
-      "label": "Sales",
+      "label": "Sales Jakarta",
       "desc": "Quotations, SO, deliveries, returns"
     },
     "salesmgr": {
-      "label": "Sales Manager",
+      "label": "Sales Manager Jakarta",
       "desc": "Sales + discount approval"
     },
     "purchasing": {
@@ -95,8 +98,32 @@
       "desc": "Branch stock & transfers"
     },
     "accounting": {
-      "label": "Accounting",
+      "label": "Accounting Jakarta",
       "desc": "AR/AP, invoices, reports"
+    },
+    "sales-surabaya": {
+      "label": "Sales Surabaya",
+      "desc": "Surabaya quotations & SOs"
+    },
+    "salesmgr-surabaya": {
+      "label": "Sales Manager Surabaya",
+      "desc": "Surabaya discount approval"
+    },
+    "accounting-surabaya": {
+      "label": "Accounting Surabaya",
+      "desc": "Surabaya AR/AP"
+    },
+    "sales-medan": {
+      "label": "Sales Medan",
+      "desc": "Medan quotations & SOs"
+    },
+    "salesmgr-medan": {
+      "label": "Sales Manager Medan",
+      "desc": "Medan discount approval"
+    },
+    "accounting-medan": {
+      "label": "Accounting Medan",
+      "desc": "Medan AR/AP"
     }
   }
 }

@@ -59,7 +59,7 @@ export function QuotationsPage() {
           <span className="inline-flex flex-wrap items-center gap-1">
             <Status status={labels.status(row.original.status)} />
             {row.original.expired ? <Badge variant="warning">{t("expired")}</Badge> : null}
-            {row.original.status === "won" ? <Badge variant="outline">{t("awaitingSo")}</Badge> : null}
+            {row.original.status === "won" ? <Badge variant="outline">{row.original.order ? row.original.order.number : t("awaitingSo")}</Badge> : null}
           </span>
         ),
       },

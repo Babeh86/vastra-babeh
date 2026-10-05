@@ -38,7 +38,8 @@
   },
   "filter": {
     "allKinds": "All tracks",
-    "allSales": "All sales"
+    "allSales": "All sales",
+    "allStatuses": "All statuses"
   },
   "cards": {
     "open": "In negotiation",
@@ -176,7 +177,16 @@
     "won": "Closed — Won",
     "lost": "Closed — Lost",
     "reopened": "Reopened",
-    "duplicated": "Duplicated from"
+    "duplicated": "Duplicated from",
+    "confirmed": "Confirmed",
+    "sentToPpic": "Sent to PPIC",
+    "notMatching": "PO does not match — order cancelled",
+    "cancelled": "Cancelled",
+    "picked": "Picked by warehouse",
+    "received": "Received by customer",
+    "returned": "Return raised",
+    "receivedByWarehouse": "Return received by warehouse",
+    "replacementCreated": "Replacement order"
   },
   "compare": {
     "added": "Added",
@@ -191,7 +201,8 @@
     "rejected": "Discount rejected by {{by}}: {{note}}",
     "revising": "Revising. Saving creates revision {{next}}.",
     "won": "Won — customer PO {{po}} dated {{date}} ({{file}}). The Sales Order is created in the SO module.",
-    "lost": "Lost — {{reason}}. {{note}}"
+    "lost": "Lost — {{reason}}. {{note}}",
+    "openSo": "Open {{number}}"
   },
   "win": {
     "title": "Close quotation (Won)",
@@ -282,5 +293,195 @@
       "estimated": "Estimated",
       "quoted": "Quoted"
     }
+  },
+  "loading": "Loading…",
+  "order": {
+    "title": "Sales Orders",
+    "search": "Search SO, PO, customer…",
+    "empty": "No sales orders yet",
+    "emptyHint": "An order is created automatically when a quotation is closed as Won.",
+    "notFound": "Sales Order not found",
+    "replacementOf": "Replaces {{number}}",
+    "poRef": "PO {{po}}",
+    "header": "Details",
+    "lines": "Order lines",
+    "po": "Customer PO",
+    "so": "Sales Order",
+    "branch": "Branch",
+    "related": "Related documents",
+    "fromQuotation": "From quotation",
+    "confirmButton": "Confirm order",
+    "cancel": "Cancel order",
+    "cancelReason": "Reason",
+    "stockShort": "Branch stock {{qty}} — short",
+    "stockOk": "Branch stock {{qty}}",
+    "columns": {
+      "progress": "Delivered",
+      "ordered": "Ordered",
+      "shipped": "Shipped",
+      "received": "Received",
+      "returned": "Returned",
+      "remaining": "Remaining"
+    },
+    "cards": {
+      "open": "Awaiting confirmation",
+      "toDeliver": "Ready to ship",
+      "partial": "Partially delivered",
+      "monthValue": "Order value this month"
+    },
+    "status": {
+      "open": "Open",
+      "confirmed": "Confirmed",
+      "in_ppic": "With PPIC",
+      "partially_delivered": "Partially delivered",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "banner": {
+      "open": "New order from a Won quotation. Check the customer PO, then confirm.",
+      "ppic": "Sent to PPIC (Order Request). Delivery notes follow once finished goods are ready.",
+      "cancelled": "Cancelled: {{reason}} — {{by}}"
+    },
+    "confirm": {
+      "title": "Confirm sales order",
+      "question": "Does PO {{po}} match quotation {{quotation}}?",
+      "yes": "Yes, it matches — confirm",
+      "yesPpic": "Yes, it matches — send to PPIC",
+      "no": "Does not match",
+      "noHint": "The order will be cancelled and the quotation reopened for revision.",
+      "noNote": "What does not match?",
+      "noPlaceholder": "e.g. PO qty differs, price, item type…",
+      "cancelSo": "Cancel order & revise quotation",
+      "ppicHint": "Engineering track: the order goes to PPIC as an Order Request.",
+      "stockTitle": "Stock check at the order's branch",
+      "stockOk": "Enough stock for every part.",
+      "stockShort_one": "{{count}} part is short at this branch.",
+      "stockShort_other": "{{count}} parts are short at this branch.",
+      "needed": "Needed",
+      "available": "Available",
+      "otherBranches": "Request transfer from",
+      "partialHint": "The order can still be confirmed; ship what is in stock now and the rest once the transfer arrives."
+    },
+    "toast": {
+      "confirmed": "{{number}} confirmed",
+      "ppic": "{{number}} sent to PPIC",
+      "notMatching": "{{number}} cancelled — revise the quotation",
+      "cancelled": "{{number}} cancelled"
+    }
+  },
+  "delivery": {
+    "title": "Delivery notes",
+    "search": "Search DN, SO, customer…",
+    "empty": "No delivery notes yet",
+    "emptyHint": "Delivery notes are created from confirmed sales orders.",
+    "notFound": "Delivery note not found",
+    "new": "Create delivery note",
+    "newHint": "Ship from what remains on {{so}}. Services are not shipped.",
+    "create": "Create delivery note",
+    "qtyToShip": "Qty to ship",
+    "shipTo": "Ship-to address",
+    "shipToHint": "Leave blank to use the customer's address.",
+    "items": "Items",
+    "header": "Details",
+    "lines": "Goods shipped",
+    "fromBranch": "Shipped from",
+    "stockAt": "Warehouse stock {{qty}}",
+    "confirm": "Confirm shipment",
+    "pick": "Goods picked",
+    "cancel": "Cancel delivery note",
+    "status": {
+      "waiting": "Awaiting confirmation",
+      "picking": "Picking",
+      "in_transit": "In transit",
+      "received": "Received",
+      "returned": "Part returned",
+      "cancelled": "Cancelled"
+    },
+    "banner": {
+      "waiting": "Check the goods & address, then confirm so the warehouse can prepare them.",
+      "picking": "Waiting for the {{branch}} warehouse to pick the goods.",
+      "pickingYou": "Warehouse task: pick the listed goods, then press \"Goods picked\" — stock is reduced.",
+      "transit": "In transit. On arrival, attach a proof-of-delivery photo and the receiver's name.",
+      "cancelled": "Cancelled: {{reason}} — {{by}}"
+    },
+    "pod": {
+      "button": "Proof of delivery",
+      "title": "Proof of delivery",
+      "description": "A photo of the goods received (or rejected) and the receiver's name are required.",
+      "submit": "Save — Received",
+      "photo": "Delivery photo",
+      "receiver": "Receiver name",
+      "receivedAt": "Received at"
+    },
+    "print": {
+      "button": "Print delivery note",
+      "title": "DELIVERY NOTE",
+      "to": "Ship to",
+      "refs": "SO {{so}} · PO {{po}}",
+      "from": "From the {{branch}} warehouse",
+      "check": "Check",
+      "notice": "Goods received in good condition and in the stated quantity.",
+      "sender": "Sender",
+      "driver": "Driver / carrier",
+      "receiver": "Receiver",
+      "nameDate": "Name & date"
+    },
+    "toast": {
+      "created": "Delivery note {{number}} created",
+      "confirm": "{{number}} confirmed — warehouse task",
+      "pick": "{{number}} shipped — stock reduced",
+      "pod": "{{number}} received by customer",
+      "cancel": "{{number}} cancelled"
+    }
+  },
+  "return": {
+    "title": "Sales returns",
+    "new": "Create return",
+    "newHint": "Choose goods from a delivery note the customer has received.",
+    "create": "Submit return",
+    "empty": "No returns yet",
+    "emptyHint": "Returns are raised from received delivery notes.",
+    "delivery": "Delivery note",
+    "pickDelivery": "— choose a delivery note —",
+    "returnable": "Returnable",
+    "qty": "Return qty",
+    "reason": "Reason",
+    "effect": "Stock effect",
+    "reasonHint": "Wrong part: back to stock (valued). Reject: into the reject store (no value). Shortfalls are re-ordered with a replacement order.",
+    "reasons": {
+      "wrong_part": "Wrong part",
+      "reject": "Reject"
+    },
+    "effects": {
+      "wrong_part": "Back to stock, value restored",
+      "reject": "Into the reject store, no value"
+    },
+    "receive": "Receive returned goods",
+    "cancel": "Cancel return",
+    "replacement": "Create replacement order",
+    "openReplacement": "Open replacement order",
+    "status": {
+      "submitted": "Submitted",
+      "received": "Received by warehouse",
+      "cancelled": "Cancelled"
+    },
+    "banner": {
+      "waiting": "Waiting for the {{branch}} warehouse to receive the returned goods.",
+      "youReceive": "Warehouse task: inspect the returned goods, then receive — stock moves according to the reason."
+    },
+    "toast": {
+      "created": "Return {{number}} submitted",
+      "received": "{{number}} received — stock updated",
+      "replacement": "Replacement order {{number}} created"
+    }
+  },
+  "customer360": {
+    "title": "Customer",
+    "notFound": "Customer not found",
+    "orderValue": "Order value, 12 months",
+    "openQuotations": "Open quotations",
+    "winRate": "Win rate",
+    "profile": "Profile",
+    "creditLimit": "Credit limit"
   }
 }

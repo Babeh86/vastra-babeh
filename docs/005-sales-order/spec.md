@@ -128,11 +128,11 @@ GET  /sales/customers/{id}/overview           (Customer 360)
   ongkos kirim/ekspedisi, tanda tangan digital, upload file sungguhan.
 
 ## Kriteria selesai
-- [ ] Close (Won) quotation membuat SO; nomor SO tampil di quotation
-- [ ] Konfirmasi "Tidak" membatalkan SO & membuka quotation; "Ya" menampilkan cek stok + minta transfer
-- [ ] SJ bertahap: qty tidak boleh melebihi sisa; SO menjadi Terkirim sebagian → Terkirim
-- [ ] Picking oleh Warehouse cabang itu mengurangi stok; cabang lain 403; stok kurang 409
-- [ ] Bukti terima wajib foto + nama penerima; SJ tercetak dengan kolom pengirim/penerima
-- [ ] Retur salah part menambah stok (bernilai); reject masuk gudang reject; SO pengganti bisa dibuat
-- [ ] Sales Manager Surabaya hanya melihat & menyetujui dokumen cabang Surabaya
-- [ ] Semua teks en + id; `pnpm check` lolos
+- [x] Close (Won) quotation membuat SO; nomor SO tampil di quotation
+- [x] Konfirmasi "Tidak" membatalkan SO & membuka quotation; "Ya" menampilkan cek stok + minta transfer
+- [x] SJ bertahap: qty tidak boleh melebihi sisa; SO menjadi Terkirim sebagian → Terkirim
+- [x] Picking oleh Warehouse cabang itu mengurangi stok; cabang lain 403; stok kurang 409
+- [x] Bukti terima wajib foto + nama penerima; SJ tercetak dengan kolom pengirim/penerima
+- [x] Retur salah part menambah stok (bernilai); reject masuk gudang reject; SO pengganti bisa dibuat
+- [x] Sales Manager Surabaya hanya melihat & menyetujui dokumen cabang Surabaya
+- [x] Semua teks en + id; `pnpm check` lolos

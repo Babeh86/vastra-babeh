@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Copy, PaperPlaneTilt, PencilSimple, Plus, Printer, Trash, Trophy, X, XCircle, ArrowCounterClockwise } from "@phosphor-icons/react";
 import {
   ActivityTrail, Badge, Button, Code, FieldGroup, Input, LineItemsGrid, Money, PageLayout, RevisionCompare, SearchableSelect, Section, Status, Switch, Textarea, TotalsPanel, WorkflowStepper,
@@ -275,7 +275,12 @@ export function QuotationPage() {
           {status === "waiting_approval" ? <MessageStrip tone="warning">{t("banner.waiting", { by: q?.approval?.requestedBy ?? "", pct: Number(q?.discountPct ?? 0) })}</MessageStrip> : null}
           {status === "draft" && q?.approval?.approved === false ? <MessageStrip tone="danger">{t("banner.rejected", { by: q.approval.decidedBy ?? "", note: q.approval.note ?? "" })}</MessageStrip> : null}
           {revising ? <MessageStrip tone="info">{t("banner.revising", { next: `R${(q?.revision ?? 0) + 1}` })}</MessageStrip> : null}
-          {status === "won" && q?.po ? <MessageStrip tone="success">{t("banner.won", { po: q.po.number, date: formatDate(q.po.date), file: q.po.fileName })}</MessageStrip> : null}
+          {status === "won" && q?.po ? (
+            <MessageStrip tone="success">
+              {t("banner.won", { po: q.po.number, date: formatDate(q.po.date), file: q.po.fileName })}{" "}
+              {q.order ? <Link className="font-medium underline" to={`/sales/orders/${q.order.id}`}>{t("banner.openSo", { number: q.order.number })}</Link> : null}
+            </MessageStrip>
+          ) : null}
           {status === "lost" && q?.lost ? <MessageStrip tone="info">{t("banner.lost", { reason: t(`lostReason.${q.lost.reason}`), note: q.lost.note ?? "" })}</MessageStrip> : null}
         </>
       }
@@ -416,7 +421,7 @@ export function QuotationPage() {
             <FieldGroup
               columns={3}
               fields={[
-                { id: "customer", label: t("editor.customer"), value: customer?.name ?? "—" },
+                { id: "customer", label: t("editor.customer"), value: customer ? <Link className="text-primary hover:underline" to={`/sales/customers/${customer.id}`}>{customer.name}</Link> : "—" },
                 { id: "contact", label: t("editor.contact"), value: [customer?.contactName, customer?.email].filter(Boolean).join(" · ") || "—" },
                 { id: "sales", label: t("columns.sales"), value: q?.salesName ?? "—" },
                 { id: "date", label: t("editor.date"), value: formatDate(draft.date) },
@@ -542,7 +547,7 @@ export function QuotationPage() {
       <AddLineDialog mode={adding} onClose={() => setAdding(null)} onAdd={(line) => addLine(line)} />
       {q ? (
         <>
-          <WinDialog open={dialog === "win"} onClose={() => setDialog(null)} pending={action.isPending} error={action.error} onSubmit={(po) => run(q, "win", po)} />
+          <WinDialog open={dialog === "win"} onClose={() => setDialog(null)} pending={action.isPending} error={action.error} onSubmit={(po) => run(q, "win", po, (r) => r.order && navigate(`/sales/orders/${r.order.id}`))} />
           <LoseDialog open={dialog === "lose"} onClose={() => setDialog(null)} pending={action.isPending} error={action.error} onSubmit={(v) => run(q, "lose", v)} />
           <NoteDialog open={dialog === "reject"} title={t("reject.title")} label={t("reject.note")} submitLabel={t("actions.reject")} required onClose={() => setDialog(null)} pending={action.isPending} error={action.error} onSubmit={(note) => run(q, "reject", { note })} />
           <ConfirmDialog

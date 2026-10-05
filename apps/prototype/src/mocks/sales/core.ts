@@ -8,6 +8,7 @@ import type { DemoUser, Say } from "@ozwals/mock-server";
 import { branches } from "../master/branches.mock";
 import { parts, services } from "../master/parts.mock";
 import { uoms } from "../master/references.mock";
+import { users } from "../master/users.mock";
 import { balances } from "../inventory/state";
 import { getSetting } from "../settings.mock";
 
@@ -133,8 +134,19 @@ export const discountLimits = () => getSetting<SalesSettings>("sales") ?? { maxD
 
 export const isSuperadmin = (u: DemoUser) => u.permissions.includes("*");
 export const canApprove = (u: DemoUser) => isSuperadmin(u) || u.permissions.includes("sales.quotation.approve");
-/** Sales biasa hanya melihat miliknya; Manager & Superadmin semua. */
-export const seesAll = (u: DemoUser) => canApprove(u);
+export const branchOfUser = (id: string) => users.find(id)?.branchId ?? null;
+
+/**
+ * Cakupan dokumen penjualan per cabang: Superadmin semua cabang, Sales Manager semua dokumen
+ * cabangnya, Sales hanya miliknya. Peran lain yang punya akses baca (Warehouse, Accounting)
+ * melihat dokumen cabangnya.
+ */
+export function canSee(u: DemoUser, doc: { branchId: string; salesId?: string }) {
+  if (isSuperadmin(u)) return true;
+  const branch = branchOfUser(u.id);
+  if (canApprove(u) || !u.permissions.includes("sales.quotation.write")) return branch === null || branch === doc.branchId;
+  return doc.salesId === u.id;
+}
 
 /** Batas diskon peran ini; null = tanpa batas. */
 export function maxDiscountFor(u: DemoUser): { own: string | null; hard: string | null } {

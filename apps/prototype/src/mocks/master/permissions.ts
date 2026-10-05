@@ -42,6 +42,6 @@ export const BUILT_IN_ROLES: { code: string; name: string; permissions: string[]
   { code: "engmgr", name: "Engineering Manager", permissions: [...common, ...domainCodes("engineering")] },
   { code: "ppic", name: "PPIC", permissions: [...common, ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), "mfg.workorder.read"] },
   { code: "production", name: "Production", permissions: [...common, ...domainCodes("production"), "ppic.workorder.read", "mfg.workorder.read", "mfg.operation.write", "mfg.quality.write"] },
-  { code: "warehouse", name: "Warehouse", permissions: [...common, ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read"] },
-  { code: "accounting", name: "Accounting", permissions: [...common, ...domainCodes("accounting")] },
+  { code: "warehouse", name: "Warehouse", permissions: [...common, ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read", "sales.return.read"] },
+  { code: "accounting", name: "Accounting", permissions: [...common, ...domainCodes("accounting"), "sales.order.read", "sales.delivery.read", "sales.return.read"] },
 ];
