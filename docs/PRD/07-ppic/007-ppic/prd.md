@@ -1,6 +1,6 @@
 # PRD — 007 PPIC
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 07-ppic · Rujukan: [PRD induk §4.7](../../../PRD.md) · Rumus: [referensi-ppic.md](../../../referensi-ppic.md)
 
@@ -101,3 +101,4 @@ SO jalur Engineering dikonfirmasi ("Di PPIC")
 - 2026-10-09: Jadwal rilis pertama = manual + beban mesin dengan peringatan overload (tanpa
   penjadwalan otomatis). PPIC bekerja langsung tanpa approval.
 - 2026-10-09: Jalur SO Customer tidak melewati PPIC (diasumsikan, tidak dijawab eksplisit).
+- 2026-10-09: Empat usul di Pertanyaan terbuka disetujui (jadi aturan).

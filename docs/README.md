@@ -40,4 +40,5 @@ docs/
 | 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/spec.md) | draft |
 | 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/spec.md) | draft |
 | 006 | [Engineering](PRD/06-engineering/006-engineering/spec.md) | draft |
-| 007 | [PPIC](PRD/07-ppic/007-ppic/prd.md) | PRD draft |
+| 007 | [PPIC](PRD/07-ppic/007-ppic/prd.md) | PRD disetujui |
+| 008 | [Production](PRD/08-production/008-production/prd.md) | PRD draft |
