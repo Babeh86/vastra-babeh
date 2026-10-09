@@ -5,11 +5,12 @@ Status: **Draft**
 Modul: 09-purchase · Rujukan: [PRD induk §4.9](../../../PRD.md) · Hulu: [PRD PPIC](../../07-ppic/007-ppic/prd.md) · Hilir: PRD Accounting (10)
 
 ## Tujuan
-Purchasing membeli part dan material dengan cara yang terkontrol: kebutuhan masuk (dari PPIC atau
-dibuat sendiri), penawaran dikumpulkan dari beberapa vendor lewat tautan, dibandingkan secara
-otomatis, vendor dipilih, PO disetujui Purchasing Manager, barang diterima Warehouse, dan tagihan
-vendor (AP) tercatat otomatis di Accounting. Seluruh permintaan dan pembelian barang **hanya lewat
-kantor pusat (Jakarta)**; cabang mendapat barang lewat transfer.
+Purchasing membeli part dan material dengan cara yang terkontrol: kebutuhan masuk (dari PPIC, dari
+cabang, atau dibuat sendiri), vendor mengirim PDF quotation lewat tautan, penawaran dibandingkan
+bersama riwayat harga sebelumnya, vendor dipilih, PO disetujui Purchasing Manager, barang diterima
+Warehouse di lokasi yang meminta, dan tagihan vendor (AP) tercatat otomatis di Accounting.
+**Proses pembelian (penawaran, PO, approval) hanya di kantor pusat**; barang dikirim vendor langsung ke
+gudang yang meminta — pusat untuk kebutuhan PPIC, gudang cabang untuk kebutuhan cabang.
 
 ## Pengguna & peran
 | Peran | Yang dilakukan | Cakupan |
@@ -17,22 +18,23 @@ kantor pusat (Jakarta)**; cabang mendapat barang lewat transfer.
 | Purchasing | Membuat dan memproses request, meminta penawaran dan negosiasi, memilih vendor, membuat PO, menutup order, meminta vendor mengganti barang kurang/reject | Pusat (Jakarta) |
 | Purchasing Manager | Semua yang dilakukan Purchasing + **menyetujui atau menolak PO** | Pusat |
 | PPIC | Menghasilkan Purchase Request dari MRP (modul 007) dan dari stok minimum; melihat status pembelian | Jakarta |
-| Warehouse (Jakarta) | Mencatat penerimaan barang dari vendor per nomor PO, mencatat kurang/reject, mencatat retur barang reject ke vendor | Jakarta |
-| Vendor (pihak luar) | Mengisi penawaran lewat tautan khusus **tanpa login** | Hanya tautan miliknya |
-| Accounting | Menerima tagihan vendor (AP) dari order yang ditutup | Cabang Jakarta |
+| Warehouse (tiap cabang) | Membuat **permintaan pembelian untuk cabangnya** ke Purchasing pusat; mencatat penerimaan barang dari vendor per nomor PO yang dikirim ke gudangnya, mencatat kurang/reject, mencatat retur barang reject ke vendor | Cabang sendiri |
+| Vendor (pihak luar) | **Hanya melampirkan PDF quotation** lewat tautan khusus **tanpa login** | Hanya tautan miliknya |
+| Accounting | Menerima tagihan vendor (AP) dari order yang ditutup | Pusat (pembelian dilakukan pusat) |
 | Superadmin | Semua | Semua |
 
 ## Alur
 ```
-Kebutuhan masuk: PPIC (MRP / stok minimum) atau Purchasing membuat sendiri
-  → Request: Waiting for Request
-  → Purchasing memilih vendor → sistem membuat tautan per request → On Process Request
-  → Vendor mengisi harga per item, lead time, termin, dan melampirkan PDF penawaran
-  → Tabel perbandingan otomatis + ringkasan dan saran
-  → (bila perlu) Minta Negosiasi → tautan baru → vendor mengirim penawaran baru → Negotiation
-  → Purchasing memilih penawaran → Request: Done → membuat PO
+Kebutuhan masuk: PPIC (MRP / stok minimum) · Warehouse cabang (kebutuhan cabang) · Purchasing sendiri
+  → Request: Waiting for Request  (tercatat lokasi tujuan: gudang pusat atau gudang cabang peminta)
+  → Purchasing memilih vendor → sistem membuat tautan per vendor → On Process Request
+  → Vendor hanya melampirkan PDF quotation lewat tautan
+  → Sistem membaca PDF menjadi harga per item, lead time, termin (Purchasing meninjau & mengoreksi)
+  → Tabel perbandingan + riwayat harga sebelumnya untuk part yang sama + ringkasan & saran
+  → (bila perlu) Minta Negosiasi → tautan baru → vendor melampirkan PDF baru → Negotiation
+  → Purchasing memilih penawaran → Request: Done → membuat PO (lokasi kirim = lokasi tujuan request)
   → PO: Created → Waiting for Approval → (Purchasing Manager) Approved → Sent to Vendor
-  → Barang datang → Warehouse mencatat penerimaan:
+  → Barang datang di gudang tujuan → Warehouse gudang itu mencatat penerimaan:
         semua diterima → All Received          ada yang kurang/reject → Partial
                                                   → Purchasing meminta vendor mengganti (+ tanggal jatuh tempo)
                                                   → vendor mengirim ulang dengan PO yang sama → All Received
@@ -43,22 +45,31 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) atau Purchasing membuat sendiri
 
 ## Fitur
 - **Request pembelian**: daftar kebutuhan; yang dari PPIC muncul di *Waiting for Request* dengan nama
-  project dan tanggal butuh. Purchasing juga bisa membuat sendiri. Part dan vendor dipilih dari master;
+  project dan tanggal butuh, yang dari cabang dengan nama cabang peminta. Setiap request menyimpan
+  **lokasi tujuan** (gudang pusat atau gudang cabang). Purchasing juga bisa membuat sendiri. Part dan vendor dipilih dari master;
   **part atau vendor baru boleh ditambahkan langsung** dan otomatis masuk ke master.
 - **Permintaan penawaran lewat tautan**: untuk setiap request, Purchasing memilih satu atau beberapa
   vendor, sistem membuat **tautan khusus per vendor** (tanpa login). Di tautan itu vendor melihat daftar
-  item dan qty, mengisi harga satuan, lead time, termin pembayaran, catatan, dan melampirkan **PDF
-  penawaran**. Tautan punya batas waktu dan bisa diperpanjang atau dicabut.
-- **Perbandingan penawaran**: tabel otomatis per item dan per vendor — harga termurah, total, lead
-  time, termin — dengan **ringkasan dan saran** (mis. termurah secara total, tercepat). Saran hanya
-  bantuan; Purchasing yang memutuskan.
+  item dan qty, lalu **cukup melampirkan PDF quotation** (tanpa mengisi harga). Tautan berlaku 7 hari
+  secara default dan bisa diperpanjang atau dicabut Purchasing.
+- **Pembacaan PDF quotation**: sistem membaca PDF menjadi harga satuan per item, lead time, dan termin.
+  Hasilnya ditandai sebagai **hasil baca**, Purchasing meninjau dan mengoreksi bila perlu, dengan PDF
+  tampil berdampingan. (Di prototipe ini pembacaan berupa simulasi; pembaca PDF sungguhan menggantikan
+  isinya saat backend tersedia, tanpa mengubah alur.)
+- **Riwayat harga part**: untuk setiap part tampil riwayat pembelian sebelumnya — tanggal, vendor, nomor
+  PO, harga satuan, qty — beserta harga terendah, tertinggi, dan rata-rata 12 bulan serta grafik tren.
+  Riwayat ini muncul di tabel perbandingan, di halaman PO, dan bisa dibuka dari detail part.
+- **Perbandingan penawaran**: tabel per item dan per vendor — harga termurah, total, lead time, termin,
+  serta **selisih terhadap harga terakhir dan rata-rata riwayat** — dengan **ringkasan dan saran**.
+  Saran hanya bantuan; Purchasing yang memutuskan.
 - **Negosiasi**: Purchasing meminta negosiasi, sistem membuat tautan baru untuk vendor yang dipilih;
   penawaran baru dibandingkan dengan yang lama.
 - **Pilih penawaran dan buat PO**: Purchasing memilih vendor (boleh berbeda per item; satu PO dibuat
   untuk tiap vendor terpilih).
 - **PO**: nomor otomatis, layout dokumen seperti quotation dan surat jalan dengan judul *Purchase
   Order*, memuat data request. Harga mengikuti penawaran terpilih tetapi bisa diedit. Purchasing mengisi
-  waktu pengiriman, **lokasi kirim (selalu gudang Jakarta)**, termin pembayaran, dan PIC gudang. PPN dan
+  waktu pengiriman, **lokasi kirim (otomatis = lokasi tujuan request: gudang pusat atau gudang cabang
+  peminta)**, termin pembayaran, dan PIC gudang tujuan. PPN dan
   diskon opsional. Nama Purchasing dan Purchasing Manager tercetak di bawah PO.
 - **Perbandingan harga sebelum PO disetujui**: untuk tiap part tampil harga Inventory saat ini (rata-rata),
   harga beli terakhir, harga PO baru, selisihnya dalam persen, dan **proyeksi harga rata-rata** bila PO ini
@@ -66,8 +77,8 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) atau Purchasing membuat sendiri
   **Request Price Revision** yang membuka email ke vendor untuk meminta harga dikembalikan seperti sebelumnya.
 - **Approval PO**: Purchasing Manager menyetujui atau menolak (dengan alasan; PO kembali ke Created).
 - **Kirim PO ke vendor**: membuka email ke vendor dengan PDF PO; status menjadi *Sent to Vendor*.
-- **Penerimaan barang (Goods Receipt)**: Warehouse memilih nomor PO, mengisi qty diterima baik, kurang,
-  dan reject (dengan alasan). Boleh beberapa kali penerimaan untuk satu PO.
+- **Penerimaan barang (Goods Receipt)**: Warehouse **gudang tujuan PO** memilih nomor PO, mengisi qty
+  diterima baik, kurang, dan reject (dengan alasan). Boleh beberapa kali penerimaan untuk satu PO.
 - **Minta penggantian ke vendor**: dari PO berstatus Partial, Purchasing menampilkan semua barang kurang
   dan reject, memilih tindakan (kirim kekurangan, ganti barang reject) dan tanggal jatuh tempo, lalu
   mengirim email ke vendor.
@@ -77,11 +88,15 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) atau Purchasing membuat sendiri
   tercatat di Accounting.
 
 ## Aturan bisnis
-- Semua pembelian lewat pusat. Barang dari vendor hanya diterima di gudang Jakarta; kebutuhan cabang
-  dipenuhi lewat transfer setelah barang masuk.
+- Proses pembelian (penawaran, PO, approval, close order) hanya di pusat. **Barang diterima di gudang
+  tujuan request**: kebutuhan PPIC otomatis ke gudang pusat (Jakarta); kebutuhan cabang ke gudang
+  cabang peminta. Hanya Warehouse gudang tujuan (atau Superadmin) yang bisa mencatat penerimaan PO itu.
 - Request wajib memuat minimal satu part dengan qty > 0; vendor wajib dipilih sebelum tautan dibuat.
 - Tautan vendor berisi kode rahasia, hanya untuk satu request dan satu putaran penawaran, tidak
-  menampilkan data vendor lain, harga Inventory, atau data customer. Bisa dicabut kapan saja.
+  menampilkan data vendor lain, harga Inventory, atau data customer. Berlaku 7 hari (default), bisa
+  diperpanjang atau dicabut Purchasing.
+- Harga hasil baca PDF wajib ditinjau Purchasing sebelum bisa dipakai membuat PO.
+- Riwayat harga dibentuk dari PO yang sudah diterima (harga PO per part per vendor).
 - Penawaran vendor tidak mengubah apa pun sampai Purchasing memilihnya; PO yang dibuat tidak bisa
   melampaui qty request.
 - Setiap PO butuh persetujuan Purchasing Manager sebelum bisa dikirim ke vendor. PO yang sudah
@@ -100,29 +115,40 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) atau Purchasing membuat sendiri
 - Semua perubahan tercatat (siapa, kapan, apa).
 
 ## Hubungan dengan modul lain
-- **Masuk**: Purchase Request dan tanggal butuh dari PPIC (007, hasil MRP dan stok minimum); part,
+- **Masuk**: Purchase Request dan tanggal butuh dari PPIC (007, hasil MRP dan stok minimum) dan dari
+  Warehouse cabang (kebutuhan cabang); part,
   supplier, dan harga dari Master Data (002); harga Inventory dan stok dari Inventory (003).
-- **Keluar**: barang masuk dan reject ke Warehouse/Inventory (003); status "PO datang" kembali ke PPIC
+- **Keluar**: barang masuk dan reject ke gudang tujuan di Warehouse/Inventory (003); status "PO datang" kembali ke PPIC
   agar MRP memperhitungkannya (007); tagihan vendor (AP) ke Accounting Jakarta (010); pengeluaran
   pembelian ke Dashboard (011).
 
 ## Di luar cakupan
-- Pembacaan isi PDF penawaran secara otomatis (data penawaran diambil dari isian vendor di tautan;
-  PDF dilampirkan sebagai bukti), pembayaran ke vendor (ada di Accounting), penilaian vendor dan
-  riwayat vendor (Vendor 360), kontrak/harga tetap berkala, pembelian di cabang selain pusat,
+- Pembayaran ke vendor (ada di Accounting), penilaian vendor dan
+  Vendor 360 (riwayat vendor secara keseluruhan), kontrak/harga tetap berkala, proses pembelian di cabang
+  (cabang hanya meminta dan menerima barang),
   kurs mata uang asing.
 
 ## Pertanyaan terbuka
-- **Batas waktu tautan vendor**: usul 7 hari sejak dibuat, bisa diperpanjang oleh Purchasing.
-- **Batas selisih harga yang memicu peringatan** saat PO dibandingkan dengan harga Inventory: usul 5%,
-  dapat diubah di Settings.
+- **Batas selisih harga yang memicu peringatan** saat PO dibandingkan dengan harga Inventory dan riwayat:
+  usul 5%, dapat diubah di Settings.
 - **Satu PO per vendor** bila item dibagi ke beberapa vendor: usul ya (otomatis dipisah).
 - **Close dengan kekurangan**: usul boleh dengan alasan, AP dihitung dari qty yang diterima.
 - **Kriteria saran perbandingan**: usul dua saran saja — termurah secara total dan tercepat — tanpa
   skor gabungan.
+- **Siapa di cabang yang boleh membuat permintaan pembelian**: usul Warehouse cabang (dan Superadmin);
+  Sales cabang meminta lewat Warehouse cabangnya.
+- **PDF quotation yang tidak terbaca**: usul Purchasing mengisi harga secara manual dengan PDF tampil
+  berdampingan.
 
 ## Keputusan
 - 2026-10-09: PRD ditulis dari PRD induk §4.9 dan keputusan sebelumnya: semua pembelian lewat pusat,
   part/vendor baru boleh ditambah dari request, penawaran lewat tautan tanpa login dengan perbandingan
   otomatis (bukan membaca PDF), approval PO oleh Purchasing Manager, kirim lewat email, Close Order
   menghasilkan AP.
+- 2026-10-09: **Vendor hanya melampirkan PDF quotation** (tidak mengisi harga); sistem membaca PDF dan
+  Purchasing meninjau hasilnya (di prototipe: simulasi).
+- 2026-10-09: **Barang diterima di gudang tujuan request**: kebutuhan PPIC → gudang pusat; kebutuhan
+  cabang → gudang cabang peminta. Proses pembelian tetap di pusat. Menggantikan aturan sebelumnya
+  "barang dari supplier hanya masuk di Jakarta, cabang lewat transfer".
+- 2026-10-09: **Riwayat harga** sebelumnya per part ditampilkan untuk perbandingan.
+- 2026-10-09: Tautan vendor default 7 hari, bisa diperpanjang Purchasing.

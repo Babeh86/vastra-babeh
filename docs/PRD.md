@@ -53,8 +53,9 @@ boleh ditekan. Izin berkode `domain.object.action`; penolakan selalu dari "serve
 
 Setiap user terikat ke **satu cabang** (Superadmin: semua). **Sales, Sales Manager, Warehouse, dan
 Accounting ada di setiap cabang** dan hanya bekerja dengan dokumen cabangnya. **Purchasing hanya ada
-di kantor pusat (Jakarta)**: semua permintaan & pembelian barang lewat pusat, cabang diisi lewat
-transfer. PPIC, Production, dan Finish
+di kantor pusat (Jakarta)**: semua proses pembelian lewat pusat; barang dikirim vendor ke gudang yang
+meminta (pusat untuk kebutuhan PPIC, gudang cabang untuk kebutuhan cabang). Cabang juga tetap bisa
+diisi lewat transfer. PPIC, Production, dan Finish
 Good Warehouse hanya ada di Jakarta; Surabaya & Medan hanya stok jual + transfer. Reimbursement bisa diajukan
 semua peran.
 
@@ -321,6 +322,9 @@ Cutplan/nesting, OEE, CRP penuh, jurnal akuntansi & neraca, payroll/HR, multi-ma
 e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF otomatis, aplikasi mobile.
 
 ## 9. Keputusan
+- 2026-10-09: Barang pembelian diterima di gudang peminta (PPIC → pusat, cabang → gudang cabang);
+  proses pembelian tetap di pusat. Berdampak pada aturan stok 003 (barang dari supplier sebelumnya
+  hanya boleh masuk di Jakarta) — disesuaikan saat fase spec.
 - 2026-10-05: Sales, Sales Manager, Warehouse, dan Accounting per cabang (dokumen & approval
   terbatas pada cabangnya). Purchasing tetap hanya di pusat. Menggantikan keputusan "Accounting
   hanya di pusat".
