@@ -1,6 +1,6 @@
 # PRD — 008 Production
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 08-production · Rujukan: [PRD induk §4.8](../../../PRD.md) · Hulu: [PRD PPIC](../../07-ppic/007-ppic/prd.md)
 
@@ -115,14 +115,6 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
   OEE, absensi/jam kerja per operator individual, pencetakan label barcode, pengembalian sisa bahan
   dan rework (pada rilis pertama kekurangan bahan ditangani lewat bon pengambilan tambahan dari PPIC).
 
-## Pertanyaan terbuka
-- **Komponen overhead standar**: usul daftar awal — sewa pabrik, listrik & air umum, supervisi produksi,
-  QC, perawatan umum, kebersihan & K3, asuransi, penyusutan bangunan. Ada yang perlu ditambah/dikurangi?
-- **Overhead tidak terserap**: usul tampil sebagai baris tersendiri di laporan biaya dan tidak
-  dibebankan ke WO (bukan ke barang jadi). Setuju?
-- **Barang jadi bernilai biaya aktual**: stok FG dicatat **per project** (bukan per part master) karena
-  produknya custom — detail teknis diatur di spec.
-
 ## Keputusan
 - 2026-10-09: PRD ditulis dari PRD induk §4.8 dan keputusan PPIC (WO per sub-assy, bon pengambilan oleh
   PPIC, PPIC tanpa approval kecuali yang diberikan kepada Production).
@@ -138,3 +130,7 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
 - 2026-10-09: **Overhead pabrik diisi PPIC tiap bulan** lewat daftar komponen standar (cukup isi nominal,
   basis pembebanan terpilih otomatis, tarif per jam langsung terlihat).
 - 2026-10-09: Stok barang jadi dicatat per project (pesanan custom).
+- 2026-10-09: Komponen overhead standar disetujui (sewa pabrik, listrik & air umum, supervisi produksi,
+  QC, perawatan umum, kebersihan & K3, asuransi, penyusutan bangunan; bisa ditambah).
+- 2026-10-09: Overhead yang tidak terserap WO tampil terpisah di laporan biaya, tidak dibebankan ke WO.
+- 2026-10-09: Stok barang jadi dicatat per project; detail teknis diatur di spec.
