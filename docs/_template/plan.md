@@ -1,5 +1,7 @@
 # Plan — <nama fitur>
 
+Status: **Draft**
+
 Branch: `dev/<nomor>-<nama>`
 
 ## Pendekatan

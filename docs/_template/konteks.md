@@ -1,5 +1,7 @@
 # Konteks — <nama fitur>
 
+Status: **Draft**
+
 ## Latar belakang
 <kenapa fitur ini dibutuhkan, siapa penggunanya>
 
