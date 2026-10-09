@@ -1,6 +1,6 @@
 # PRD — 002 Master Data
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 01-master-data · Rujukan: [PRD induk §3, §4.1](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -61,10 +61,8 @@ Master yang sudah dipakai dokumen → hanya bisa dinonaktifkan, tidak dihapus
 ## Di luar cakupan
 - Reset password, 2FA, struktur organisasi/HR, multi-perusahaan.
 
-## Pertanyaan terbuka
-- **Harga jual part** saat harga Inventory naik: usul tidak berubah otomatis; Sales/Superadmin
-  mengubah manual, dengan tanda bila margin di bawah 0.
-
 ## Keputusan
 - 2026-10-05: 13 akun demo sesuai peran; Purchasing boleh menambah part & vendor.
 - 2026-10-09: PRD ditulis ulang dari yang sudah dibangun + perubahan dari PRD 007–011.
+- 2026-10-09: Harga jual part tidak berubah otomatis saat harga Inventory naik; tanda bila margin di bawah 0, diubah manual.
+- 2026-10-09: PRD disetujui.

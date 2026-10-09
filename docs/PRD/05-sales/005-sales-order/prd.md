@@ -1,6 +1,6 @@
 # PRD — 005 Sales: SO, Deliveries, Return
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 05-sales · Rujukan: [PRD induk §4.5](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -58,10 +58,8 @@ Retur: SJ Diterima → baris + alasan → Warehouse terima → salah part ke sto
 ## Di luar cakupan
 - Ongkos kirim/ekspedisi, tanda tangan digital.
 
-## Pertanyaan terbuka
-- **Surat jalan jalur Engineering sebelum semua sub-assy selesai**: usul tidak boleh; SJ hanya untuk qty
-  FG yang sudah disimpan di gudang FG.
-
 ## Keputusan
 - 2026-10-05: Sales, Sales Manager, Warehouse, Accounting per cabang; cabang pemenuhan = cabang SO.
 - 2026-10-09: PRD ditulis ulang dari yang sudah dibangun + perubahan dari PRD 007–011.
+- 2026-10-09: Surat jalan jalur Engineering hanya untuk qty FG yang sudah disimpan di gudang FG.
+- 2026-10-09: PRD disetujui.

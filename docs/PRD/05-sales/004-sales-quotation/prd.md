@@ -1,6 +1,6 @@
 # PRD — 004 Sales: Quotation
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 05-sales · Rujukan: [PRD induk §4.5](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -50,9 +50,7 @@ Won → SO otomatis (005)
 ## Di luar cakupan
 - Email sungguhan, tanda tangan digital, multi-mata uang.
 
-## Pertanyaan terbuka
-- Tidak ada.
-
 ## Keputusan
 - 2026-10-05: Approval diskon berhenti di Sales Manager; Superadmin pengendali penuh.
 - 2026-10-09: PRD ditulis ulang dari yang sudah dibangun + perubahan dari PRD 007–011.
+- 2026-10-09: PRD disetujui.

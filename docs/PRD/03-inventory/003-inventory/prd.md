@@ -1,6 +1,6 @@
 # PRD — 003 Inventory
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 03-inventory · Rujukan: [PRD induk §4.3](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -48,10 +48,8 @@ Inventory** untuk semua cabang dan riwayat setiap pergerakan (siapa, kapan, dari
 ## Di luar cakupan
 - Stok per rak/lokasi, lot/serial number, konversi multi-satuan.
 
-## Pertanyaan terbuka
-- Tidak ada.
-
 ## Keputusan
 - 2026-10-05: Satu harga untuk semua cabang; qty per cabang; tanpa stok per rak.
 - 2026-10-09: Pembelian bisa masuk di cabang peminta (mengubah harga Inventory); reservasi per project;
   FG per project dengan biaya aktual. PRD ditulis ulang dari yang sudah dibangun.
+- 2026-10-09: PRD disetujui.

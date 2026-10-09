@@ -1,6 +1,6 @@
 # PRD — 003 Warehouse
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 04-warehouse · Rujukan: [PRD induk §4.4](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -52,12 +52,10 @@ Tugas:    picking SJ · goods receipt PO · bon pengambilan · bon simpan · ret
 ## Di luar cakupan
 - Stok per rak, barcode/scan wajib, ekspedisi.
 
-## Pertanyaan terbuka
-- **Barang masuk manual dari supplier** (tanpa PO): usul hanya Superadmin (untuk koreksi); pembelian
-  normal wajib lewat PO + Goods Receipt.
-
 ## Keputusan
 - 2026-10-05: Transfer berkurang saat Approve; opname tanpa bekukan gudang; layar tugas dibangun
   bersama modul pemiliknya.
 - 2026-10-09: Barang pembelian diterima di gudang cabang peminta; Warehouse cabang membuat permintaan
   pembelian. PRD ditulis ulang dari yang sudah dibangun.
+- 2026-10-09: Barang masuk manual dari supplier tanpa PO hanya Superadmin (koreksi); pembelian normal lewat PO + Goods Receipt.
+- 2026-10-09: PRD disetujui.

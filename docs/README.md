@@ -33,13 +33,13 @@ docs/
 | No | Fitur | Status |
 |---|---|---|
 | 001 | [Alur dokumentasi fitur](001-alur-docs/spec.md) | draft |
-| 002 | [Master Data](PRD/01-master-data/002-master-data/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 002 | [Settings](PRD/02-settings/002-settings/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 003 | [Inventory](PRD/03-inventory/003-inventory/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
-| 006 | [Engineering](PRD/06-engineering/006-engineering/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 002 | [Master Data](PRD/01-master-data/002-master-data/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 002 | [Settings](PRD/02-settings/002-settings/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 003 | [Inventory](PRD/03-inventory/003-inventory/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
+| 006 | [Engineering](PRD/06-engineering/006-engineering/prd.md) | dibangun; PRD disetujui (perlu perubahan dari 007–011) |
 | 007 | [PPIC](PRD/07-ppic/007-ppic/prd.md) | PRD disetujui |
 | 008 | [Production](PRD/08-production/008-production/prd.md) | PRD disetujui |
 | 009 | [Purchase](PRD/09-purchase/009-purchase/prd.md) | PRD disetujui |

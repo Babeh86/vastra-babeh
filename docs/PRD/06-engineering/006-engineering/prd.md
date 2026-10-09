@@ -1,6 +1,6 @@
 # PRD — 006 Engineering
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 06-engineering · Rujukan: [PRD induk §4.6](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -52,10 +52,8 @@ Estimated → Sales: Proceed to Quotation (isi harga jual) → Quoted → SO →
 ## Di luar cakupan
 - Library estimasi, ECN formal, parser CAD sungguhan (prototipe: simulasi).
 
-## Pertanyaan terbuka
-- Tidak ada.
-
 ## Keputusan
 - 2026-10-05: Engineering hanya HPP; permintaan dari Sales atau Engineering; analisa gambar sebelum
   menghitung HPP.
 - 2026-10-09: PRD ditulis ulang dari yang sudah dibangun + perubahan dari PRD 007–011.
+- 2026-10-09: PRD disetujui.

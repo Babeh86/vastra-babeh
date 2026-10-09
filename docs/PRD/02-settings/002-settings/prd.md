@@ -1,6 +1,6 @@
 # PRD — 002 Settings
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 02-settings · Rujukan: [PRD induk §4.2](../../../PRD.md) · Sudah dibangun: [spec.md](spec.md)
 
@@ -50,8 +50,7 @@ Purchase/Accounting.
 ## Di luar cakupan
 - Tema & nama aplikasi (tetap lewat `.env`), pengaturan pajak selain PPN 11%, multi-mata uang.
 
-## Pertanyaan terbuka
-- **Default % DP** jalur Engineering: usul 30%, bisa diubah per SO.
-
 ## Keputusan
 - 2026-10-09: PRD ditulis ulang dari yang sudah dibangun + perubahan dari PRD 007–011.
+- 2026-10-09: Default DP jalur Engineering 30%, bisa diubah per SO.
+- 2026-10-09: PRD disetujui.
