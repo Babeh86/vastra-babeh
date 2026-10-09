@@ -2,24 +2,27 @@
 
 Dokumen induk: [PRD.md](PRD.md) (visi, peran, modul, alur, urutan rilis) dan
 [referensi-ppic.md](referensi-ppic.md). Setiap fitur yang dikembangkan direkap di sini,
-satu folder per fitur, bernomor urut mengikuti urutan rilis di PRD.
+satu folder per fitur di dalam folder modulnya, bernomor urut mengikuti urutan rilis di PRD.
 
 ```
 docs/
-  PRD.md
+  PRD.md                 dokumen induk
   referensi-ppic.md
-  001-alur-docs/
-  002-<nama-fitur>/
-    konteks.md   kenapa fitur ini ada, kondisi sekarang, batasan
-    spec.md      apa yang dibangun + kriteria selesai
-    plan.md      bagaimana membangunnya (file yang disentuh, langkah)
-    todo.md      checklist kerja, dicentang selama implementasi
+  PRD/
+    01-master-data/ … 11-dashboard/      satu folder per modul (PRD §4.1–4.11)
+      NNN-<nama-fitur>/
+        konteks.md   kenapa fitur ini ada, kondisi sekarang, batasan
+        spec.md      apa yang dibangun + kriteria selesai
+        plan.md      bagaimana membangunnya (file yang disentuh, langkah)
+        todo.md      checklist kerja, dicentang selama implementasi
+  _template/             salinan awal untuk fitur baru
 ```
 
 ## Aturan
 
-- Nomor 3 digit, lanjut dari nomor terakhir (`002`, `003`, …). Nama folder kebab-case.
+- Nomor 3 digit, lanjut dari nomor terakhir. Nama folder kebab-case. Folder fitur ditaruh di folder modulnya di `docs/PRD/`.
 - Salin isi `_template/` untuk fitur baru.
+- `Status:` di tiap dokumen: **Draft** (sedang ditulis) → **Disetujui** (spec disetujui, siap dikerjakan) → **Selesai** (sudah di-merge ke `main`).
 - Urutan kerja: **konteks → spec → plan → todo → kode**. Jangan mulai kode sebelum spec & plan ada.
 - Branch mengikuti folder: `dev/<nomor>-<nama>` (mis. `dev/002-modul-pemasok`), di-merge ke `main` setelah `pnpm check` lolos.
 - Singkat saja. Tulis secukupnya untuk fitur itu — jangan over-engineering, baik di dokumen maupun di kode.
@@ -36,3 +39,4 @@ docs/
 | 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/spec.md) | draft |
 | 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/spec.md) | draft |
 | 006 | [Engineering](PRD/06-engineering/006-engineering/spec.md) | draft |
+| 007 | [PPIC](PRD/07-ppic/007-ppic/konteks.md) | draft |

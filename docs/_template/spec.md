@@ -1,5 +1,9 @@
 # Spec — <nama fitur>
 
+Status: **Draft**
+
+Branch: `dev/<nomor>-<nama>` · Rujukan: [PRD §<bagian>](../../../PRD.md)
+
 ## Tujuan
 <satu-dua kalimat>
 
