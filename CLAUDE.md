@@ -13,9 +13,12 @@
    terakhir di `docs/README.md`. Bila fitur mencakup dua modul, pecah per modul.
    Tiap dokumen diawali `Status: **Draft**` → `Disetujui` (spec disetujui
    pengguna, siap dikerjakan) → `Selesai` (sudah di-merge ke `main`).
-3. **Urutan kerja: konteks → spec → plan → todo → kode.** Spec & plan ditulis
-   (dan disetujui pengguna bila ada keraguan) sebelum menulis kode. Centang
-   `todo.md` selama implementasi.
+3. **Urutan kerja: PRD semua fitur dulu → lalu spec → plan → todo → kode.**
+   Fase 1: tulis `prd.md` tiap fitur (hanya PRD) sampai semua fitur punya PRD.
+   Fase 2: setelah PRD semua fitur selesai, baru tulis `spec.md`, `plan.md`,
+   `todo.md` per fitur dan kerjakan kodenya (spec & plan disetujui pengguna
+   sebelum menulis kode). Centang `todo.md` selama implementasi. Jangan menulis
+   spec/plan/todo atau kode untuk fitur yang PRD-nya belum disetujui.
 4. **Jangan over-engineering.** Bangun yang diminta spec saja, cara paling
    sederhana, pakai komponen/pola yang sudah ada. Dokumen juga singkat.
 5. Selesai: `pnpm check` lolos → merge branch ke `main` → ubah `Status:` dokumen

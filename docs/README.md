@@ -11,6 +11,7 @@ docs/
   PRD/
     01-master-data/ … 11-dashboard/      satu folder per modul (PRD §4.1–4.11)
       NNN-<nama-fitur>/
+        prd.md       kebutuhan fitur: tujuan, peran, alur, aturan bisnis (ditulis dulu)
         konteks.md   kenapa fitur ini ada, kondisi sekarang, batasan
         spec.md      apa yang dibangun + kriteria selesai
         plan.md      bagaimana membangunnya (file yang disentuh, langkah)
@@ -23,7 +24,7 @@ docs/
 - Nomor 3 digit, lanjut dari nomor terakhir. Nama folder kebab-case. Folder fitur ditaruh di folder modulnya di `docs/PRD/`.
 - Salin isi `_template/` untuk fitur baru.
 - `Status:` di tiap dokumen: **Draft** (sedang ditulis) → **Disetujui** (spec disetujui, siap dikerjakan) → **Selesai** (sudah di-merge ke `main`).
-- Urutan kerja: **konteks → spec → plan → todo → kode**. Jangan mulai kode sebelum spec & plan ada.
+- Urutan kerja: **fase 1** tulis `prd.md` semua fitur; **fase 2** (setelah semua PRD selesai) `spec → plan → todo → kode` per fitur. Jangan mulai spec/plan/kode sebelum PRD fitur itu disetujui.
 - Branch mengikuti folder: `dev/<nomor>-<nama>` (mis. `dev/002-modul-pemasok`), di-merge ke `main` setelah `pnpm check` lolos.
 - Singkat saja. Tulis secukupnya untuk fitur itu — jangan over-engineering, baik di dokumen maupun di kode.
 

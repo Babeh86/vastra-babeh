@@ -161,14 +161,19 @@ goods receipt, bon pengambilan, bon simpan).
 estimasi (template perhitungan yang bisa dipakai ulang) · `(+)` Drawing/revisi gambar
 (`DrawingViewer`) · `(+)` ECN sederhana (perubahan BOM → versi baru).
 - *Status*: **Price Request → On Process → Waiting for Approval → Estimated → Done**
-  (Done = sudah jadi SO & diteruskan ke PPIC). Engineering boleh buat request sendiri.
+  (Done = sudah jadi SO & diteruskan ke PPIC). Permintaan bisa dari Sales **atau** dibuat
+  Engineering sendiri. Status akhir yang dipakai: Price Request → On Process → Waiting Approval →
+  Estimated → Quoted.
 - **Estimated Part** (pop-up/halaman): per part ada file gambar.
   - Direct: Material (pilih dari inventory, tampil harga & stok, **peringatan stok kurang**),
     Labor (jumlah orang × jam × tarif), Consumable → **Total 1**.
   - Indirect (% dari Total 1, default dari Settings, bisa diubah): Overhead, Admin,
     Depresiasi, Safety, Maintenance → **Total 2**.
-  - **HPP = Total 1 + Total 2**. `(+)` Margin % → harga jual usulan. Baris bisa
-    ditambah/kurang, semua otomatis.
+  - **HPP = Total 1 + Total 2** (untuk keseluruhan qty job). **Engineering hanya menentukan HPP**:
+    harga jual, qty, min order, delivery time ditentukan **Sales** di quotation (HPP/unit hanya
+    acuan). Baris bisa ditambah/kurang, semua otomatis.
+  - **Analisa gambar**: file gambar/CAD dianalisa menjadi saran material (di prototipe: simulasi);
+    Engineering meninjau dan menyesuaikan sebelum HPP final.
   - Submit → Waiting for Approval → Eng. Manager approve/reject (alasan).
 - Output ke PPIC: **BOQ** (daftar material + qty) + gambar.
 
