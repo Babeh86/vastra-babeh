@@ -13,7 +13,7 @@ lalu mengikuti progresnya sampai barang jadi siap dikirim. Produk yang sering be
 ## Pengguna & peran
 | Peran | Yang dilakukan | Cakupan |
 |---|---|---|
-| PPIC | Semua kerja di modul ini: Order Request, BOM, Library, Routing, MRP, jadwal, Work Order, bon pengambilan, Inventory Control, laporan project. Bekerja langsung, **tanpa approval** | Jakarta (pabrik) |
+| PPIC | Semua kerja di modul ini: Order Request, BOM, Library, Routing, MRP, jadwal, Work Order, bon pengambilan, Inventory Control, laporan project. Bekerja langsung, **tanpa approval atas pekerjaannya sendiri**; PPIC yang menyetujui laporan harian dan bon simpan dari Production | Jakarta (pabrik) |
 | Production | Melihat dan mengerjakan Work Order yang dirilis, menerima bahan (modul 08) | Jakarta |
 | Warehouse | Menyetujui bon pengambilan barang (stok berkurang) dan menerima barang jadi | Jakarta |
 | Purchasing | Menerima Purchase Request hasil MRP (modul 09) | Pusat |
@@ -73,7 +73,7 @@ SO jalur Engineering dikonfirmasi ("Di PPIC")
 - Bon pengambilan yang disetujui Warehouse mengurangi stok dan nilainya (harga Inventory); tidak bisa
   melebihi stok (ditolak).
 - Beban mesin di atas 100% = overload; di bawah sekitar 60% = kurang terpakai.
-- PPIC tidak memerlukan approval; semua perubahan tercatat (siapa, kapan, apa).
+- PPIC tidak memerlukan approval atas pekerjaannya sendiri; PPIC menyetujui laporan harian dan bon simpan dari Production. Semua perubahan tercatat (siapa, kapan, apa).
 - Berlaku hanya di Jakarta.
 
 ## Hubungan dengan modul lain
