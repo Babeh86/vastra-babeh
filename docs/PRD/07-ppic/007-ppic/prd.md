@@ -59,6 +59,8 @@ SO jalur Engineering dikonfirmasi ("Di PPIC")
 - **Bon pengambilan barang**: dibuat PPIC dari kebutuhan material WO; Warehouse menyetujui.
 - **Inventory Control**: set stok minimum per part per cabang; peringatan stok hampir habis dengan
   pintasan ke Purchase Request; pantauan barang jadi (aktual vs target harian).
+- **Biaya overhead pabrik & tautan layar lantai pabrik** (bagian dari Production, diisi/dikelola PPIC):
+  mengisi nominal overhead per bulan, membuat/mencabut tautan layar TV tanpa login. Lihat PRD Production.
 - **Alur per Project**: satu halaman per SO berisi posisi material dan progres tiap tahap, daftar
   WO, kendala; interaktif dan bisa dicetak PDF.
 

@@ -16,10 +16,10 @@ lantai pabrik.
 | Peran | Yang dilakukan | Cakupan |
 |---|---|---|
 | Production | **Satu-satunya yang mencatat progres aktual.** Menerima Work Order dan bahan, mencatat progres per operasi, melapor kendala mesin, menutup laporan harian, membuat bon simpan barang jadi. Operator dan kepala produksi memakai peran dan terminal yang sama | Jakarta (pabrik) |
-| PPIC | Merilis Work Order, menerima laporan progres dan kendala, menyusun ulang jadwal, **menyetujui laporan harian dan bon simpan** | Jakarta |
+| PPIC | Merilis Work Order, menerima laporan progres dan kendala, menyusun ulang jadwal, **menyetujui laporan harian dan bon simpan**, mengisi **biaya overhead pabrik** tiap bulan, mengelola tautan layar lantai pabrik | Jakarta |
 | Warehouse | Menyerahkan bahan sesuai bon pengambilan, **menerima barang jadi** ke gudang | Jakarta |
 | Sales | Menerima kabar "siap dikirim" lewat PPIC (tidak bekerja di modul ini) | Cabang sendiri |
-| Semua peran | Melihat layar lantai pabrik (WIP yang sedang berlangsung) | Hanya baca |
+| Siapa pun dengan tautan layar | Melihat layar lantai pabrik (WIP yang sedang berlangsung) **tanpa login** | Hanya baca |
 | Superadmin | Semua | Semua |
 
 ## Alur
@@ -53,12 +53,21 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
 - **Biaya produksi aktual (lengkap)**: untuk setiap WO dihitung dari catatan aktual — biaya material,
   tenaga kerja, mesin, dan overhead pabrik — lalu dibagi qty baik menjadi biaya per unit. Ditampilkan
   per komponen dan dibandingkan dengan HPP estimasi Engineering (selisih per komponen).
+- **Tarif tenaga kerja per jabatan dan per workstation**: daftar jabatan operator (mis. operator las,
+  operator mesin, helper, finishing) masing-masing punya tarif per jam. Sebuah workstation boleh
+  memberi tarif berbeda untuk jabatan tertentu (mis. las di workstation khusus lebih mahal). Saat
+  mencatat operasi, Production memilih jabatan dan jumlah orang (terisi awal dari routing PPIC).
+- **Biaya overhead pabrik — diisi PPIC tiap bulan**: layar sederhana berisi **daftar komponen overhead
+  standar yang sudah tersedia** (sewa pabrik, listrik & air umum, supervisi produksi, QC, perawatan
+  umum, kebersihan & K3, asuransi, penyusutan bangunan, dan lainnya yang bisa ditambah). PPIC cukup
+  mengisi **nominal bulanan** tiap komponen; basis pembebanannya (per jam mesin, per jam tenaga kerja,
+  atau % dari biaya langsung) sudah terpilih otomatis dan bisa diubah. Sistem langsung menampilkan
+  **tarif overhead per jam** dan contoh pembebanan pada satu WO, supaya hasilnya mudah dicek.
 - **Layar lantai pabrik (andon)**: tampilan layar besar, hanya baca, untuk semua orang melihat WIP yang
   sedang berlangsung — WO aktif per mesin/workstation, progres, status mesin (jalan / berhenti /
-  kendala), target vs aktual hari ini, dan WO yang terhambat. Menyegarkan diri otomatis.
-- **Bon simpan barang jadi**: dibuat Production dari hasil WO yang selesai (qty ≤ qty baik yang belum
-  disimpan). Disetujui PPIC, lalu diterima Warehouse.
-- **Riwayat & catatan**: semua catatan progres, kendala, dan bon tersimpan dengan siapa dan kapan.
+  kendala), target vs aktual hari ini, dan WO yang terhambat. **Dibuka lewat tautan khusus tanpa
+  login** (cocok untuk TV di lantai pabrik) dan **diperbarui secara real time** tanpa menyegarkan
+  halaman. PPIC bisa membuat, mengganti, dan mencabut tautan.
 
 ## Aturan bisnis
 - Production hanya bisa mengerjakan WO berstatus *Released* atau *In Progress*.
@@ -73,18 +82,29 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
   menerima. Sub-assy masuk gudang WIP, produk jadi masuk FG.
 - Production tidak butuh approval untuk mencatat progres dan kendala. Persetujuan PPIC diperlukan untuk
   **laporan harian** dan **bon simpan**.
-- **Biaya produksi aktual** per WO:
-  `material (bon pengambilan × harga Inventory) + tenaga kerja (jam aktual × jumlah operator × tarif/jam)
-  + mesin (jam mesin aktual × tarif/jam mesin dari master) + overhead pabrik (% dari biaya langsung)`.
+- **Biaya produksi aktual** per WO = material + tenaga kerja + mesin + overhead pabrik, dengan:
+  - *material*: bon pengambilan yang disetujui × harga Inventory;
+  - *tenaga kerja*: jam aktual × jumlah orang × tarif jabatan (tarif workstation bila ada, jika tidak
+    tarif dasar jabatan);
+  - *mesin*: jam mesin aktual × tarif per jam mesin dari master;
+  - *overhead*: untuk tiap komponen overhead, tarif per jam (atau persen) × basis aktual WO.
   Biaya barang reject ditanggung barang baik (dibagi qty baik). Tarif mesin dari master sudah memuat
-  depresiasi, perawatan, dan energi, sehingga tidak dihitung dua kali di overhead.
+  depresiasi mesin, perawatan mesin, dan energi mesin, sehingga komponen overhead tidak memuat itu lagi.
+- **Tarif overhead per jam** = nominal bulanan komponen ÷ jam basis normal bulan itu (jam mesin
+  terjadwal atau jam tenaga kerja langsung terjadwal dari master & pengaturan PPIC). Dihitung dari jam
+  normal agar tarif stabil; overhead yang tidak terserap WO tampil terpisah di laporan biaya dan tidak
+  dibebankan ke WO.
+- **Tautan layar lantai pabrik**: berisi kode rahasia, hanya baca, hanya menampilkan data operasional
+  (WO, progres, status mesin) dan **tanpa biaya, harga, atau data customer**. Dapat dicabut atau diganti
+  PPIC kapan saja; tautan lama langsung tidak berlaku.
 - Nilai barang yang masuk gudang WIP/FG = biaya produksi aktual yang sudah terhitung sampai saat itu.
 - Berlaku hanya di Jakarta.
 
 ## Hubungan dengan modul lain
 - **Masuk**: Work Order, routing, jadwal, dan bon pengambilan dari PPIC (007); bahan yang diserahkan
-  Warehouse dan gudang WIP/FG (003); daftar mesin, tarif mesin per jam, dan workstation (002); tarif
-  tenaga kerja dan persentase overhead dari Settings (002).
+  Warehouse dan gudang WIP/FG (003); daftar mesin, tarif mesin per jam, dan workstation (002); daftar
+  jabatan beserta tarif per jam (dan tarif khusus per workstation) serta komponen overhead pabrik dari
+  Master Data & Settings (002), yang diisi PPIC.
 - **Keluar**: progres dan kendala ke PPIC (007); bon simpan ke Warehouse (003) setelah persetujuan PPIC;
   barang jadi yang masuk FG memicu PPIC melapor ke Sales (005); angka produksi, reject, dan layar
   lantai pabrik ke Dashboard (011); **biaya produksi aktual** sebagai nilai barang jadi dan HPP aktual
@@ -96,15 +116,12 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
   dan rework (pada rilis pertama kekurangan bahan ditangani lewat bon pengambilan tambahan dari PPIC).
 
 ## Pertanyaan terbuka
-- **Tarif tenaga kerja per jam**: usul satu tarif standar di Settings (bisa diubah), dipakai untuk semua
-  operator. Atau tarif berbeda per workstation / per jabatan?
-- **Pembebanan overhead pabrik**: usul persentase dari biaya langsung (material + tenaga kerja + mesin),
-  diisi di Settings; hanya komponen overhead dan administrasi, karena depresiasi dan perawatan sudah
-  ada di tarif mesin.
-- **Layar lantai pabrik**: usul dibuka dengan login (semua peran bisa membuka, mode layar penuh untuk TV).
-  Atau perlu tautan khusus tanpa login supaya TV di lantai pabrik tidak perlu masuk akun?
-- **Barang jadi bernilai biaya aktual**: pencatatan stok FG per project (bukan per part master) akan
-  diatur di spec, karena produknya pesanan custom.
+- **Komponen overhead standar**: usul daftar awal — sewa pabrik, listrik & air umum, supervisi produksi,
+  QC, perawatan umum, kebersihan & K3, asuransi, penyusutan bangunan. Ada yang perlu ditambah/dikurangi?
+- **Overhead tidak terserap**: usul tampil sebagai baris tersendiri di laporan biaya dan tidak
+  dibebankan ke WO (bukan ke barang jadi). Setuju?
+- **Barang jadi bernilai biaya aktual**: stok FG dicatat **per project** (bukan per part master) karena
+  produknya custom — detail teknis diatur di spec.
 
 ## Keputusan
 - 2026-10-09: PRD ditulis dari PRD induk §4.8 dan keputusan PPIC (WO per sub-assy, bon pengambilan oleh
@@ -114,6 +131,10 @@ Sepanjang proses, **layar lantai pabrik** menampilkan WO yang sedang berjalan, p
   belum dilacak pada rilis pertama.
 - 2026-10-09: **Nilai barang jadi dihitung lengkap** (material + tenaga kerja + mesin + overhead),
   bukan hanya material.
-- 2026-10-09: **Layar lantai pabrik masuk rilis pertama** agar semua orang bisa melihat WIP yang sedang
-  berlangsung.
+- 2026-10-09: **Layar lantai pabrik masuk rilis pertama**, dibuka lewat **tautan tanpa login**, tampil
+  **real time**, tanpa data biaya/harga/customer; PPIC mengelola tautan.
 - 2026-10-09: Laporan harian terhitung otomatis, ditutup oleh Production, **disetujui PPIC**.
+- 2026-10-09: **Tarif tenaga kerja berbeda per jabatan dan per workstation.**
+- 2026-10-09: **Overhead pabrik diisi PPIC tiap bulan** lewat daftar komponen standar (cukup isi nominal,
+  basis pembebanan terpilih otomatis, tarif per jam langsung terlihat).
+- 2026-10-09: Stok barang jadi dicatat per project (pesanan custom).
