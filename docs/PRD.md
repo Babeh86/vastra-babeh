@@ -85,7 +85,8 @@ Role & Permission · Cabang/Gudang/Lokasi · `(+)` Satuan (UoM) · `(+)` Kategor
 - Target penjualan per bulan (per sales dan total).
 - PPIC: jam kerja/shift, hari kerja/bulan, default scrap %, metode gross (kali/yield),
   safety stock default, allowance %.
-- Accounting: interval reminder jatuh tempo (H-7, H-3, H-0, H+…), default termin.
+- Accounting: interval reminder jatuh tempo (H-7, H-3, H-0, H+…), default termin, rekening bank per
+  cabang, kategori reimbursement + **batas nominal per kategori**.
 - Engineering: default % indirect cost (overhead 10–15, admin 5, depresiasi 2, safety 1–2,
   maintenance 2–5).
 - `(+)` Tema & nama aplikasi per klien (sudah ada: `VITE_THEME`).
