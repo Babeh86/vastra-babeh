@@ -33,15 +33,15 @@ docs/
 | No | Fitur | Status |
 |---|---|---|
 | 001 | [Alur dokumentasi fitur](001-alur-docs/spec.md) | draft |
-| 002 | [Master Data](PRD/01-master-data/002-master-data/spec.md) | draft |
-| 002 | [Settings](PRD/02-settings/002-settings/spec.md) | draft |
-| 003 | [Inventory](PRD/03-inventory/003-inventory/spec.md) | draft |
-| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/spec.md) | draft |
-| 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/spec.md) | draft |
-| 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/spec.md) | draft |
-| 006 | [Engineering](PRD/06-engineering/006-engineering/spec.md) | draft |
+| 002 | [Master Data](PRD/01-master-data/002-master-data/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 002 | [Settings](PRD/02-settings/002-settings/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 003 | [Inventory](PRD/03-inventory/003-inventory/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
+| 006 | [Engineering](PRD/06-engineering/006-engineering/prd.md) | dibangun; PRD draft (perlu perubahan dari 007–011) |
 | 007 | [PPIC](PRD/07-ppic/007-ppic/prd.md) | PRD disetujui |
 | 008 | [Production](PRD/08-production/008-production/prd.md) | PRD disetujui |
 | 009 | [Purchase](PRD/09-purchase/009-purchase/prd.md) | PRD disetujui |
 | 010 | [Accounting](PRD/10-accounting/010-accounting/prd.md) | PRD disetujui |
-| 011 | [Dashboard, Notifikasi & Audit](PRD/11-dashboard/011-dashboard/prd.md) | PRD draft |
+| 011 | [Dashboard, Notifikasi & Audit](PRD/11-dashboard/011-dashboard/prd.md) | PRD disetujui |

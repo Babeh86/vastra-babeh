@@ -1,6 +1,6 @@
 # PRD — 011 Dashboard, Notifikasi & Audit
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 11-dashboard · Rujukan: [PRD induk §4.11–4.12](../../../PRD.md)
 
@@ -65,16 +65,10 @@ Kejadian di modul (approval, stok minimum, jatuh tempo, transfer, kendala) → n
 - Dashboard yang bisa disusun sendiri (drag & drop widget), laporan kustom, kirim laporan terjadwal ke
   email, notifikasi push ke HP/WhatsApp.
 
-## Pertanyaan terbuka
-- **Beranda**: usul dashboard peran **menggantikan** beranda (launchpad) saat ini sebagai halaman pertama
-  setelah login; launchpad tetap bisa dibuka dari menu.
-- **Pengguna dengan beberapa peran**: usul satu dashboard yang menggabungkan kartu dari semua perannya.
-- **Notifikasi email**: usul di prototipe hanya in-app + log "email terkirim" (sesuai PRD induk).
-- **Penyimpanan audit**: usul audit disimpan selamanya; tampilan di dokumen 20 entri terakhir + "lihat
-  semua".
-- **Target penjualan**: usul dibaca dari Settings (per sales dan total per bulan) yang sudah ada.
-
 ## Keputusan
 - 2026-10-09: PRD ditulis dari PRD induk §4.11 (dashboard per peran, rentang bulan/6 bulan/1 tahun,
   dominan grafik garis, semua bisa diklik) dan §4.12 (notifikasi, audit, pencarian global, approval
   inbox).
+- 2026-10-09: Disetujui: dashboard peran menjadi halaman pertama setelah login (launchpad tetap di menu);
+  pengguna multi-peran mendapat satu dashboard gabungan; notifikasi email di prototipe = in-app + log;
+  audit disimpan selamanya (20 entri terakhir + "lihat semua"); target penjualan dari Settings.
