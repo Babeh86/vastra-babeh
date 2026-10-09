@@ -27,8 +27,8 @@ luar:
 |---|---|
 | Kirim email (quotation, PO, reminder, request action) | Tombol membuka `mailto:` berisi penerima dari master data, subjek, isi ringkas. Status dokumen berubah saat tombol ditekan. |
 | PDF (quotation, SJ, PO, invoice, opname, laporan project) | Layout cetak (`PrintSheet`) → "Cetak / Simpan PDF" lewat browser. |
-| Vendor kirim penawaran via link | Halaman **publik tanpa login** di aplikasi yang sama: form harga per item + unggah PDF. |
-| "Baca PDF vendor, buat rangkuman" | Sistem membuat **tabel perbandingan otomatis** dari form yang diisi vendor (termurah per item, total, lead time, termin). Bukan AI membaca PDF. |
+| Vendor kirim penawaran via link | Halaman **publik tanpa login** di aplikasi yang sama: vendor hanya mengunggah PDF quotation. |
+| "Baca PDF vendor, buat rangkuman" | Pembacaan PDF **disimulasikan** (hasil baca ditinjau & dikoreksi Purchasing) → tabel perbandingan + riwayat harga + saran. |
 | Notifikasi email (stok minimum, jatuh tempo, request transfer) | Pusat notifikasi dalam aplikasi + log "email terkirim". |
 | Upload jpg/dwg/xlsx/pdf | Simpan nama, ukuran, tipe; preview hanya gambar. |
 
@@ -319,7 +319,7 @@ komponennya (`BomTree`, `RoutingFlow`, `KanbanBoard`, `Scheduler`, `StateTimelin
 
 ## 8. Di luar cakupan rilis pertama
 Cutplan/nesting, OEE, CRP penuh, jurnal akuntansi & neraca, payroll/HR, multi-mata uang,
-e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF otomatis, aplikasi mobile.
+e-faktur, integrasi email/WhatsApp nyata, pembacaan PDF sungguhan (prototipe: simulasi), aplikasi mobile.
 
 ## 9. Keputusan
 - 2026-10-09: Barang pembelian diterima di gudang peminta (PPIC → pusat, cabang → gudang cabang);

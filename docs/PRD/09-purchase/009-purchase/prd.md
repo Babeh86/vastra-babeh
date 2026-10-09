@@ -1,6 +1,6 @@
 # PRD — 009 Purchase
 
-Status: **Draft**
+Status: **Disetujui**
 
 Modul: 09-purchase · Rujukan: [PRD induk §4.9](../../../PRD.md) · Hulu: [PRD PPIC](../../07-ppic/007-ppic/prd.md) · Hilir: PRD Accounting (10)
 
@@ -119,7 +119,7 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) · Warehouse cabang (kebutuhan cabang
   Warehouse cabang (kebutuhan cabang); part,
   supplier, dan harga dari Master Data (002); harga Inventory dan stok dari Inventory (003).
 - **Keluar**: barang masuk dan reject ke gudang tujuan di Warehouse/Inventory (003); status "PO datang" kembali ke PPIC
-  agar MRP memperhitungkannya (007); tagihan vendor (AP) ke Accounting Jakarta (010); pengeluaran
+  agar MRP memperhitungkannya (007); tagihan vendor (AP) ke Accounting pusat (010); pengeluaran
   pembelian ke Dashboard (011).
 
 ## Di luar cakupan
@@ -127,18 +127,6 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) · Warehouse cabang (kebutuhan cabang
   Vendor 360 (riwayat vendor secara keseluruhan), kontrak/harga tetap berkala, proses pembelian di cabang
   (cabang hanya meminta dan menerima barang),
   kurs mata uang asing.
-
-## Pertanyaan terbuka
-- **Batas selisih harga yang memicu peringatan** saat PO dibandingkan dengan harga Inventory dan riwayat:
-  usul 5%, dapat diubah di Settings.
-- **Satu PO per vendor** bila item dibagi ke beberapa vendor: usul ya (otomatis dipisah).
-- **Close dengan kekurangan**: usul boleh dengan alasan, AP dihitung dari qty yang diterima.
-- **Kriteria saran perbandingan**: usul dua saran saja — termurah secara total dan tercepat — tanpa
-  skor gabungan.
-- **Siapa di cabang yang boleh membuat permintaan pembelian**: usul Warehouse cabang (dan Superadmin);
-  Sales cabang meminta lewat Warehouse cabangnya.
-- **PDF quotation yang tidak terbaca**: usul Purchasing mengisi harga secara manual dengan PDF tampil
-  berdampingan.
 
 ## Keputusan
 - 2026-10-09: PRD ditulis dari PRD induk §4.9 dan keputusan sebelumnya: semua pembelian lewat pusat,
@@ -152,3 +140,7 @@ Kebutuhan masuk: PPIC (MRP / stok minimum) · Warehouse cabang (kebutuhan cabang
   "barang dari supplier hanya masuk di Jakarta, cabang lewat transfer".
 - 2026-10-09: **Riwayat harga** sebelumnya per part ditampilkan untuk perbandingan.
 - 2026-10-09: Tautan vendor default 7 hari, bisa diperpanjang Purchasing.
+- 2026-10-09: Enam usul disetujui: peringatan selisih harga 5% (bisa diubah di Settings); PO otomatis
+  dipisah per vendor; Close dengan kekurangan boleh dengan alasan (AP dari qty diterima); dua saran
+  perbandingan (termurah total, tercepat); permintaan cabang dibuat Warehouse cabang (Sales lewat
+  Warehouse cabangnya); PDF tak terbaca diisi manual oleh Purchasing.
