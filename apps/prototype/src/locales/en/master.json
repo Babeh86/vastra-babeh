@@ -7,6 +7,9 @@
     "importPick": "Choose a CSV file (first row = column names)",
     "importEmpty": "The file is empty or unreadable.",
     "importResult": "{{ok}} rows imported, {{failed}} failed",
+    "importPartial": "{{failed}} row(s) failed — the rest were imported. Fix the rows below and re-import.",
+    "importRow": "Row {{row}}",
+    "close": "Close",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "daysSuffix": "days",
@@ -17,7 +20,12 @@
     "actions": { "menu": "Actions", "edit": "Edit", "delete": "Delete" },
     "empty": { "description": "No data yet. Add the first one or import from CSV." },
     "delete": { "title": "Delete this record?", "description": "{{name}} will be permanently deleted." },
-    "toast": { "created": "Record added", "updated": "Changes saved", "deleted": "Record deleted" }
+    "toast": { "created": "Record added", "updated": "Changes saved", "deleted": "Record deleted", "deactivated": "Record deactivated" },
+    "inUse": {
+      "title": "Record is in use",
+      "description": "{{name}} is used by other documents and cannot be deleted. Deactivate it instead?",
+      "deactivate": "Deactivate"
+    }
   },
   "errors": { "required": "Required", "emailInvalid": "Invalid email", "numberInvalid": "Invalid number" },
   "parts": {
@@ -28,11 +36,24 @@
     "importUnknownCategory": "Unknown category {{code}}",
     "importUnknownUom": "Unknown unit {{code}}",
     "avgPriceHint": "average price is computed from stock movements",
+    "marginWarning": "Margin is at or below 0 — update the sell price manually.",
     "empty": { "title": "No parts yet" },
-    "columns": { "code": "Code", "name": "Name", "uom": "Unit", "avgPrice": "Average price", "sellPrice": "Sell price", "leadTime": "Lead time" },
+    "columns": { "code": "Code", "name": "Name", "uom": "Unit", "avgPrice": "Average price", "sellPrice": "Sell price", "margin": "Margin", "leadTime": "Lead time" },
     "fields": {
       "code": "Part code", "name": "Part name", "category": "Category", "uom": "Unit", "material": "Material", "mainSupplier": "Main supplier",
       "lastBuyPrice": "Last purchase price", "avgPrice": "Average price", "sellPrice": "Sell price", "leadTimeDays": "Lead time", "minQty": "Minimum qty per branch"
+    },
+    "priceHistory": {
+      "title": "Purchase price history",
+      "date": "Date", "vendor": "Vendor", "po": "PO", "qty": "Qty", "price": "Unit price",
+      "min": "Lowest", "max": "Highest", "avg12m": "12-month average",
+      "none": "No purchase history", "noneHint": "Past purchases of this part will appear here."
+    },
+    "reservations": {
+      "title": "Reserved stock",
+      "project": "Project / SO", "qty": "Qty", "at": "Reserved at",
+      "total": "Total reserved",
+      "none": "No reservations", "noneHint": "Stock reserved by PPIC for a project appears here."
     }
   },
   "services": {
@@ -74,6 +95,22 @@
     "columns": { "capacity": "Capacity" },
     "fields": { "type": "Type", "branch": "Branch (production)", "hoursPerDay": "Hours per day", "workDaysPerMonth": "Work days per month", "oeePct": "OEE", "hourlyRate": "Hourly rate" }
   },
+  "positions": {
+    "title": "Operator Positions",
+    "new": "New position",
+    "edit": "Edit position",
+    "empty": { "title": "No positions yet" },
+    "overrideCount": "{{count}} override(s)",
+    "columns": { "workstationRates": "Workstation rates" },
+    "fields": { "hourlyRate": "Hourly rate" },
+    "workstation": {
+      "title": "Workstation-specific rates",
+      "hint": "A workstation may pay a different hourly rate for this position; it overrides the base rate.",
+      "machine": "Workstation",
+      "add": "Add workstation rate",
+      "remove": "Remove workstation rate"
+    }
+  },
   "branches": {
     "title": "Branches & Locations",
     "new": "New branch",
@@ -105,7 +142,7 @@
     "columns": { "permissions": "Permissions" },
     "domains": {
       "dashboard": "Dashboard", "master": "Master data", "settings": "Settings", "sales": "Sales", "purchase": "Purchase", "engineering": "Engineering",
-      "ppic": "PPIC", "production": "Production", "warehouse": "Warehouse", "inventory": "Inventory", "accounting": "Accounting", "mfg": "Manufacturing (template)"
+      "ppic": "PPIC", "production": "Production", "warehouse": "Warehouse", "inventory": "Inventory", "accounting": "Accounting", "finance": "Financial values"
     }
   },
   "references": {

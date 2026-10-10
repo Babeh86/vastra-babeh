@@ -18,9 +18,9 @@ export const PERMISSION_CATALOG: Record<string, string[]> = {
   production: rw("production", ["progress", "issue", "storage"]),
   warehouse: rw("warehouse", ["movement", "transfer", "opname", "receipt"]),
   inventory: ["inventory.stock.read"],
-  accounting: [...rw("accounting", ["invoice", "payable", "payment", "reimbursement", "report"]), "reimbursement.claim.write"],
-  // Modul manufaktur bawaan template — dipertahankan sampai diganti PPIC/Production (007/008).
-  mfg: ["mfg.workorder.read", "mfg.operation.write", "mfg.quality.write"],
+  accounting: [...rw("accounting", ["invoice", "payable", "payment", "reimbursement", "report"]), "accounting.invoice.read_all", "reimbursement.claim.write"],
+  // Nilai uang (harga, HPP, omzet). PPIC & Production tidak memegangnya (PRD 008).
+  finance: ["finance.value.read"],
 };
 
 export const permissionGroups = () => Object.entries(PERMISSION_CATALOG).map(([domain, codes]) => ({ domain, codes }));
@@ -34,14 +34,39 @@ const common = [...masterRead, "dashboard.read", "reimbursement.claim.write", "i
 /** Peran bawaan (PRD §3). Kode eksplisit, bukan wildcard, supaya cocok dengan checkbox editor. */
 export const BUILT_IN_ROLES: { code: string; name: string; permissions: string[] }[] = [
   { code: "superadmin", name: "Superadmin", permissions: ["*"] },
-  { code: "sales", name: "Sales", permissions: [...common, ...domainCodes("sales").filter((c) => !c.endsWith(".approve"))] },
-  { code: "salesmgr", name: "Sales Manager", permissions: [...common, ...domainCodes("sales")] },
-  { code: "purchasing", name: "Purchasing", permissions: [...common, "master.part.write", "master.supplier.write", ...domainCodes("purchase").filter((c) => !c.endsWith(".approve"))] },
-  { code: "purchmgr", name: "Purchasing Manager", permissions: [...common, "master.part.write", "master.supplier.write", ...domainCodes("purchase")] },
-  { code: "engineering", name: "Engineering", permissions: [...common, ...domainCodes("engineering").filter((c) => !c.endsWith(".approve"))] },
-  { code: "engmgr", name: "Engineering Manager", permissions: [...common, ...domainCodes("engineering")] },
-  { code: "ppic", name: "PPIC", permissions: [...common, ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), "mfg.workorder.read"] },
-  { code: "production", name: "Production", permissions: [...common, ...domainCodes("production"), "ppic.workorder.read", "mfg.workorder.read", "mfg.operation.write", "mfg.quality.write"] },
-  { code: "warehouse", name: "Warehouse", permissions: [...common, ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read", "sales.return.read"] },
-  { code: "accounting", name: "Accounting", permissions: [...common, ...domainCodes("accounting"), "sales.order.read", "sales.delivery.read", "sales.return.read"] },
+  { code: "sales", name: "Sales", permissions: [...common, "finance.value.read", ...domainCodes("sales").filter((c) => !c.endsWith(".approve"))] },
+  { code: "salesmgr", name: "Sales Manager", permissions: [...common, "finance.value.read", ...domainCodes("sales")] },
+  { code: "purchasing", name: "Purchasing", permissions: [...common, "finance.value.read", "master.part.write", "master.supplier.write", ...domainCodes("purchase").filter((c) => !c.endsWith(".approve"))] },
+  { code: "purchmgr", name: "Purchasing Manager", permissions: [...common, "finance.value.read", "master.part.write", "master.supplier.write", ...domainCodes("purchase")] },
+  { code: "engineering", name: "Engineering", permissions: [...common, "finance.value.read", ...domainCodes("engineering").filter((c) => !c.endsWith(".approve"))] },
+  { code: "engmgr", name: "Engineering Manager", permissions: [...common, "finance.value.read", ...domainCodes("engineering")] },
+  // PPIC & Production: tanpa `finance.value.read` — nilai uang disembunyikan di lantai pabrik.
+  { code: "ppic", name: "PPIC", permissions: [...common, ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), ...domainCodes("inventory"), ...domainCodes("purchase", "read"), "production.progress.read"] },
+  { code: "production", name: "Production", permissions: [...common, ...domainCodes("production"), "ppic.workorder.read"] },
+  { code: "warehouse", name: "Warehouse", permissions: [...common, "finance.value.read", ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read", "sales.return.read"] },
+  // Accounting per cabang: AR cabangnya + AP (AP dikelola pusat, tapi perannya sama).
+  { code: "accounting", name: "Accounting", permissions: [...common, "finance.value.read", ...domainCodes("accounting").filter((c) => c !== "accounting.invoice.read_all"), "sales.order.read", "sales.delivery.read", "sales.return.read"] },
+  // Accounting pusat (Jakarta): = Accounting cabang + AR semua cabang + AP seluruh perusahaan.
+  { code: "accounting_center", name: "Accounting Pusat", permissions: [...common, "finance.value.read", ...domainCodes("accounting"), "sales.order.read", "sales.delivery.read", "sales.return.read"] },
 ];
+
+/**
+ * Atasan reimbursement per peran (PRD 002 keputusan 010). Manager modul menyetujui anak buahnya;
+ * peran tanpa manager (Sales, Warehouse, Accounting, …) disetujui Superadmin.
+ */
+export const REIMBURSEMENT_APPROVER: Record<string, string> = {
+  sales: "salesmgr",
+  salesmgr: "superadmin",
+  purchasing: "purchmgr",
+  purchmgr: "superadmin",
+  engineering: "engmgr",
+  engmgr: "superadmin",
+  ppic: "superadmin",
+  production: "superadmin",
+  warehouse: "superadmin",
+  accounting: "superadmin",
+  superadmin: "superadmin",
+};
+
+/** Peran yang menyetujui reimbursement untuk peran tertentu (default: superadmin). */
+export const approverFor = (roleCode: string): string => REIMBURSEMENT_APPROVER[roleCode] ?? "superadmin";

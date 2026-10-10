@@ -1,0 +1,109 @@
+{
+  "columns": {
+    "number": "Nomor",
+    "origin": "Asal",
+    "destination": "Kirim ke",
+    "neededBy": "Dibutuhkan",
+    "items": "Item",
+    "status": "Status",
+    "quotes": "Penawaran",
+    "vendor": "Vendor",
+    "total": "Total",
+    "expected": "Perkiraan",
+    "code": "Kode",
+    "part": "Part",
+    "qty": "Qty",
+    "price": "Harga satuan"
+  },
+  "filter": {
+    "allStatuses": "Semua status"
+  },
+  "origin": {
+    "ppic": "PPIC (MRP)",
+    "branch": "Permintaan cabang",
+    "manual": "Manual"
+  },
+  "requestStatus": {
+    "waiting": "Menunggu request",
+    "on_process": "Diproses",
+    "negotiation": "Negosiasi",
+    "done": "Selesai"
+  },
+  "poStatus": {
+    "created": "Dibuat",
+    "waiting_approval": "Menunggu approval",
+    "approved": "Disetujui",
+    "sent": "Dikirim ke vendor",
+    "partial": "Terima sebagian",
+    "received": "Diterima penuh",
+    "closed": "Ditutup"
+  },
+  "receiptStatus": {
+    "all": "Diterima penuh",
+    "partial": "Sebagian"
+  },
+  "cards": {
+    "openRequests": "Request terbuka",
+    "pendingApproval": "Menunggu approval",
+    "openPo": "PO terbuka",
+    "overdue": "Terlambat"
+  },
+  "requests": {
+    "title": "Purchase Request",
+    "search": "Cari nomor, asal…",
+    "empty": "Belum ada purchase request",
+    "emptyHint": "Request dari PPIC atau cabang muncul di sini."
+  },
+  "detail": {
+    "notFound": "Request tidak ditemukan",
+    "back": "Kembali",
+    "origin": "Asal",
+    "destination": "Kirim ke",
+    "neededBy": "Dibutuhkan"
+  },
+  "compare": {
+    "title": "Perbandingan vendor",
+    "vendor": "Vendor",
+    "unitPrice": "Harga satuan",
+    "total": "Total",
+    "leadTime": "Lead time",
+    "term": "Termin",
+    "days": "{{count}} hari",
+    "cheapest": "Termurah",
+    "fastest": "Tercepat",
+    "suggestion": "Saran: {{vendor}}",
+    "none": "Belum ada penawaran — vendor hanya melampirkan PDF quotation lewat tautan."
+  },
+  "history": {
+    "title": "Riwayat harga",
+    "date": "Tanggal",
+    "vendor": "Vendor",
+    "po": "PO",
+    "qty": "Qty",
+    "price": "Harga satuan",
+    "none": "Belum ada riwayat harga",
+    "noneHint": "Pembelian part ini sebelumnya akan tampil di sini."
+  },
+  "orders": {
+    "title": "Purchase Order",
+    "search": "Cari nomor, vendor…",
+    "approve": "Setujui",
+    "approved": "PO disetujui",
+    "empty": "Belum ada purchase order",
+    "emptyHint": "PO yang dibuat dari request muncul di sini."
+  },
+  "receipts": {
+    "title": "Goods Receipt",
+    "search": "Cari GR, PO…",
+    "po": "PO",
+    "receivedAt": "Diterima",
+    "items": "Item",
+    "empty": "Belum ada goods receipt",
+    "emptyHint": "Warehouse mencatat penerimaan di sini untuk tiap PO.",
+    "cards": {
+      "total": "Penerimaan",
+      "partial": "Sebagian",
+      "all": "Lengkap"
+    }
+  }
+}

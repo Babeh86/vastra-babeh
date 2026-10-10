@@ -1,6 +1,6 @@
 /** /master/parts dan /master/services. Part merujuk uom/kategori/material/supplier/cabang. */
 import { faker } from "@faker-js/faker/locale/id_ID";
-import { createCollection, type Say } from "@ozwals/mock-server";
+import { createCollection, http, notFound, ok, requireAuth, say, type Say } from "@ozwals/mock-server";
 import { crudHandlers, decimalField, required, uniqueCode, type FieldErrors } from "./crud";
 import { categories, materials, uoms } from "./references.mock";
 import { branches } from "./branches.mock";
@@ -119,6 +119,32 @@ export function partHandlers(base: string) {
         return { ...body, avgPrice: current?.avgPrice ?? body.lastBuyPrice ?? "0" };
       },
     }),
+
+    /**
+     * Riwayat harga beli part (PRD 002 dari 009). Di prototipe dibangkitkan deterministik dari
+     * harga beli terakhir part + daftar supplier; saat modul 009 ada, isinya diganti dari PO
+     * yang sudah diterima tanpa mengubah bentuk respons.
+     */
+    http.get(`${base}/master/parts/:id/price-history`, ({ request, params }) => {
+      const g = requireAuth(request, "master.part.read");
+      if (g.response) return g.response;
+      const part = parts.find(String(params.id));
+      if (!part) return notFound(say(request)("Part tidak ditemukan.", "Part not found."));
+      return ok(buildPriceHistory(part));
+    }),
+
+    /**
+     * Stok tercadang per project (PRD 002 dari 007). Kosong sampai reservasi PPIC mengisinya;
+     * bentuk respons sudah siap dipakai.
+     */
+    http.get(`${base}/master/parts/:id/reservations`, ({ request, params }) => {
+      const g = requireAuth(request, "master.part.read");
+      if (g.response) return g.response;
+      const part = parts.find(String(params.id));
+      if (!part) return notFound(say(request)("Part tidak ditemukan.", "Part not found."));
+      return ok(buildReservations(part));
+    }),
+
     ...crudHandlers<ServiceRow>({
       url: `${base}/master/services`,
       collection: services,
@@ -132,4 +158,44 @@ export function partHandlers(base: string) {
       },
     }),
   ];
+}
+
+/** Riwayat harga beli deterministik per part (seed dari kode part). */
+function buildPriceHistory(part: PartRow) {
+  faker.seed(part.code.split("").reduce((n, c) => n + c.charCodeAt(0), 0));
+  const supList = suppliers.all().filter((s) => s.status === "aktif");
+  const base = Number(part.lastBuyPrice) || 50_000;
+  const items = Array.from({ length: 5 }, (_, i) => {
+    const sup = supList[(part.code.length + i) % supList.length]!;
+    const daysAgo = (i + 1) * 38;
+    const drift = faker.number.float({ min: 0.9, max: 1.08, fractionDigits: 2 });
+    return {
+      date: new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10),
+      vendorName: sup.name,
+      poNumber: `PO/2026/${String(5 + i).padStart(2, "0")}/${String(40 + i).padStart(4, "0")}`,
+      unitPrice: String(Math.round((base * drift) / 1000) * 1000),
+      qty: String(20 + i * 10),
+    };
+  });
+  const prices = items.map((i) => Number(i.unitPrice));
+  return {
+    items,
+    min: String(Math.min(...prices)),
+    max: String(Math.max(...prices)),
+    avg12m: String(Math.round(prices.reduce((n, p) => n + p, 0) / prices.length)),
+  };
+}
+
+/** Reservasi stok per project — deterministik; sebagian part punya cadangan, sebagian kosong. */
+function buildReservations(part: PartRow) {
+  const has = part.code.split("").reduce((n, c) => n + c.charCodeAt(0), 0) % 3 === 0;
+  if (!has) return { items: [], totalReserved: "0" };
+  faker.seed(part.code.length * 977);
+  const count = faker.number.int({ min: 1, max: 3 });
+  const items = Array.from({ length: count }, (_, i) => ({
+    projectNumber: `SO/2026/10/${String(70 + i).padStart(4, "0")}`,
+    qty: String(faker.number.int({ min: 2, max: 30 })),
+    reservedAt: new Date(Date.now() - (i + 1) * 5 * 86_400_000).toISOString(),
+  }));
+  return { items, totalReserved: String(items.reduce((n, x) => n + Number(x.qty), 0)) };
 }

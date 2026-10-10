@@ -1,6 +1,6 @@
 # Spec — 002 Master Data
 
-Status: **Draft**
+Status: **Selesai** (10 Okt 2026)
 
 Branch: `dev/002-master-data` · Rujukan: [PRD §3, §4.1](../../../PRD.md)
 

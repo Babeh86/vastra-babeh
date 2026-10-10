@@ -1,0 +1,106 @@
+{
+  "columns": {
+    "number": "Nomor",
+    "customer": "Pelanggan",
+    "vendor": "Vendor",
+    "branch": "Cabang",
+    "po": "PO",
+    "due": "Jatuh tempo",
+    "total": "Total",
+    "outstanding": "Sisa",
+    "aging": "Umur piutang",
+    "status": "Status"
+  },
+  "filter": {
+    "allStatuses": "Semua status"
+  },
+  "invoiceStatus": {
+    "draft": "Draft",
+    "sent": "Terkirim",
+    "partial": "Dibayar sebagian",
+    "paid": "Lunas",
+    "overdue": "Jatuh tempo",
+    "void": "Void"
+  },
+  "payableStatus": {
+    "draft": "Draft",
+    "posted": "Diposting",
+    "partial": "Dibayar sebagian",
+    "paid": "Lunas",
+    "overdue": "Jatuh tempo",
+    "void": "Void"
+  },
+  "reimbStatus": {
+    "submitted": "Diajukan",
+    "approved": "Disetujui",
+    "paid": "Dibayar",
+    "rejected": "Ditolak"
+  },
+  "aging": {
+    "current": "Belum jatuh tempo",
+    "d1_30": "1–30 hari",
+    "d31_60": "31–60 hari",
+    "d61_90": "61–90 hari",
+    "d90": "> 90 hari"
+  },
+  "cards": {
+    "arTotal": "Piutang (AR)",
+    "overdueAr": "AR jatuh tempo",
+    "cashIn": "Masuk bulan ini",
+    "apTotal": "Hutang (AP)",
+    "overdueAp": "AP jatuh tempo",
+    "cashOut": "Keluar bulan ini"
+  },
+  "invoice": {
+    "dp": "Uang muka"
+  },
+  "ar": {
+    "title": "Piutang (AR)",
+    "search": "Cari invoice, pelanggan…",
+    "empty": "Belum ada invoice",
+    "emptyHint": "Invoice muncul otomatis saat surat jalan diterima."
+  },
+  "ap": {
+    "title": "Hutang (AP)",
+    "search": "Cari tagihan, vendor…",
+    "empty": "Belum ada tagihan vendor",
+    "emptyHint": "Tagihan vendor muncul saat PO ditutup."
+  },
+  "reimb": {
+    "title": "Reimbursement",
+    "search": "Cari nomor, karyawan…",
+    "employee": "Karyawan",
+    "date": "Diajukan",
+    "amount": "Nominal",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "pay": "Bayar",
+    "approved": "Reimbursement disetujui",
+    "rejected": "Reimbursement ditolak",
+    "paid": "Reimbursement dibayar",
+    "empty": "Belum ada reimbursement",
+    "emptyHint": "Ajuan karyawan muncul di sini untuk approval dan pembayaran.",
+    "cards": {
+      "submitted": "Diajukan",
+      "approved": "Disetujui",
+      "paid": "Dibayar"
+    }
+  },
+  "report": {
+    "title": "Laporan Besar",
+    "period": "Periode",
+    "periods": {
+      "ytd": "Tahun berjalan",
+      "6m": "6 bulan",
+      "12m": "12 bulan"
+    },
+    "trend": "Tren arus kas & laba",
+    "month": "Bulan",
+    "cashIn": "Uang masuk",
+    "cashOut": "Uang keluar",
+    "sales": "Penjualan",
+    "profit": "Laba",
+    "empty": "Belum ada data",
+    "emptyHint": "Angka muncul setelah ada invoice dan pembayaran."
+  }
+}

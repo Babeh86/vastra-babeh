@@ -1,0 +1,91 @@
+{
+  "columns": {
+    "number": "Number",
+    "subAssembly": "Sub-assembly",
+    "progress": "Progress",
+    "reject": "Reject",
+    "due": "Due date",
+    "status": "Status"
+  },
+  "woStatus": {
+    "released": "Released",
+    "in_progress": "In progress",
+    "done": "Done"
+  },
+  "opStatus": {
+    "pending": "Pending",
+    "running": "Running",
+    "paused": "Paused",
+    "done": "Done"
+  },
+  "machineState": {
+    "running": "Running",
+    "idle": "Idle",
+    "down": "Stopped"
+  },
+  "wo": {
+    "title": "My Work Orders",
+    "search": "Search work order, sub-assembly…",
+    "empty": "No work orders",
+    "emptyHint": "Released work orders from PPIC appear here.",
+    "cards": {
+      "running": "Machines running",
+      "stopped": "Machines stopped",
+      "target": "Target today",
+      "actual": "Produced today"
+    }
+  },
+  "detail": {
+    "notFound": "Work order not found",
+    "back": "Back",
+    "order": "Order request",
+    "subAssembly": "Sub-assembly",
+    "customer": "Customer",
+    "qtyTarget": "Target qty",
+    "due": "Due date",
+    "seq": "Op",
+    "operation": "Operation",
+    "qtyIn": "In",
+    "qtyGood": "Good",
+    "qtyReject": "Reject",
+    "start": "Start",
+    "pause": "Pause",
+    "finish": "Finish",
+    "startDone": "Operation started",
+    "pauseDone": "Operation paused",
+    "finishDone": "Operation finished",
+    "finishTitle": "Finish {{name}}",
+    "pauseTitle": "Pause {{name}}",
+    "pauseHint": "Record a short reason; PPIC sees the WO as blocked.",
+    "pauseDefault": "Paused by operator",
+    "rejectReason": "Reject reason"
+  },
+  "machine": {
+    "title": "Machine Status",
+    "name": "Machine / workstation",
+    "state": "State",
+    "work": "Current work",
+    "reason": "Reason",
+    "since": "Since",
+    "report": "Report issue",
+    "resume": "Resume",
+    "reportTitle": "Report issue — {{name}}",
+    "reasonPlaceholder": "Machine breakdown, waiting for material…",
+    "reported": "Machine issue recorded",
+    "resumed": "Machine resumed",
+    "empty": "No machines",
+    "emptyHint": "Machine status appears once work orders run.",
+    "cards": {
+      "running": "Running",
+      "idle": "Idle",
+      "down": "Stopped"
+    }
+  },
+  "andon": {
+    "title": "Shop Floor Board",
+    "running": "Work orders running",
+    "machines": "Machines running",
+    "stopped": "Machines stopped",
+    "empty": "No work order running"
+  }
+}

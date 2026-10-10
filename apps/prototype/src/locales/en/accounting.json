@@ -1,0 +1,106 @@
+{
+  "columns": {
+    "number": "Number",
+    "customer": "Customer",
+    "vendor": "Vendor",
+    "branch": "Branch",
+    "po": "PO",
+    "due": "Due date",
+    "total": "Total",
+    "outstanding": "Outstanding",
+    "aging": "Aging",
+    "status": "Status"
+  },
+  "filter": {
+    "allStatuses": "All statuses"
+  },
+  "invoiceStatus": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "partial": "Partially paid",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "void": "Void"
+  },
+  "payableStatus": {
+    "draft": "Draft",
+    "posted": "Posted",
+    "partial": "Partially paid",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "void": "Void"
+  },
+  "reimbStatus": {
+    "submitted": "Submitted",
+    "approved": "Approved",
+    "paid": "Paid",
+    "rejected": "Rejected"
+  },
+  "aging": {
+    "current": "Not due",
+    "d1_30": "1–30 days",
+    "d31_60": "31–60 days",
+    "d61_90": "61–90 days",
+    "d90": "> 90 days"
+  },
+  "cards": {
+    "arTotal": "AR outstanding",
+    "overdueAr": "Overdue AR",
+    "cashIn": "Received this month",
+    "apTotal": "AP outstanding",
+    "overdueAp": "Overdue AP",
+    "cashOut": "Paid this month"
+  },
+  "invoice": {
+    "dp": "Down payment"
+  },
+  "ar": {
+    "title": "Receivables (AR)",
+    "search": "Search invoice, customer…",
+    "empty": "No invoices",
+    "emptyHint": "Invoices appear automatically when a delivery note is received."
+  },
+  "ap": {
+    "title": "Payables (AP)",
+    "search": "Search bill, vendor…",
+    "empty": "No vendor bills",
+    "emptyHint": "Vendor bills appear when a purchase order is closed."
+  },
+  "reimb": {
+    "title": "Reimbursement",
+    "search": "Search number, employee…",
+    "employee": "Employee",
+    "date": "Submitted",
+    "amount": "Amount",
+    "approve": "Approve",
+    "reject": "Reject",
+    "pay": "Pay",
+    "approved": "Reimbursement approved",
+    "rejected": "Reimbursement rejected",
+    "paid": "Reimbursement paid",
+    "empty": "No reimbursements",
+    "emptyHint": "Employee claims appear here for approval and payment.",
+    "cards": {
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "paid": "Paid"
+    }
+  },
+  "report": {
+    "title": "Financial Report",
+    "period": "Period",
+    "periods": {
+      "ytd": "Year to date",
+      "6m": "6 months",
+      "12m": "12 months"
+    },
+    "trend": "Cash flow & profit trend",
+    "month": "Month",
+    "cashIn": "Cash in",
+    "cashOut": "Cash out",
+    "sales": "Sales",
+    "profit": "Profit",
+    "empty": "No data",
+    "emptyHint": "Figures appear once there are invoices and payments."
+  }
+}

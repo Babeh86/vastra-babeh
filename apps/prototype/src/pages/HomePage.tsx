@@ -19,7 +19,7 @@ export function HomePage() {
     () =>
       filterNavGroups(navGroups, user?.permissions)
         .flatMap((g) => g.sections)
-        .filter((s) => s.path && s.path !== "/")
+        .filter((s) => s.path && s.path !== "/" && s.path !== "/home")
         .map((s) => ({ key: s.id, to: s.path!, label: t(s.label), icon: navIcon(s.icon) })),
     [user?.permissions, t],
   );

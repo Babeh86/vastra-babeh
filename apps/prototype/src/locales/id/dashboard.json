@@ -1,0 +1,95 @@
+{
+  "title": "Selamat datang, {{name}}",
+  "emptyKpis": "Belum ada angka dashboard untuk peranmu.",
+  "series": {
+    "sales": "Penjualan per bulan",
+    "cash": "Uang masuk per bulan",
+    "production": "Hasil produksi per bulan"
+  },
+  "kpi": {
+    "salesMonth": "Penjualan bulan ini",
+    "salesTargetPct": "Dari target bulanan",
+    "quotationOpen": "Quotation terbuka",
+    "deliveryLate": "Pengiriman terlambat",
+    "poPending": "PO menunggu approval",
+    "poLate": "PO terlambat",
+    "woRunning": "Work order berjalan",
+    "machineDown": "Mesin berhenti",
+    "stockValue": "Nilai stok",
+    "belowMin": "Item di bawah minimum",
+    "arOutstanding": "Piutang (AR)",
+    "overdueAr": "AR jatuh tempo",
+    "apOutstanding": "Hutang (AP)"
+  },
+  "notifications": {
+    "title": "Notifikasi & Approval",
+    "queue": "Notifikasi",
+    "approvals": "Kotak approval",
+    "markAll": "Tandai semua dibaca",
+    "allRead": "Semua notifikasi ditandai dibaca",
+    "empty": "Belum ada notifikasi",
+    "emptyHint": "Kejadian dari semua modul muncul di sini.",
+    "cards": {
+      "unread": "Belum dibaca",
+      "approvals": "Menunggu approval",
+      "stockMin": "Di bawah minimum",
+      "due": "Segera jatuh tempo"
+    }
+  },
+  "notice": {
+    "kind": "Jenis",
+    "ref": "Referensi",
+    "at": "Waktu",
+    "state": "Status",
+    "read": "Dibaca",
+    "unread": "Belum dibaca"
+  },
+  "kind": {
+    "approval": "Approval",
+    "stock_min": "Stok minimum",
+    "due_soon": "Segera jatuh tempo",
+    "transfer": "Transfer",
+    "machine_down": "Mesin berhenti",
+    "po_late": "PO terlambat"
+  },
+  "approval": {
+    "kind": "Jenis",
+    "doc": "Dokumen",
+    "requester": "Pengaju",
+    "amount": "Nominal"
+  },
+  "approvalKind": {
+    "purchase_order": "Purchase order",
+    "estimate": "Estimasi",
+    "reimbursement": "Reimbursement",
+    "discount": "Diskon"
+  },
+  "approvals": {
+    "empty": "Tidak ada yang menunggu",
+    "emptyHint": "Approval untukmu muncul di sini."
+  },
+  "audit": {
+    "title": "Audit Trail",
+    "search": "Cari dokumen, pelaku…",
+    "at": "Waktu",
+    "actor": "Oleh",
+    "action": "Aksi",
+    "document": "Dokumen",
+    "from": "Dari",
+    "to": "Ke",
+    "empty": "Belum ada entri audit",
+    "emptyHint": "Setiap perubahan tercatat di sini dan tidak bisa dihapus.",
+    "cards": {
+      "entries": "Entri"
+    }
+  },
+  "auditAction": {
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "create": "Buat",
+    "start": "Mulai",
+    "submit": "Ajukan",
+    "revise": "Revisi",
+    "pay": "Bayar"
+  }
+}

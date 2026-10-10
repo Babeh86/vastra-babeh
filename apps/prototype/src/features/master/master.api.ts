@@ -10,6 +10,7 @@
  *   /master/users        User        · password hanya dikirim, tidak pernah dibaca
  *   /master/roles        Role        · permissions[]; role bawaan tidak bisa dihapus
  *   /master/references/{uom|categories|materials}  Reference · code + name
+ *   /master/positions    Position    · jabatan operator + tarif/jam (dipakai Engineering & Production)
  *   GET /master/permissions  → PermissionGroup[]  (katalog izin untuk editor role)
  *   GET /master/me           → Me  (cabang & peran user yang masuk)
  *
@@ -37,6 +38,27 @@ export const referenceQueries = {
   categories: crudQueries("master-categories", referenceApis.categories),
   materials: crudQueries("master-materials", referenceApis.materials),
 };
+
+// ── Jabatan operator (+ tarif per jam) ──────────────────────────────────────
+/** Tarif khusus untuk satu workstation (menimpa tarif dasar jabatan). */
+export type PositionWorkstationRate = { machineId: string; hourlyRate: string };
+type RawPosition = Base & { code: string; name: string; hourlyRate: string; workstationRates?: PositionWorkstationRate[] };
+export type Position = Omit<RawPosition, "hourlyRate"> & { hourlyRate: Decimal; workstationRates: PositionWorkstationRate[] };
+export type PositionBody = Omit<RawPosition, "id" | "createdAt">;
+export const positionApi = crudApi<RawPosition, Position, PositionBody>("/master/positions", (r) => ({ ...r, hourlyRate: toDecimal(r.hourlyRate), workstationRates: r.workstationRates ?? [] }));
+export const positionQueries = crudQueries("master-positions", positionApi);
+
+/**
+ * Tarif per jam untuk seorang operator pada sebuah workstation.
+ *
+ * Tarif khusus workstation (bila ada) menimpa tarif dasar jabatan. Dipakai Engineering (006)
+ * saat menghitung labor estimasi dan Production (008) saat menghitung biaya tenaga kerja aktual.
+ */
+export function rateFor(position: Pick<Position, "hourlyRate" | "workstationRates"> | undefined, machineId?: string): Decimal {
+  if (!position) return toDecimal("0");
+  const override = machineId ? position.workstationRates.find((r) => r.machineId === machineId) : undefined;
+  return override ? toDecimal(override.hourlyRate) : position.hourlyRate;
+}
 
 // ── Cabang & lokasi ─────────────────────────────────────────────────────────
 export type Location = { id: string; code: string; name: string };
@@ -74,6 +96,36 @@ export const partApi = crudApi<RawPart, Part, PartBody>("/master/parts", (r) => 
   sellPrice: r.sellPrice ? toDecimal(r.sellPrice) : undefined,
 }));
 export const partQueries = crudQueries("master-parts", partApi);
+
+/**
+ * Margin kotor % = (harga jual − harga Inventory) ÷ harga jual.
+ *
+ * Harga jual **tidak** berubah otomatis saat harga Inventory naik (keputusan 002); nilai ini hanya
+ * dipakai untuk menandai part yang marginnya ≤ 0 agar diubah manual. `null` bila tak ada harga jual.
+ */
+export function marginPctOf(part: Pick<Part, "sellPrice" | "avgPrice">): number | null {
+  if (!part.sellPrice) return null;
+  const sell = Number(part.sellPrice);
+  if (sell <= 0) return null;
+  return ((sell - Number(part.avgPrice)) / sell) * 100;
+}
+
+// ── Detail Part: riwayat harga beli & reservasi (PRD 002, dari 007/009) ─────
+/** Satu pembelian lampau: dipakai tabel & ringkasan riwayat harga. */
+export type PriceHistoryPoint = { date: string; vendorName: string; poNumber: string; unitPrice: string; qty: string };
+export type PriceHistory = { items: PriceHistoryPoint[]; min: string | null; max: string | null; avg12m: string | null };
+
+/** Stok yang dicadangkan untuk satu project/SO (dari reservasi PPIC, 007). */
+export type PartReservation = { projectNumber: string; qty: string; reservedAt?: string };
+export type PartReservations = { items: PartReservation[]; totalReserved: string };
+
+export const getPartPriceHistory = (id: string) => client.get<PriceHistory>(`/master/parts/${id}/price-history`);
+export const usePartPriceHistory = (id: string | undefined) =>
+  useQuery({ queryKey: ["master-parts", "price-history", id], queryFn: () => getPartPriceHistory(id!), enabled: !!id });
+
+export const getPartReservations = (id: string) => client.get<PartReservations>(`/master/parts/${id}/reservations`);
+export const usePartReservations = (id: string | undefined) =>
+  useQuery({ queryKey: ["master-parts", "reservations", id], queryFn: () => getPartReservations(id!), enabled: !!id });
 
 // ── Jasa ────────────────────────────────────────────────────────────────────
 type RawService = Base & { code: string; name: string; uomId: string; price: string };

@@ -7,6 +7,9 @@
     "importPick": "Pilih berkas CSV (baris pertama = nama kolom)",
     "importEmpty": "Berkas kosong atau tidak terbaca.",
     "importResult": "{{ok}} baris masuk, {{failed}} gagal",
+    "importPartial": "{{failed}} baris gagal — sisanya tetap masuk. Perbaiki baris di bawah lalu impor ulang.",
+    "importRow": "Baris {{row}}",
+    "close": "Tutup",
     "days_one": "{{count}} hari",
     "days_other": "{{count}} hari",
     "daysSuffix": "hari",
@@ -17,7 +20,12 @@
     "actions": { "menu": "Aksi", "edit": "Ubah", "delete": "Hapus" },
     "empty": { "description": "Belum ada data. Tambahkan yang pertama atau impor dari CSV." },
     "delete": { "title": "Hapus data ini?", "description": "{{name}} akan dihapus permanen." },
-    "toast": { "created": "Data ditambahkan", "updated": "Perubahan disimpan", "deleted": "Data dihapus" }
+    "toast": { "created": "Data ditambahkan", "updated": "Perubahan disimpan", "deleted": "Data dihapus", "deactivated": "Data dinonaktifkan" },
+    "inUse": {
+      "title": "Data masih dipakai",
+      "description": "{{name}} dipakai dokumen lain sehingga tidak bisa dihapus. Nonaktifkan saja?",
+      "deactivate": "Nonaktifkan"
+    }
   },
   "errors": { "required": "Wajib diisi", "emailInvalid": "Email tidak valid", "numberInvalid": "Angka tidak valid" },
   "parts": {
@@ -28,11 +36,24 @@
     "importUnknownCategory": "Kategori {{code}} tidak dikenal",
     "importUnknownUom": "Satuan {{code}} tidak dikenal",
     "avgPriceHint": "harga rata-rata dihitung dari pergerakan stok",
+    "marginWarning": "Margin ≤ 0 — ubah harga jual manual.",
     "empty": { "title": "Belum ada part" },
-    "columns": { "code": "Kode", "name": "Nama", "uom": "Satuan", "avgPrice": "Harga rata-rata", "sellPrice": "Harga jual", "leadTime": "Lead time" },
+    "columns": { "code": "Kode", "name": "Nama", "uom": "Satuan", "avgPrice": "Harga rata-rata", "sellPrice": "Harga jual", "margin": "Margin", "leadTime": "Lead time" },
     "fields": {
       "code": "Kode part", "name": "Nama part", "category": "Kategori", "uom": "Satuan", "material": "Jenis material", "mainSupplier": "Supplier utama",
       "lastBuyPrice": "Harga beli terakhir", "avgPrice": "Harga rata-rata", "sellPrice": "Harga jual", "leadTimeDays": "Lead time", "minQty": "Qty minimum per cabang"
+    },
+    "priceHistory": {
+      "title": "Riwayat harga beli",
+      "date": "Tanggal", "vendor": "Vendor", "po": "PO", "qty": "Qty", "price": "Harga satuan",
+      "min": "Terendah", "max": "Tertinggi", "avg12m": "Rata-rata 12 bulan",
+      "none": "Belum ada riwayat beli", "noneHint": "Pembelian part ini sebelumnya akan tampil di sini."
+    },
+    "reservations": {
+      "title": "Stok tercadang",
+      "project": "Project / SO", "qty": "Qty", "at": "Dicadangkan",
+      "total": "Total tercadang",
+      "none": "Belum ada reservasi", "noneHint": "Stok yang dicadangkan PPIC untuk project tampil di sini."
     }
   },
   "services": {
@@ -74,6 +95,22 @@
     "columns": { "capacity": "Kapasitas" },
     "fields": { "type": "Jenis", "branch": "Cabang (produksi)", "hoursPerDay": "Jam kerja/hari", "workDaysPerMonth": "Hari kerja/bulan", "oeePct": "OEE", "hourlyRate": "Tarif/jam" }
   },
+  "positions": {
+    "title": "Jabatan Operator",
+    "new": "Jabatan baru",
+    "edit": "Ubah jabatan",
+    "empty": { "title": "Belum ada jabatan" },
+    "overrideCount": "{{count}} tarif khusus",
+    "columns": { "workstationRates": "Tarif workstation" },
+    "fields": { "hourlyRate": "Tarif/jam" },
+    "workstation": {
+      "title": "Tarif khusus per workstation",
+      "hint": "Sebuah workstation boleh membayar tarif per jam berbeda untuk jabatan ini; menimpa tarif dasar.",
+      "machine": "Workstation",
+      "add": "Tambah tarif workstation",
+      "remove": "Hapus tarif workstation"
+    }
+  },
   "branches": {
     "title": "Cabang & Lokasi",
     "new": "Cabang baru",
@@ -105,7 +142,7 @@
     "columns": { "permissions": "Izin" },
     "domains": {
       "dashboard": "Dashboard", "master": "Master data", "settings": "Pengaturan", "sales": "Penjualan", "purchase": "Pembelian", "engineering": "Engineering",
-      "ppic": "PPIC", "production": "Produksi", "warehouse": "Gudang", "inventory": "Inventory", "accounting": "Akuntansi", "mfg": "Manufaktur (template)"
+      "ppic": "PPIC", "production": "Produksi", "warehouse": "Gudang", "inventory": "Inventory", "accounting": "Akuntansi", "finance": "Nilai uang"
     }
   },
   "references": {

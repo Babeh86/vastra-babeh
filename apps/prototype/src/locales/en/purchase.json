@@ -1,0 +1,109 @@
+{
+  "columns": {
+    "number": "Number",
+    "origin": "Origin",
+    "destination": "Deliver to",
+    "neededBy": "Needed by",
+    "items": "Items",
+    "status": "Status",
+    "quotes": "Quotes",
+    "vendor": "Vendor",
+    "total": "Total",
+    "expected": "Expected",
+    "code": "Code",
+    "part": "Part",
+    "qty": "Qty",
+    "price": "Unit price"
+  },
+  "filter": {
+    "allStatuses": "All statuses"
+  },
+  "origin": {
+    "ppic": "PPIC (MRP)",
+    "branch": "Branch request",
+    "manual": "Manual"
+  },
+  "requestStatus": {
+    "waiting": "Waiting for request",
+    "on_process": "On process",
+    "negotiation": "Negotiation",
+    "done": "Done"
+  },
+  "poStatus": {
+    "created": "Created",
+    "waiting_approval": "Waiting approval",
+    "approved": "Approved",
+    "sent": "Sent to vendor",
+    "partial": "Partial received",
+    "received": "All received",
+    "closed": "Closed"
+  },
+  "receiptStatus": {
+    "all": "All received",
+    "partial": "Partial"
+  },
+  "cards": {
+    "openRequests": "Open requests",
+    "pendingApproval": "Pending approval",
+    "openPo": "Open POs",
+    "overdue": "Overdue"
+  },
+  "requests": {
+    "title": "Purchase Request",
+    "search": "Search number, origin…",
+    "empty": "No purchase requests",
+    "emptyHint": "Requests from PPIC or branches appear here."
+  },
+  "detail": {
+    "notFound": "Request not found",
+    "back": "Back",
+    "origin": "Origin",
+    "destination": "Deliver to",
+    "neededBy": "Needed by"
+  },
+  "compare": {
+    "title": "Vendor comparison",
+    "vendor": "Vendor",
+    "unitPrice": "Unit price",
+    "total": "Total",
+    "leadTime": "Lead time",
+    "term": "Term",
+    "days": "{{count}} days",
+    "cheapest": "Cheapest",
+    "fastest": "Fastest",
+    "suggestion": "Suggested: {{vendor}}",
+    "none": "No quotes yet — the vendor only uploads a PDF quotation via the link."
+  },
+  "history": {
+    "title": "Price history",
+    "date": "Date",
+    "vendor": "Vendor",
+    "po": "PO",
+    "qty": "Qty",
+    "price": "Unit price",
+    "none": "No price history",
+    "noneHint": "Past purchases of this part will appear here."
+  },
+  "orders": {
+    "title": "Purchase Order",
+    "search": "Search number, vendor…",
+    "approve": "Approve",
+    "approved": "PO approved",
+    "empty": "No purchase orders",
+    "emptyHint": "POs created from a request appear here."
+  },
+  "receipts": {
+    "title": "Goods Receipt",
+    "search": "Search GR, PO…",
+    "po": "PO",
+    "receivedAt": "Received",
+    "items": "Items",
+    "empty": "No goods receipts",
+    "emptyHint": "Warehouse records receipts here against each PO.",
+    "cards": {
+      "total": "Receipts",
+      "partial": "Partial",
+      "all": "Complete"
+    }
+  }
+}

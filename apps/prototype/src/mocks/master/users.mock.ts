@@ -39,7 +39,7 @@ export const DEMO_USERS: { id: string; key: string; name: string; role: string; 
   { id: "u-sales", key: "sales", name: "Rina Kartika", role: "sales", branchId: BRANCH_JAKARTA },
   { id: "u-salesmgr", key: "salesmgr", name: "Bagus Prasetyo", role: "salesmgr", branchId: BRANCH_JAKARTA },
   { id: "u-wh-jakarta", key: "wh-jakarta", name: "Agus Santoso", role: "warehouse", branchId: BRANCH_JAKARTA },
-  { id: "u-accounting", key: "accounting", name: "Sinta Dewi", role: "accounting", branchId: BRANCH_JAKARTA },
+  { id: "u-accounting", key: "accounting", name: "Sinta Dewi", role: "accounting_center", branchId: BRANCH_JAKARTA },
   { id: "u-purchasing", key: "purchasing", name: "Dewi Anggraini", role: "purchasing", branchId: BRANCH_JAKARTA },
   { id: "u-purchmgr", key: "purchmgr", name: "Hendra Wijaya", role: "purchmgr", branchId: BRANCH_JAKARTA },
   { id: "u-engineering", key: "engineering", name: "Fajar Nugroho", role: "engineering", branchId: BRANCH_JAKARTA },

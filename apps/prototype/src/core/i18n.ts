@@ -8,14 +8,24 @@
  *   warehouse — barang masuk/keluar, transfer, stock opname
  *   sales     — quotation, SO, pengiriman, retur, permintaan estimasi
  *   engineering — estimasi HPP (biaya pokok)
- *   mfg       — modul Manufaktur
+ *   ppic      — Order Request, BOM/routing, MRP, Work Order, jadwal & beban mesin
+ *   production — progres di lantai pabrik, kendala mesin
+ *   purchase  — request, perbandingan penawaran, PO, goods receipt
+ *   accounting — AR, AP, reimbursement, Laporan Besar
+ *   dashboard — dashboard peran, notifikasi, approval, audit
  *   gallery   — galeri komponen (/design-system)
  * Modul baru: tambah `locales/{en,id}/<ns>.json` lalu daftarkan di `bundles` di bawah.
  *
  * Kedua bahasa dibundel langsung (file kecil) supaya tidak ada kedipan
  * bahasa lain saat halaman pertama dibuka.
  */
-import { ensureI18n, i18next, LANGUAGE_STORAGE_KEY, languageDefinition, type SupportedLanguage } from "@ozwals/i18n";
+import {
+  ensureI18n,
+  i18next,
+  LANGUAGE_STORAGE_KEY,
+  languageDefinition,
+  type SupportedLanguage,
+} from "@ozwals/i18n";
 import commonEn from "../locales/en/common.json";
 import commonId from "../locales/id/common.json";
 import appEn from "../locales/en/app.json";
@@ -32,10 +42,18 @@ import salesEn from "../locales/en/sales.json";
 import salesId from "../locales/id/sales.json";
 import engineeringEn from "../locales/en/engineering.json";
 import engineeringId from "../locales/id/engineering.json";
-import mfgEn from "../locales/en/mfg.json";
-import mfgId from "../locales/id/mfg.json";
 import galleryEn from "../locales/en/gallery.json";
 import galleryId from "../locales/id/gallery.json";
+import ppicEn from "../locales/en/ppic.json";
+import ppicId from "../locales/id/ppic.json";
+import productionEn from "../locales/en/production.json";
+import productionId from "../locales/id/production.json";
+import purchaseEn from "../locales/en/purchase.json";
+import purchaseId from "../locales/id/purchase.json";
+import accountingEn from "../locales/en/accounting.json";
+import accountingId from "../locales/id/accounting.json";
+import dashboardEn from "../locales/en/dashboard.json";
+import dashboardId from "../locales/id/dashboard.json";
 // new:module imports
 
 const bundles = {
@@ -48,8 +66,12 @@ const bundles = {
     warehouse: warehouseEn,
     sales: salesEn,
     engineering: engineeringEn,
-    mfg: mfgEn,
     gallery: galleryEn,
+    ppic: ppicEn,
+    production: productionEn,
+    purchase: purchaseEn,
+    accounting: accountingEn,
+    dashboard: dashboardEn,
     // new:module en
   },
   id: {
@@ -61,8 +83,12 @@ const bundles = {
     warehouse: warehouseId,
     sales: salesId,
     engineering: engineeringId,
-    mfg: mfgId,
     gallery: galleryId,
+    ppic: ppicId,
+    production: productionId,
+    purchase: purchaseId,
+    accounting: accountingId,
+    dashboard: dashboardId,
     // new:module id
   },
 };

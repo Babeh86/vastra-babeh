@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ImportWizard, type ImportField } from "@ozwals/ui";
+import { Button, ImportWizard, type ImportField } from "@ozwals/ui";
 import { DetailModal, MessageStrip } from "@ozwals/platform-ui";
 import { parseCsv } from "@ozwals/utils";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ export function CsvImportDialog<Body>({ open, onClose, title, fields, toBody, cr
   const [parsed, setParsed] = useState<{ columns: string[]; rows: Record<string, string>[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failures, setFailures] = useState<{ row: number; message: string }[]>([]);
 
   const remap = (row: Record<string, string>, mapping: Record<string, string>) =>
     Object.fromEntries(fields.map((f) => [f.id, mapping[f.id] ? (row[mapping[f.id]!] ?? "") : ""]));
@@ -42,24 +43,31 @@ export function CsvImportDialog<Body>({ open, onClose, title, fields, toBody, cr
     setBusy(true);
     setError(null);
     let okCount = 0;
-    let failCount = 0;
-    for (const row of rows) {
+    const failures: { row: number; message: string }[] = [];
+    for (let i = 0; i < rows.length; i += 1) {
       try {
-        await create(toBody(remap(row, mapping)));
+        await create(toBody(remap(rows[i]!, mapping)));
         okCount += 1;
-      } catch {
-        failCount += 1;
+      } catch (e) {
+        failures.push({ row: i + 1, message: e instanceof Error ? e.message : String(e) });
       }
     }
     setBusy(false);
-    toast.success(t("common.importResult", { ok: okCount, failed: failCount }));
+    if (failures.length === 0) {
+      toast.success(t("common.importResult", { ok: okCount, failed: 0 }));
+      onDone?.();
+      close();
+      return;
+    }
+    // Baris valid tetap masuk; baris gagal dilaporkan per baris agar bisa diperbaiki.
+    setFailures(failures);
     onDone?.();
-    close();
   }
 
   function close() {
     setParsed(null);
     setError(null);
+    setFailures([]);
     onClose();
   }
 
@@ -74,7 +82,24 @@ export function CsvImportDialog<Body>({ open, onClose, title, fields, toBody, cr
   return (
     <DetailModal open={open} onOpenChange={(o) => !o && close()} title={title} size="lg">
       {error ? <MessageStrip tone="danger" className="mb-3">{error}</MessageStrip> : null}
-      {!parsed ? (
+      {failures.length > 0 ? (
+        <div className="space-y-3">
+          <MessageStrip tone="warning">{t("common.importPartial", { failed: failures.length })}</MessageStrip>
+          <ul className="max-h-72 space-y-1 overflow-y-auto rounded-[var(--radius-card)] border border-border p-3 text-sm">
+            {failures.map((f) => (
+              <li key={f.row} className="flex gap-2">
+                <span className="shrink-0 font-mono text-muted-foreground">{t("common.importRow", { row: f.row })}</span>
+                <span className="text-danger">{f.message}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-end">
+            <Button size="sm" onClick={close}>
+              {t("common.close")}
+            </Button>
+          </div>
+        </div>
+      ) : !parsed ? (
         <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border p-10 text-center text-sm text-muted-foreground hover:bg-interactive-hover">
           <span>{t("common.importPick")}</span>
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />

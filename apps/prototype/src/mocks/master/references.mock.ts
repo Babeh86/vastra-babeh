@@ -37,10 +37,52 @@ export const materials = createCollection<ReferenceRow>(
   { searchFields: ["code", "name"], idPrefix: "mat" },
 );
 
+/** Jabatan operator + tarif dasar per jam (PRD §4.1, dipakai Engineering & Production 008). */
+export type PositionRate = { machineId: string; hourlyRate: string };
+export type PositionRow = { id: string; code: string; name: string; hourlyRate: string; workstationRates?: PositionRate[]; status: "aktif" | "nonaktif"; createdAt: string };
+
+/** Tarif khusus per workstation (id mesin dari master mesin) untuk beberapa jabatan seed. */
+const POSITION_WORKSTATION_RATES: Record<string, PositionRate[]> = {
+  "OP-LAS": [{ machineId: "mc-5", hourlyRate: "95000" }, { machineId: "mc-6", hourlyRate: "92000" }],
+  "OP-COATING": [{ machineId: "mc-8", hourlyRate: "85000" }],
+  "OP-LASER": [{ machineId: "mc-1", hourlyRate: "105000" }],
+};
+
+export const positions = createCollection<PositionRow>(
+  "master-positions",
+  () =>
+    (
+      [
+        ["OP-LAS", "Operator Las", 75_000], ["OP-MESIN", "Operator Mesin", 85_000], ["OP-BUBUT", "Operator Bubut", 90_000],
+        ["OP-BENDING", "Operator Bending", 82_000], ["OP-LASER", "Operator Laser Cutting", 95_000], ["OP-COATING", "Operator Powder Coating", 78_000],
+        ["HELPER", "Helper", 45_000], ["FINISHING", "Operator Finishing", 60_000], ["QC", "Inspector QC", 88_000],
+        ["SUP-PROD", "Supervisor Produksi", 130_000], ["PPC", "Staf PPIC", 105_000], ["DRIVER", "Driver Gudang", 55_000],
+      ] as [string, string, number][]
+    ).map(([code, name, rate], i) => ({ id: `pos-${i + 1}`, code, name, hourlyRate: String(rate), workstationRates: POSITION_WORKSTATION_RATES[code] ?? [], status: "aktif" as const, createdAt: "2026-01-01T00:00:00.000Z" })),
+  { searchFields: ["code", "name"], idPrefix: "pos" },
+);
+
+/** Validasi jabatan: kode unik, nama wajib, tarif & override tarif desimal, tanpa workstation ganda. */
+function validatePosition(s: Say, body: Partial<PositionRow>, selfId?: string) {
+  const errors = required(s, uniqueCode(positions, s, body.code, selfId), "name", body.name);
+  const dec = (field: string, value: unknown) => {
+    if (value !== undefined && value !== "" && !/^\d+(\.\d+)?$/.test(String(value))) errors[field] = [s("Harus angka desimal.", "Must be a decimal.")];
+  };
+  dec("hourlyRate", body.hourlyRate);
+  const seen = new Set<string>();
+  (body.workstationRates ?? []).forEach((r, i) => {
+    if (!r.machineId) errors[`workstationRates.${i}.machineId`] = [s("Workstation wajib dipilih.", "Workstation is required.")];
+    else if (seen.has(r.machineId)) errors[`workstationRates.${i}.machineId`] = [s("Workstation ganda.", "Duplicate workstation.")];
+    seen.add(r.machineId);
+    dec(`workstationRates.${i}.hourlyRate`, r.hourlyRate);
+  });
+  return errors;
+}
+
 const kinds = { uom: uoms, categories, materials } as const;
 
 export function referenceHandlers(base: string) {
-  return (Object.keys(kinds) as (keyof typeof kinds)[]).flatMap((kind) =>
+  const refHandlers = (Object.keys(kinds) as (keyof typeof kinds)[]).flatMap((kind) =>
     crudHandlers<ReferenceRow>({
       url: `${base}/master/references/${kind}`,
       collection: kinds[kind],
@@ -49,4 +91,13 @@ export function referenceHandlers(base: string) {
       validate: (s: Say, body, selfId) => required(s, uniqueCode(kinds[kind], s, body.code, selfId), "name", body.name),
     }),
   );
+  const positionHandlers = crudHandlers<PositionRow>({
+    url: `${base}/master/positions`,
+    collection: positions,
+    permission: { read: "master.reference.read", write: "master.reference.write" },
+    notFoundMessage: ["Jabatan tidak ditemukan.", "Position not found."],
+    validate: (s, body, selfId) => validatePosition(s, body, selfId),
+    normalize: (body) => ({ ...body, workstationRates: body.workstationRates ?? [] }),
+  });
+  return [...refHandlers, ...positionHandlers];
 }

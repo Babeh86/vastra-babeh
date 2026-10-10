@@ -54,6 +54,8 @@ export function MasterListPage<T extends { id: string; status?: ActiveStatus }, 
   const { t } = useTranslation("master");
   const [editing, setEditing] = useState<T | "new" | null>(p.initialNew && p.canWrite ? "new" : null);
   const [deleting, setDeleting] = useState<T | null>(null);
+  /** Baris yang gagal dihapus karena masih dipakai (409 in_use) → tawarkan nonaktifkan. */
+  const [inUse, setInUse] = useState<T | null>(null);
   const rows = useMemo(() => p.query.data?.rows ?? [], [p.query.data]);
   const activeCount = rows.filter((r) => r.status === "aktif").length;
 
@@ -146,9 +148,41 @@ export function MasterListPage<T extends { id: string; status?: ActiveStatus }, 
               toast.success(t("common.toast.deleted"));
               setDeleting(null);
             },
-            onError: () => setDeleting(null),
+            onError: (error) => {
+              const row = deleting;
+              setDeleting(null);
+              // 409 in_use → tawarkan nonaktifkan (master yang dipakai tidak boleh dihapus).
+              if (error instanceof ApiError && error.status === 409 && error.code.endsWith("_in_use")) {
+                setInUse(row);
+                return;
+              }
+              toast.error(error.message);
+            },
           })
         }
+      />
+
+      <ConfirmDialog
+        open={inUse !== null}
+        onOpenChange={(open) => !open && setInUse(null)}
+        title={t("common.inUse.title")}
+        description={t("common.inUse.description", { name: inUse ? p.nameOf(inUse) : "" })}
+        confirmLabel={t("common.inUse.deactivate")}
+        isPending={p.save.isPending}
+        onConfirm={() => {
+          if (!inUse) return;
+          const body = { ...p.toBody(p.toValues(inUse)), status: "nonaktif" } as unknown as Body;
+          p.save.mutate(
+            { id: inUse.id, body },
+            {
+              onSuccess: () => {
+                toast.success(t("common.toast.deactivated"));
+                setInUse(null);
+              },
+              onError: (error) => toast.error(error.message),
+            },
+          );
+        }}
       />
     </PageShell>
   );

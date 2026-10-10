@@ -171,7 +171,6 @@ export function quotationHandlers(base: string) {
       if (q instanceof Response) return q;
       if (q.status === "won" || q.status === "lost") return conflict("quotation_closed", s("Quotation yang sudah Won/Lost tidak bisa diubah.", "A Won/Lost quotation cannot be changed."));
       const body = (await request.json()) as Body;
-      const pr = q.priceRequestId ? priceRequests.find(q.priceRequestId) : undefined;
       const { errors, lines } = validateBody(s, guard.user, { ...body, kind: q.kind });
       if (Object.keys(errors).length) return invalid(errors);
       const calc = withTotals(lines, body.discountPct, body.ppn);

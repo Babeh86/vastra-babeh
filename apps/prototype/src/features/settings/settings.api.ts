@@ -25,6 +25,8 @@ export type CompanyProfile = {
   bankName: string;
   bankAccount: string;
   bankHolder: string;
+  /** Rekening bank per cabang (010). */
+  banks?: { branchId: string; bankName: string; account: string; holder: string }[];
   /** data URL gambar kecil, atau kosong. */
   logoUrl: string;
 };
@@ -32,6 +34,7 @@ export type CompanyProfile = {
 export const DOC_TYPES = [
   "quotation", "priceRequest", "salesOrder", "purchaseRequest", "purchaseOrder", "deliveryNote", "salesReturn", "workOrder",
   "batch", "pickingSlip", "storageSlip", "stockTransfer", "stockOpname", "stockMovement", "invoice",
+  "goodsReceipt", "vendorBill", "downPaymentInvoice", "creditNote", "reimbursement", "dailyReport",
 ] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
@@ -61,6 +64,17 @@ export type AccountingSettings = {
   /** Hari relatif terhadap jatuh tempo; negatif = sebelum. */
   reminderDays: number[];
   defaultTermDays: number;
+  /** Default % uang muka jalur Engineering. */
+  dpPct?: string;
+  /** Kategori reimbursement + batas nominal (0 = tanpa batas). */
+  reimbursementCategories?: { code: string; name: string; limit: string }[];
+};
+
+export type PurchaseSettings = { priceVarianceWarnPct: string; vendorLinkDays: number };
+
+export type ProductionSettings = {
+  overheadComponents: { code: string; name: string; monthly: string; basis: "per_machine_hour" | "per_labor_hour" | "pct_direct" }[];
+  basis: "per_machine_hour" | "per_labor_hour" | "pct_direct";
 };
 
 export type SettingsMap = {
@@ -70,6 +84,8 @@ export type SettingsMap = {
   ppic: PpicSettings;
   engineering: EngineeringSettings;
   accounting: AccountingSettings;
+  purchase: PurchaseSettings;
+  production: ProductionSettings;
 };
 export type SettingsSection = keyof SettingsMap;
 

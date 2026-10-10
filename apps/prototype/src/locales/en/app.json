@@ -1,25 +1,22 @@
 {
   "nav": {
     "workspace": "Workspace",
-    "home": "Home",
+    "home": "Dashboard",
+    "launchpad": "Launchpad",
+    "notifications": "Notifications",
+    "audit": "Audit trail",
     "master": "Master data",
     "customers": "Customers",
-    "manufacturing": "Manufacturing",
-    "mfgWo": "Work orders",
-    "mfgTerminal": "Operator terminal",
-    "mfgFloor": "Shop floor",
-    "mfgAndon": "Andon (TV)",
-    "mfgQuality": "Quality control",
-    "mfgBatch": "Batch & lot",
     "developer": "Developer",
     "gallery": "Component gallery",
     "parts": "Parts",
     "services": "Services",
     "suppliers": "Suppliers",
-    "machines": "Machines & Workstations",
-    "branches": "Branches & Locations",
+    "machines": "Machines \u0026 Workstations",
+    "positions": "Operator positions",
+    "branches": "Branches \u0026 Locations",
     "users": "Users",
-    "roles": "Roles & Permissions",
+    "roles": "Roles \u0026 Permissions",
     "references": "References",
     "settingsGroup": "Settings",
     "settings": "Settings",
@@ -35,11 +32,33 @@
     "deliveries": "Delivery notes",
     "returns": "Sales returns",
     "engineeringGroup": "Engineering",
-    "estimates": "Cost estimates"
+    "estimates": "Cost estimates",
+    "ppicGroup": "PPIC",
+    "ppicRequests": "Order requests",
+    "ppicWorkOrders": "Work orders",
+    "ppicSchedule": "Schedule \u0026 machine load",
+    "productionGroup": "Production",
+    "productionWo": "My work orders",
+    "productionMachines": "Machine status",
+    "productionAndon": "Shop floor board",
+    "purchaseGroup": "Purchase",
+    "purchaseRequests": "Purchase requests",
+    "purchaseOrders": "Purchase orders",
+    "goodsReceipts": "Goods receipt",
+    "accountingGroup": "Accounting",
+    "invoices": "Receivables (AR)",
+    "payables": "Payables (AP)",
+    "reimbursements": "Reimbursement",
+    "accountingReport": "Financial report"
   },
   "home": {
     "greeting": "Hello, {{name}}",
     "subtitle": "What are you working on today?"
+  },
+  "bell": {
+    "approvals": "Waiting for approval",
+    "notifications": "Unread notifications",
+    "due": "Due this week"
   },
   "login": {
     "demoMode": "Demo mode — data is stored in this browser.",
@@ -73,7 +92,7 @@
     },
     "engineering": {
       "label": "Engineering",
-      "desc": "Price requests & cost estimates"
+      "desc": "Price requests \u0026 cost estimates"
     },
     "engmgr": {
       "label": "Engineering Manager",
@@ -93,19 +112,19 @@
     },
     "wh-surabaya": {
       "label": "Warehouse Surabaya",
-      "desc": "Branch stock & transfers"
+      "desc": "Branch stock \u0026 transfers"
     },
     "wh-medan": {
       "label": "Warehouse Medan",
-      "desc": "Branch stock & transfers"
+      "desc": "Branch stock \u0026 transfers"
     },
     "accounting": {
-      "label": "Accounting Jakarta",
-      "desc": "AR/AP, invoices, reports"
+      "label": "Accounting Central (Jakarta)",
+      "desc": "AR all branches + AP, reports"
     },
     "sales-surabaya": {
       "label": "Sales Surabaya",
-      "desc": "Surabaya quotations & SOs"
+      "desc": "Surabaya quotations \u0026 SOs"
     },
     "salesmgr-surabaya": {
       "label": "Sales Manager Surabaya",
@@ -117,7 +136,7 @@
     },
     "sales-medan": {
       "label": "Sales Medan",
-      "desc": "Medan quotations & SOs"
+      "desc": "Medan quotations \u0026 SOs"
     },
     "salesmgr-medan": {
       "label": "Sales Manager Medan",

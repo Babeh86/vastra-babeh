@@ -38,7 +38,13 @@ export function RowActions({
   className?: string;
 }) {
   return (
-    <span className={cn("flex items-center justify-end gap-1", className)} data-cell="row-actions">
+    <span
+      className={cn("flex items-center justify-end gap-1", className)}
+      data-cell="row-actions"
+      // A row that opens its record on click must not open it when the reader is
+      // aiming at this cell's menu — the click belongs to the action, not the row.
+      onClick={(event) => event.stopPropagation()}
+    >
       {primary}
       {actions.length > 0 ? (
         <DropdownMenu>

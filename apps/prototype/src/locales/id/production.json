@@ -1,0 +1,91 @@
+{
+  "columns": {
+    "number": "Nomor",
+    "subAssembly": "Sub-assy",
+    "progress": "Progres",
+    "reject": "Reject",
+    "due": "Tanggal butuh",
+    "status": "Status"
+  },
+  "woStatus": {
+    "released": "Dirilis",
+    "in_progress": "Dikerjakan",
+    "done": "Selesai"
+  },
+  "opStatus": {
+    "pending": "Menunggu",
+    "running": "Berjalan",
+    "paused": "Dijeda",
+    "done": "Selesai"
+  },
+  "machineState": {
+    "running": "Berjalan",
+    "idle": "Menganggur",
+    "down": "Berhenti"
+  },
+  "wo": {
+    "title": "Work Order Saya",
+    "search": "Cari work order, sub-assy…",
+    "empty": "Belum ada work order",
+    "emptyHint": "Work order yang dirilis PPIC muncul di sini.",
+    "cards": {
+      "running": "Mesin berjalan",
+      "stopped": "Mesin berhenti",
+      "target": "Target hari ini",
+      "actual": "Hasil hari ini"
+    }
+  },
+  "detail": {
+    "notFound": "Work order tidak ditemukan",
+    "back": "Kembali",
+    "order": "Order request",
+    "subAssembly": "Sub-assy",
+    "customer": "Pelanggan",
+    "qtyTarget": "Target qty",
+    "due": "Tanggal butuh",
+    "seq": "Op",
+    "operation": "Operasi",
+    "qtyIn": "Masuk",
+    "qtyGood": "Baik",
+    "qtyReject": "Reject",
+    "start": "Mulai",
+    "pause": "Jeda",
+    "finish": "Selesai",
+    "startDone": "Operasi dimulai",
+    "pauseDone": "Operasi dijeda",
+    "finishDone": "Operasi selesai",
+    "finishTitle": "Selesaikan {{name}}",
+    "pauseTitle": "Jeda {{name}}",
+    "pauseHint": "Catat alasan singkat; PPIC melihat WO terhambat.",
+    "pauseDefault": "Dijeda operator",
+    "rejectReason": "Alasan reject"
+  },
+  "machine": {
+    "title": "Status Mesin",
+    "name": "Mesin / workstation",
+    "state": "Status",
+    "work": "Pekerjaan kini",
+    "reason": "Alasan",
+    "since": "Sejak",
+    "report": "Lapor kendala",
+    "resume": "Lanjutkan",
+    "reportTitle": "Lapor kendala — {{name}}",
+    "reasonPlaceholder": "Mesin rusak, menunggu material…",
+    "reported": "Kendala mesin tercatat",
+    "resumed": "Mesin dilanjutkan",
+    "empty": "Belum ada mesin",
+    "emptyHint": "Status mesin muncul setelah work order berjalan.",
+    "cards": {
+      "running": "Berjalan",
+      "idle": "Menganggur",
+      "down": "Berhenti"
+    }
+  },
+  "andon": {
+    "title": "Layar Lantai Pabrik",
+    "running": "Work order berjalan",
+    "machines": "Mesin berjalan",
+    "stopped": "Mesin berhenti",
+    "empty": "Belum ada work order berjalan"
+  }
+}

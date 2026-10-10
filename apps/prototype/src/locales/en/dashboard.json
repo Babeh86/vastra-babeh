@@ -1,0 +1,95 @@
+{
+  "title": "Welcome, {{name}}",
+  "emptyKpis": "No dashboard figures for your role yet.",
+  "series": {
+    "sales": "Sales per month",
+    "cash": "Cash in per month",
+    "production": "Production output per month"
+  },
+  "kpi": {
+    "salesMonth": "Sales this month",
+    "salesTargetPct": "Of monthly target",
+    "quotationOpen": "Open quotations",
+    "deliveryLate": "Late deliveries",
+    "poPending": "PO pending approval",
+    "poLate": "Overdue POs",
+    "woRunning": "Work orders running",
+    "machineDown": "Machines stopped",
+    "stockValue": "Stock value",
+    "belowMin": "Items below minimum",
+    "arOutstanding": "AR outstanding",
+    "overdueAr": "Overdue AR",
+    "apOutstanding": "AP outstanding"
+  },
+  "notifications": {
+    "title": "Notifications & Approvals",
+    "queue": "Notifications",
+    "approvals": "Approval inbox",
+    "markAll": "Mark all read",
+    "allRead": "All notifications marked read",
+    "empty": "No notifications",
+    "emptyHint": "Events from every module appear here.",
+    "cards": {
+      "unread": "Unread",
+      "approvals": "Waiting approval",
+      "stockMin": "Below minimum",
+      "due": "Due soon"
+    }
+  },
+  "notice": {
+    "kind": "Type",
+    "ref": "Reference",
+    "at": "When",
+    "state": "State",
+    "read": "Read",
+    "unread": "Unread"
+  },
+  "kind": {
+    "approval": "Approval",
+    "stock_min": "Minimum stock",
+    "due_soon": "Due soon",
+    "transfer": "Transfer",
+    "machine_down": "Machine down",
+    "po_late": "PO late"
+  },
+  "approval": {
+    "kind": "Type",
+    "doc": "Document",
+    "requester": "Requester",
+    "amount": "Amount"
+  },
+  "approvalKind": {
+    "purchase_order": "Purchase order",
+    "estimate": "Estimate",
+    "reimbursement": "Reimbursement",
+    "discount": "Discount"
+  },
+  "approvals": {
+    "empty": "Nothing waiting",
+    "emptyHint": "Approvals assigned to you appear here."
+  },
+  "audit": {
+    "title": "Audit Trail",
+    "search": "Search document, actor…",
+    "at": "When",
+    "actor": "By",
+    "action": "Action",
+    "document": "Document",
+    "from": "From",
+    "to": "To",
+    "empty": "No audit entries",
+    "emptyHint": "Every change is recorded here and cannot be removed.",
+    "cards": {
+      "entries": "Entries"
+    }
+  },
+  "auditAction": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "create": "Create",
+    "start": "Start",
+    "submit": "Submit",
+    "revise": "Revise",
+    "pay": "Pay"
+  }
+}

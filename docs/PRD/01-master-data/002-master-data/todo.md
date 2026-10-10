@@ -1,6 +1,6 @@
 # Todo — 002 Master Data
 
-Status: **Draft**
+Status: **Selesai**
 
 ## Fondasi
 - [x] Scaffold `master` (ditulis manual mengikuti pola `customers`; generator dilewati karena id menu `master` sudah dipakai grup)
@@ -19,11 +19,19 @@ Status: **Draft**
 
 ## Penutup
 - [x] Nav + route + launchpad; izin `master.*.read` untuk semua peran, write sesuai spec
-- [x] Seed: 64 part, 15 jasa, 30 customer, 20 supplier, 11 mesin/WS, 3 cabang + 12 lokasi
+- [x] Seed: 70 part, 15 jasa, 30 customer, 20 supplier, 11 mesin/WS, 3 cabang + lokasi, 12 jabatan
 - [x] Semua teks en + id (`pnpm check:i18n`)
-- [x] `pnpm check` lolos (10 warning tersisa semuanya dari modul `mfg` bawaan)
-- [x] Cek UI di `pnpm dev`: admin (Part, Jasa 422) dan purchasing (menu terbatas, Part bisa tulis, User hanya baca)
+- [x] `pnpm check` lolos (1 warning lama di `mocks/sales/quotations.mock.ts`)
+- [x] Cek UI di `pnpm dev`: admin, purchasing (Part tulis, User baca), sales/ppic (Part baca)
 - [x] Update `docs/README.md`, merge `dev/002-master-data` → `main`
+
+## Revisi dari keputusan 007–011 (GitHub epic #1, issues #3–#8)
+- [x] **Jabatan operator + tarif khusus per workstation** (#3) — `workstationRates`, editor tabel, helper `rateFor()` untuk 006/008
+- [x] **Detail Part: riwayat harga beli & stok tercadang per project** (#4) — `GET /master/parts/{id}/price-history` & `/reservations` + panel di form
+- [x] **Peran & izin** (#5) — domain `finance.value.read` (PPIC/Production tanpa nilai uang), peran `accounting_center`, `approverFor()`; `useCanSeeMoney()` di `@ozwals/auth`
+- [x] **Part: minQty per cabang & penjagaan margin** (#6) — kolom Margin + peringatan margin ≤ 0; harga jual tidak diubah otomatis
+- [x] **Impor/Ekspor CSV** (#7) — laporan kegagalan **per baris**; ekspor mengikuti filter
+- [x] **Aturan in-use 409 & nonaktifkan** (#8) — registry `registerInUse`, dialog "Nonaktifkan"; perbaikan bug `row-actions` stopPropagation
 
 ## Penyimpangan dari spec (disengaja, lebih sederhana)
 - Impor CSV tidak lewat endpoint `/master/parts/import`; client mengirim `POST` per baris lewat `ImportWizard`, jadi validasi tetap di server.

@@ -9,7 +9,12 @@
     "sales": "Penjualan",
     "ppic": "PPIC",
     "engineering": "Engineering",
+    "purchase": "Pembelian",
+    "production": "Produksi",
     "accounting": "Akuntansi"
+  },
+  "common": {
+    "remove": "Hapus baris"
   },
   "errors": {
     "required": "Wajib diisi",
@@ -31,9 +36,14 @@
     "pickLogo": "Pilih gambar…",
     "removeLogo": "Hapus logo",
     "bank": "Rekening bank",
+    "bankHint": "Rekening utama yang tampil di invoice dan dokumen cetak.",
     "bankName": "Nama bank",
     "bankAccount": "Nomor rekening",
-    "bankHolder": "Atas nama"
+    "bankHolder": "Atas nama",
+    "banksPerBranch": "Rekening bank per cabang",
+    "banksPerBranchHint": "Dipakai pada invoice per cabang (Akuntansi).",
+    "branch": "Cabang",
+    "addBank": "Tambah rekening"
   },
   "numbering": {
     "title": "Pola nomor dokumen",
@@ -64,7 +74,13 @@
       "stockOpname": "Stock Opname",
       "stockMovement": "Mutasi Stok (masuk/keluar)",
       "invoice": "Invoice",
-      "priceRequest": "Permintaan Estimasi Harga"
+      "priceRequest": "Permintaan Estimasi Harga",
+      "goodsReceipt": "Goods Receipt",
+      "vendorBill": "Tagihan vendor (AP)",
+      "downPaymentInvoice": "Invoice uang muka",
+      "creditNote": "Nota kredit",
+      "reimbursement": "Reimbursement",
+      "dailyReport": "Laporan harian produksi"
     }
   },
   "sales": {
@@ -102,7 +118,34 @@
     "reminder": "Pengingat jatuh tempo",
     "reminderHint": "Hari relatif terhadap jatuh tempo; negatif = sebelum, 0 = hari-H, positif = sesudah.",
     "reminderDays": "Interval pengingat (hari)",
-    "defaultTermDays": "Termin default (hari)"
+    "defaultTermDays": "Termin default (hari)",
+    "dpPct": "% uang muka Engineering",
+    "reimbursement": "Kategori reimbursement",
+    "reimbursementHint": "Batas nominal per kategori; 0 = tanpa batas.",
+    "categoryName": "Kategori",
+    "categoryLimit": "Batas nominal",
+    "limitZeroHint": "0 = tanpa batas",
+    "addCategory": "Tambah kategori"
+  },
+  "purchase": {
+    "title": "Pembelian",
+    "hint": "Peringatan dan masa berlaku tautan vendor untuk proses pembelian.",
+    "priceVarianceWarnPct": "Peringatan selisih harga",
+    "vendorLinkDays": "Masa berlaku tautan penawaran vendor",
+    "daysSuffix": "hari"
+  },
+  "production": {
+    "overhead": "Overhead pabrik",
+    "overheadHint": "Nominal bulanan per komponen standar; tarif overhead per jam diturunkan dari ini. Diisi PPIC.",
+    "basis": "Basis pembebanan",
+    "bases": {
+      "per_machine_hour": "Per jam mesin",
+      "per_labor_hour": "Per jam tenaga kerja",
+      "pct_direct": "% dari biaya langsung"
+    },
+    "component": "Komponen",
+    "monthly": "Nominal per bulan",
+    "addComponent": "Tambah komponen"
   },
   "print": {
     "close": "Tutup pratinjau",

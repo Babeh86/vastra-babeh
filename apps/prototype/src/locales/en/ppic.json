@@ -1,0 +1,131 @@
+{
+  "columns": {
+    "number": "Number",
+    "customer": "Customer",
+    "product": "Product",
+    "qty": "Qty",
+    "due": "Due date",
+    "status": "Status",
+    "shortage": "Shortage"
+  },
+  "filter": {
+    "allStatuses": "All statuses"
+  },
+  "requestStatus": {
+    "new": "New",
+    "bom": "BOM prepared",
+    "mrp": "MRP done",
+    "ready": "Ready to produce",
+    "in_production": "In production",
+    "done": "Done"
+  },
+  "woStatus": {
+    "created": "Created",
+    "released": "Released",
+    "in_progress": "In progress",
+    "done": "Done",
+    "closed": "Closed"
+  },
+  "requests": {
+    "title": "Order Request",
+    "search": "Search number, customer, product…",
+    "empty": "No order requests",
+    "emptyHint": "Engineering sales orders appear here once confirmed."
+  },
+  "cards": {
+    "open": "Open requests",
+    "bomPending": "BOM pending",
+    "shortages": "Material shortages",
+    "overdue": "Due soon"
+  },
+  "detail": {
+    "notFound": "Order request not found",
+    "back": "Back",
+    "plan": "Prepare BOM",
+    "planned": "BOM prepared from library",
+    "customer": "Customer",
+    "product": "Product",
+    "qty": "Quantity",
+    "due": "Due date",
+    "so": "Sales order",
+    "fromLibrary": "From product library",
+    "fromEstimate": "From engineering estimate"
+  },
+  "tabs": {
+    "bom": "BOM",
+    "routing": "Routing",
+    "mrp": "MRP"
+  },
+  "bom": {
+    "name": "Item",
+    "code": "Code",
+    "type": "Type",
+    "qtyPer": "Qty per",
+    "scrap": "Scrap",
+    "onHand": "On hand",
+    "shortage": "Shortage",
+    "poLatest": "PO by"
+  },
+  "bomType": {
+    "make": "Make",
+    "buy": "Buy",
+    "phantom": "Phantom"
+  },
+  "routing": {
+    "seq": "Op",
+    "op": "Operation",
+    "machine": "Machine / workstation",
+    "setup": "Setup",
+    "run": "Run",
+    "operators": "Operators",
+    "load": "Load",
+    "minBatch": "min/batch",
+    "minUnit": "min/unit",
+    "hours": "h",
+    "bottleneck": "bottleneck"
+  },
+  "mrp": {
+    "summary": "{{count}} items are short — a purchase request is proposed for each.",
+    "allReady": "All materials are available.",
+    "none": "No shortages",
+    "noneHint": "Every component is covered by stock or scheduled receipts."
+  },
+  "wo": {
+    "title": "Work Orders",
+    "subAssembly": "Sub-assembly",
+    "machine": "Machine",
+    "progress": "Progress",
+    "planStart": "Plan start",
+    "planFinish": "Plan finish",
+    "release": "Release",
+    "released": "Work order released to Production",
+    "empty": "No work orders",
+    "emptyHint": "Release a work order to send it to the shop floor.",
+    "cards": {
+      "created": "Created",
+      "released": "Released",
+      "running": "In progress",
+      "done": "Done"
+    }
+  },
+  "schedule": {
+    "title": "Schedule & Machine Load",
+    "machine": "Machine / workstation",
+    "load": "Load",
+    "capacity": "Capacity",
+    "loadPct": "Load %",
+    "state": "State",
+    "hours": "h",
+    "overloaded": "Overloaded",
+    "underused": "Underused",
+    "healthy": "Healthy",
+    "targetRange": "80–85%",
+    "empty": "No machine load",
+    "emptyHint": "Machine load appears once work orders are scheduled.",
+    "cards": {
+      "machines": "Machines loaded",
+      "overloaded": "Overloaded",
+      "target": "Target range"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Plan — 002 Master Data
 
-Status: **Draft**
+Status: **Selesai**
 
 Branch: `dev/002-master-data`
 

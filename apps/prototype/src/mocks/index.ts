@@ -8,7 +8,11 @@ import { masterHandlers } from "./master";
 import { settingsHandlers } from "./settings.mock";
 import { warehouseHandlers } from "./inventory";
 import { salesHandlers } from "./sales";
-import { mfgHandlers } from "./mfg.mock";
+import { ppicHandlers } from "./ppic.mock";
+import { productionHandlers } from "./production.mock";
+import { purchaseHandlers } from "./purchase.mock";
+import { accountingHandlers } from "./accounting.mock";
+import { dashboardHandlers } from "./dashboard.mock";
 // new:module imports
 
 export function startMocks(basePath: string) {
@@ -20,7 +24,11 @@ export function startMocks(basePath: string) {
       ...settingsHandlers(base),
       ...warehouseHandlers(base),
       ...salesHandlers(base),
-      ...mfgHandlers(base),
+      ...ppicHandlers(base),
+      ...productionHandlers(base),
+      ...purchaseHandlers(base),
+      ...accountingHandlers(base),
+      ...dashboardHandlers(base),
       // new:module handlers
     ],
   });

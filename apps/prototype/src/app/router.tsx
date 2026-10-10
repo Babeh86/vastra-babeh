@@ -11,8 +11,10 @@ import { MainLayout } from "./MainLayout";
  * Modul baru: tambah satu `lazy(...)` di sini, satu `<Route>` di bawah, dan
  * satu entri menu di navigation.tsx.
  */
-const page = <T extends Record<string, React.ComponentType>>(load: () => Promise<T>, name: keyof T) =>
-  lazy(() => load().then((m) => ({ default: m[name] as React.ComponentType })));
+const page = <T extends Record<string, React.ComponentType>>(
+  load: () => Promise<T>,
+  name: keyof T,
+) => lazy(() => load().then((m) => ({ default: m[name] as React.ComponentType })));
 
 const LoginPage = page(() => import("../pages/LoginPage"), "LoginPage");
 const HomePage = page(() => import("../pages/HomePage"), "HomePage");
@@ -21,37 +23,142 @@ const ServicesPage = page(() => import("../features/master/pages/ServicesPage"),
 const CustomersPage = page(() => import("../features/master/pages/PartnersPage"), "CustomersPage");
 const SuppliersPage = page(() => import("../features/master/pages/PartnersPage"), "SuppliersPage");
 const MachinesPage = page(() => import("../features/master/pages/MachinesPage"), "MachinesPage");
+const PositionsPage = page(() => import("../features/master/pages/PositionsPage"), "PositionsPage");
 const BranchesPage = page(() => import("../features/master/pages/BranchesPage"), "BranchesPage");
 const UsersPage = page(() => import("../features/master/pages/UsersPage"), "UsersPage");
 const RolesPage = page(() => import("../features/master/pages/RolesPage"), "RolesPage");
-const ReferencesPage = page(() => import("../features/master/pages/ReferencesPage"), "ReferencesPage");
+const ReferencesPage = page(
+  () => import("../features/master/pages/ReferencesPage"),
+  "ReferencesPage",
+);
 const SettingsPage = page(() => import("../features/settings/pages/SettingsPage"), "SettingsPage");
-const QuotationsPage = page(() => import("../features/sales/pages/QuotationsPage"), "QuotationsPage");
+const QuotationsPage = page(
+  () => import("../features/sales/pages/QuotationsPage"),
+  "QuotationsPage",
+);
 const QuotationPage = page(() => import("../features/sales/pages/QuotationPage"), "QuotationPage");
-const EstimatesPage = page(() => import("../features/engineering/pages/EstimatesPage"), "EstimatesPage");
-const EstimatePage = page(() => import("../features/engineering/pages/EstimatePage"), "EstimatePage");
+const EstimatesPage = page(
+  () => import("../features/engineering/pages/EstimatesPage"),
+  "EstimatesPage",
+);
+const EstimatePage = page(
+  () => import("../features/engineering/pages/EstimatePage"),
+  "EstimatePage",
+);
 const OrdersPage = page(() => import("../features/sales/pages/OrdersPage"), "OrdersPage");
 const OrderPage = page(() => import("../features/sales/pages/OrderPage"), "OrderPage");
-const DeliveriesPage = page(() => import("../features/sales/pages/DeliveriesPage"), "DeliveriesPage");
+const DeliveriesPage = page(
+  () => import("../features/sales/pages/DeliveriesPage"),
+  "DeliveriesPage",
+);
 const DeliveryPage = page(() => import("../features/sales/pages/DeliveryPage"), "DeliveryPage");
 const ReturnsPage = page(() => import("../features/sales/pages/ReturnsPage"), "ReturnsPage");
 const CustomerPage = page(() => import("../features/sales/pages/CustomerPage"), "CustomerPage");
-const PriceRequestsPage = page(() => import("../features/sales/pages/PriceRequestsPage"), "PriceRequestsPage");
-const InventoryPage = page(() => import("../features/inventory/pages/InventoryPage"), "InventoryPage");
-const InventoryItemPage = page(() => import("../features/inventory/pages/InventoryItemPage"), "InventoryItemPage");
-const MovementsPage = page(() => import("../features/warehouse/pages/MovementsPage"), "MovementsPage");
-const TransfersPage = page(() => import("../features/warehouse/pages/TransfersPage"), "TransfersPage");
+const PriceRequestsPage = page(
+  () => import("../features/sales/pages/PriceRequestsPage"),
+  "PriceRequestsPage",
+);
+const InventoryPage = page(
+  () => import("../features/inventory/pages/InventoryPage"),
+  "InventoryPage",
+);
+const InventoryItemPage = page(
+  () => import("../features/inventory/pages/InventoryItemPage"),
+  "InventoryItemPage",
+);
+const MovementsPage = page(
+  () => import("../features/warehouse/pages/MovementsPage"),
+  "MovementsPage",
+);
+const TransfersPage = page(
+  () => import("../features/warehouse/pages/TransfersPage"),
+  "TransfersPage",
+);
 const OpnamesPage = page(() => import("../features/warehouse/pages/OpnamesPage"), "OpnamesPage");
 const OpnamePage = page(() => import("../features/warehouse/pages/OpnamePage"), "OpnamePage");
-const WorkOrdersPage = page(() => import("../features/manufacturing/pages/WorkOrdersPage"), "WorkOrdersPage");
-const WorkOrderPage = page(() => import("../features/manufacturing/pages/WorkOrderPage"), "WorkOrderPage");
-const OperatorTerminalPage = page(() => import("../features/manufacturing/pages/OperatorTerminalPage"), "OperatorTerminalPage");
-const ShopFloorPage = page(() => import("../features/manufacturing/pages/ShopFloorPage"), "ShopFloorPage");
-const AndonPage = page(() => import("../features/manufacturing/pages/AndonPage"), "AndonPage");
-const QualityPage = page(() => import("../features/manufacturing/pages/QualityPage"), "QualityPage");
-const BatchPage = page(() => import("../features/manufacturing/pages/BatchPage"), "BatchPage");
+// PPIC
+const PpicOrderRequestsPage = page(
+  () => import("../features/ppic/pages/PpicOrderRequestsPage"),
+  "PpicOrderRequestsPage",
+);
+const PpicOrderRequestPage = page(
+  () => import("../features/ppic/pages/PpicOrderRequestPage"),
+  "PpicOrderRequestPage",
+);
+const PpicWorkOrdersPage = page(
+  () => import("../features/ppic/pages/PpicWorkOrdersPage"),
+  "PpicWorkOrdersPage",
+);
+const PpicSchedulePage = page(
+  () => import("../features/ppic/pages/PpicSchedulePage"),
+  "PpicSchedulePage",
+);
+// Production
+const ProductionWorkOrdersPage = page(
+  () => import("../features/production/pages/ProductionWorkOrdersPage"),
+  "ProductionWorkOrdersPage",
+);
+const ProductionWorkOrderPage = page(
+  () => import("../features/production/pages/ProductionWorkOrderPage"),
+  "ProductionWorkOrderPage",
+);
+const ProductionMachinesPage = page(
+  () => import("../features/production/pages/ProductionMachinesPage"),
+  "ProductionMachinesPage",
+);
+const ProductionAndonPage = page(
+  () => import("../features/production/pages/ProductionAndonPage"),
+  "ProductionAndonPage",
+);
+// Purchase
+const PurchaseRequestsPage = page(
+  () => import("../features/purchase/pages/PurchaseRequestsPage"),
+  "PurchaseRequestsPage",
+);
+const PurchaseRequestPage = page(
+  () => import("../features/purchase/pages/PurchaseRequestPage"),
+  "PurchaseRequestPage",
+);
+const PurchaseOrdersPage = page(
+  () => import("../features/purchase/pages/PurchaseOrdersPage"),
+  "PurchaseOrdersPage",
+);
+const GoodsReceiptsPage = page(
+  () => import("../features/purchase/pages/GoodsReceiptsPage"),
+  "GoodsReceiptsPage",
+);
+// Accounting
+const InvoicesPage = page(
+  () => import("../features/accounting/pages/InvoicesPage"),
+  "InvoicesPage",
+);
+const PayablesPage = page(
+  () => import("../features/accounting/pages/PayablesPage"),
+  "PayablesPage",
+);
+const ReimbursementsPage = page(
+  () => import("../features/accounting/pages/ReimbursementsPage"),
+  "ReimbursementsPage",
+);
+const AccountingReportPage = page(
+  () => import("../features/accounting/pages/AccountingReportPage"),
+  "AccountingReportPage",
+);
+// Dashboard
+const DashboardPage = page(
+  () => import("../features/dashboard/pages/DashboardPage"),
+  "DashboardPage",
+);
+const NotificationsPage = page(
+  () => import("../features/dashboard/pages/NotificationsPage"),
+  "NotificationsPage",
+);
+const AuditPage = page(() => import("../features/dashboard/pages/AuditPage"), "AuditPage");
 // new:module pages
-const DesignSystemPage = page(() => import("../features/design-system/pages/DesignSystemPage"), "DesignSystemPage");
+const DesignSystemPage = page(
+  () => import("../features/design-system/pages/DesignSystemPage"),
+  "DesignSystemPage",
+);
 
 function AppFrame() {
   return (
@@ -78,13 +185,19 @@ export function AppRouter() {
         }
       />
       <Route element={<AppFrame />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<DashboardPage />} />
+        <Route path="home" element={<HomePage />} />
+        <Route path="dashboard">
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="audit" element={<AuditPage />} />
+        </Route>
         <Route path="master">
           <Route path="parts" element={<PartsPage />} />
           <Route path="services" element={<ServicesPage />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="suppliers" element={<SuppliersPage />} />
           <Route path="machines" element={<MachinesPage />} />
+          <Route path="positions" element={<PositionsPage />} />
           <Route path="branches" element={<BranchesPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="roles" element={<RolesPage />} />
@@ -115,14 +228,29 @@ export function AppRouter() {
           <Route path="opname" element={<OpnamesPage />} />
           <Route path="opname/:id" element={<OpnamePage />} />
         </Route>
-        <Route path="manufacturing">
-          <Route path="work-orders" element={<WorkOrdersPage />} />
-          <Route path="work-orders/:id" element={<WorkOrderPage />} />
-          <Route path="terminal" element={<OperatorTerminalPage />} />
-          <Route path="shop-floor" element={<ShopFloorPage />} />
-          <Route path="andon" element={<AndonPage />} />
-          <Route path="quality" element={<QualityPage />} />
-          <Route path="batches" element={<BatchPage />} />
+        <Route path="ppic">
+          <Route path="order-requests" element={<PpicOrderRequestsPage />} />
+          <Route path="order-requests/:id" element={<PpicOrderRequestPage />} />
+          <Route path="work-orders" element={<PpicWorkOrdersPage />} />
+          <Route path="schedule" element={<PpicSchedulePage />} />
+        </Route>
+        <Route path="production">
+          <Route path="work-orders" element={<ProductionWorkOrdersPage />} />
+          <Route path="work-orders/:id" element={<ProductionWorkOrderPage />} />
+          <Route path="machines" element={<ProductionMachinesPage />} />
+          <Route path="andon" element={<ProductionAndonPage />} />
+        </Route>
+        <Route path="purchase">
+          <Route path="requests" element={<PurchaseRequestsPage />} />
+          <Route path="requests/:id" element={<PurchaseRequestPage />} />
+          <Route path="orders" element={<PurchaseOrdersPage />} />
+          <Route path="receipts" element={<GoodsReceiptsPage />} />
+        </Route>
+        <Route path="accounting">
+          <Route path="invoices" element={<InvoicesPage />} />
+          <Route path="payables" element={<PayablesPage />} />
+          <Route path="reimbursements" element={<ReimbursementsPage />} />
+          <Route path="report" element={<AccountingReportPage />} />
         </Route>
         {/* new:module routes */}
         <Route path="design-system" element={<DesignSystemPage />} />

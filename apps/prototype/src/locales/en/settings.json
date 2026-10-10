@@ -9,7 +9,12 @@
     "sales": "Sales",
     "ppic": "PPIC",
     "engineering": "Engineering",
+    "purchase": "Purchase",
+    "production": "Production",
     "accounting": "Accounting"
+  },
+  "common": {
+    "remove": "Remove"
   },
   "errors": {
     "required": "Required",
@@ -31,9 +36,14 @@
     "pickLogo": "Choose image…",
     "removeLogo": "Remove logo",
     "bank": "Bank account",
+    "bankHint": "Default bank account shown on invoices and printed documents.",
     "bankName": "Bank",
     "bankAccount": "Account number",
-    "bankHolder": "Account holder"
+    "bankHolder": "Account holder",
+    "banksPerBranch": "Bank account per branch",
+    "banksPerBranchHint": "Used on invoices per branch (Accounting).",
+    "branch": "Branch",
+    "addBank": "Add bank account"
   },
   "numbering": {
     "title": "Document number patterns",
@@ -64,7 +74,13 @@
       "stockOpname": "Stock Opname",
       "stockMovement": "Stock Movement (in/out)",
       "invoice": "Invoice",
-      "priceRequest": "Price Request"
+      "priceRequest": "Price Request",
+      "goodsReceipt": "Goods Receipt",
+      "vendorBill": "Vendor bill (AP)",
+      "downPaymentInvoice": "Down payment invoice",
+      "creditNote": "Credit note",
+      "reimbursement": "Reimbursement",
+      "dailyReport": "Daily production report"
     }
   },
   "sales": {
@@ -102,7 +118,34 @@
     "reminder": "Due-date reminders",
     "reminderHint": "Days relative to the due date; negative = before, 0 = on the day, positive = after.",
     "reminderDays": "Reminder intervals (days)",
-    "defaultTermDays": "Default term (days)"
+    "defaultTermDays": "Default term (days)",
+    "dpPct": "Engineering down payment %",
+    "reimbursement": "Reimbursement categories",
+    "reimbursementHint": "Nominal limit per category; 0 = no limit.",
+    "categoryName": "Category",
+    "categoryLimit": "Nominal limit",
+    "limitZeroHint": "0 = no limit",
+    "addCategory": "Add category"
+  },
+  "purchase": {
+    "title": "Purchase",
+    "hint": "Warnings and vendor link validity for the purchasing process.",
+    "priceVarianceWarnPct": "Price variance warning",
+    "vendorLinkDays": "Vendor quote link validity",
+    "daysSuffix": "days"
+  },
+  "production": {
+    "overhead": "Factory overhead",
+    "overheadHint": "Monthly nominal per standard component; the hourly overhead rate is derived from this. PPIC fills this in.",
+    "basis": "Charging basis",
+    "bases": {
+      "per_machine_hour": "Per machine hour",
+      "per_labor_hour": "Per labor hour",
+      "pct_direct": "% of direct cost"
+    },
+    "component": "Component",
+    "monthly": "Monthly amount",
+    "addComponent": "Add component"
   },
   "print": {
     "close": "Close preview",

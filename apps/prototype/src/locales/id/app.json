@@ -1,25 +1,22 @@
 {
   "nav": {
     "workspace": "Ruang kerja",
-    "home": "Beranda",
+    "home": "Dashboard",
+    "launchpad": "Launchpad",
+    "notifications": "Notifikasi",
+    "audit": "Audit trail",
     "master": "Master data",
     "customers": "Pelanggan",
-    "manufacturing": "Manufaktur",
-    "mfgWo": "Work order",
-    "mfgTerminal": "Terminal operator",
-    "mfgFloor": "Lantai produksi",
-    "mfgAndon": "Andon (TV)",
-    "mfgQuality": "Quality control",
-    "mfgBatch": "Batch & lot",
     "developer": "Pengembang",
     "gallery": "Galeri komponen",
     "parts": "Part",
     "services": "Jasa",
     "suppliers": "Supplier",
-    "machines": "Mesin & Workstation",
-    "branches": "Cabang & Lokasi",
+    "machines": "Mesin \u0026 Workstation",
+    "positions": "Jabatan operator",
+    "branches": "Cabang \u0026 Lokasi",
     "users": "User",
-    "roles": "Peran & Izin",
+    "roles": "Peran \u0026 Izin",
     "references": "Referensi",
     "settingsGroup": "Pengaturan",
     "settings": "Pengaturan",
@@ -35,11 +32,33 @@
     "deliveries": "Surat jalan",
     "returns": "Retur penjualan",
     "engineeringGroup": "Engineering",
-    "estimates": "Estimasi HPP"
+    "estimates": "Estimasi HPP",
+    "ppicGroup": "PPIC",
+    "ppicRequests": "Order request",
+    "ppicWorkOrders": "Work order",
+    "ppicSchedule": "Jadwal \u0026 beban mesin",
+    "productionGroup": "Produksi",
+    "productionWo": "Work order saya",
+    "productionMachines": "Status mesin",
+    "productionAndon": "Layar lantai pabrik",
+    "purchaseGroup": "Pembelian",
+    "purchaseRequests": "Purchase request",
+    "purchaseOrders": "Purchase order",
+    "goodsReceipts": "Goods receipt",
+    "accountingGroup": "Akuntansi",
+    "invoices": "Piutang (AR)",
+    "payables": "Hutang (AP)",
+    "reimbursements": "Reimbursement",
+    "accountingReport": "Laporan Besar"
   },
   "home": {
     "greeting": "Halo, {{name}}",
     "subtitle": "Mau mengerjakan apa hari ini?"
+  },
+  "bell": {
+    "approvals": "Menunggu approval",
+    "notifications": "Notifikasi belum dibaca",
+    "due": "Jatuh tempo minggu ini"
   },
   "login": {
     "demoMode": "Mode demo — data tersimpan di browser ini.",
@@ -73,7 +92,7 @@
     },
     "engineering": {
       "label": "Engineering",
-      "desc": "Price request & estimasi HPP"
+      "desc": "Price request \u0026 estimasi HPP"
     },
     "engmgr": {
       "label": "Engineering Manager",
@@ -93,19 +112,19 @@
     },
     "wh-surabaya": {
       "label": "Gudang Surabaya",
-      "desc": "Stok cabang & transfer"
+      "desc": "Stok cabang \u0026 transfer"
     },
     "wh-medan": {
       "label": "Gudang Medan",
-      "desc": "Stok cabang & transfer"
+      "desc": "Stok cabang \u0026 transfer"
     },
     "accounting": {
-      "label": "Accounting Jakarta",
-      "desc": "AR/AP, invoice, laporan"
+      "label": "Accounting Pusat (Jakarta)",
+      "desc": "AR semua cabang + AP, laporan"
     },
     "sales-surabaya": {
       "label": "Sales Surabaya",
-      "desc": "Quotation & SO cabang Surabaya"
+      "desc": "Quotation \u0026 SO cabang Surabaya"
     },
     "salesmgr-surabaya": {
       "label": "Sales Manager Surabaya",
@@ -117,7 +136,7 @@
     },
     "sales-medan": {
       "label": "Sales Medan",
-      "desc": "Quotation & SO cabang Medan"
+      "desc": "Quotation \u0026 SO cabang Medan"
     },
     "salesmgr-medan": {
       "label": "Sales Manager Medan",

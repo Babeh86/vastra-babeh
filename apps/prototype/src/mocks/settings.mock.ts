@@ -24,6 +24,12 @@ const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
   stockOpname: ["OPN/{BRANCH}/{YYYY}/{SEQ:3}", "year"],
   stockMovement: ["MV/{BRANCH}/{YY}{MM}/{SEQ:4}", "month"],
   invoice: ["INV/{YYYY}/{MM}/{SEQ:4}", "month"],
+  goodsReceipt: ["GR/{YYYY}/{MM}/{SEQ:4}", "month"],
+  vendorBill: ["AP/{YYYY}/{MM}/{SEQ:4}", "month"],
+  downPaymentInvoice: ["DP/{YYYY}/{MM}/{SEQ:4}", "month"],
+  creditNote: ["CN/{YYYY}/{MM}/{SEQ:4}", "month"],
+  reimbursement: ["RB/{YYYY}/{MM}/{SEQ:4}", "month"],
+  dailyReport: ["LHP/{YYYY}/{MM}/{SEQ:3}", "month"],
 };
 
 function seed(): Row[] {
@@ -33,13 +39,35 @@ function seed(): Row[] {
       value: {
         name: "PT Ozwals Conveyor Indonesia", address: "Jl. Raya Bekasi KM 21, Cakung, Jakarta Timur 13910", phone: "021-4600-1234",
         email: "sales@ozwals.co.id", npwp: "01.234.567.8-045.000", bankName: "Bank Mandiri", bankAccount: "123-00-4567890-1", bankHolder: "PT Ozwals Conveyor Indonesia", logoUrl: "",
+        banks: [
+          { branchId: "br-jkt", bankName: "Bank Mandiri", account: "123-00-4567890-1", holder: "PT Ozwals Conveyor Indonesia" },
+          { branchId: "br-sby", bankName: "Bank BCA", account: "456-789-0123", holder: "PT Ozwals Conveyor Indonesia" },
+          { branchId: "br-mdn", bankName: "Bank BNI", account: "098-765-4321", holder: "PT Ozwals Conveyor Indonesia" },
+        ],
       },
     },
     { id: "numbering", value: Object.entries(DOC_PATTERNS).map(([docType, [pattern, resetPeriod]]) => ({ docType, pattern, resetPeriod, nextSeq: 1, periodKey: periodKey(resetPeriod) })) },
     { id: "sales", value: { maxDiscountSalesPct: "5", maxDiscountManagerPct: "15", monthlyTargetTotal: "2500000000", targets: [{ userId: "u-sales", amount: "1000000000" }, { userId: "u-sales2", amount: "800000000" }, { userId: "u-sales3", amount: "700000000" }] } },
     { id: "ppic", value: { hoursPerShift: 7, shiftsPerDay: 1, workDaysPerMonth: 22, defaultScrapPct: "5", grossMethod: "yield", defaultSafetyStock: "10", allowancePct: "15" } },
     { id: "engineering", value: { overheadPct: "12", adminPct: "5", depreciationPct: "2", safetyPct: "2", maintenancePct: "3" } },
-    { id: "accounting", value: { reminderDays: [-7, -3, 0, 3, 7], defaultTermDays: 30 } },
+    { id: "accounting", value: { reminderDays: [-7, -3, 0, 3, 7], defaultTermDays: 30, dpPct: "30", reimbursementCategories: [
+      { code: "transport", name: "Transport", limit: "500000" },
+      { code: "meal", name: "Makan", limit: "300000" },
+      { code: "parking", name: "Parkir & tol", limit: "200000" },
+      { code: "atk", name: "ATK", limit: "250000" },
+      { code: "other", name: "Lain-lain", limit: "0" },
+    ] } },
+    { id: "purchase", value: { priceVarianceWarnPct: "5", vendorLinkDays: 7 } },
+    { id: "production", value: { overheadComponents: [
+      { code: "rent", name: "Sewa pabrik", monthly: "45000000", basis: "per_machine_hour" },
+      { code: "utilities", name: "Listrik & air umum", monthly: "28000000", basis: "per_machine_hour" },
+      { code: "supervision", name: "Supervisi produksi", monthly: "22000000", basis: "per_labor_hour" },
+      { code: "qc", name: "QC", monthly: "12000000", basis: "per_labor_hour" },
+      { code: "maintenance", name: "Perawatan umum", monthly: "9000000", basis: "per_machine_hour" },
+      { code: "cleaning", name: "Kebersihan & K3", monthly: "5000000", basis: "per_labor_hour" },
+      { code: "insurance", name: "Asuransi", monthly: "4000000", basis: "per_machine_hour" },
+      { code: "building", name: "Penyusutan bangunan", monthly: "6500000", basis: "per_machine_hour" },
+    ], basis: "per_machine_hour" } },
   ];
 }
 

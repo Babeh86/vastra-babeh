@@ -1,0 +1,131 @@
+{
+  "columns": {
+    "number": "Nomor",
+    "customer": "Pelanggan",
+    "product": "Produk",
+    "qty": "Qty",
+    "due": "Tanggal butuh",
+    "status": "Status",
+    "shortage": "Kurang"
+  },
+  "filter": {
+    "allStatuses": "Semua status"
+  },
+  "requestStatus": {
+    "new": "Baru",
+    "bom": "BOM disiapkan",
+    "mrp": "MRP selesai",
+    "ready": "Siap produksi",
+    "in_production": "Dalam produksi",
+    "done": "Selesai"
+  },
+  "woStatus": {
+    "created": "Dibuat",
+    "released": "Dirilis",
+    "in_progress": "Dikerjakan",
+    "done": "Selesai",
+    "closed": "Ditutup"
+  },
+  "requests": {
+    "title": "Order Request",
+    "search": "Cari nomor, pelanggan, produk…",
+    "empty": "Belum ada order request",
+    "emptyHint": "SO jalur Engineering muncul di sini setelah dikonfirmasi."
+  },
+  "cards": {
+    "open": "Request terbuka",
+    "bomPending": "Menunggu BOM",
+    "shortages": "Material kurang",
+    "overdue": "Segera jatuh tempo"
+  },
+  "detail": {
+    "notFound": "Order Request tidak ditemukan",
+    "back": "Kembali",
+    "plan": "Siapkan BOM",
+    "planned": "BOM disiapkan dari library",
+    "customer": "Pelanggan",
+    "product": "Produk",
+    "qty": "Kuantitas",
+    "due": "Tanggal butuh",
+    "so": "Sales order",
+    "fromLibrary": "Dari library produk",
+    "fromEstimate": "Dari estimasi Engineering"
+  },
+  "tabs": {
+    "bom": "BOM",
+    "routing": "Routing",
+    "mrp": "MRP"
+  },
+  "bom": {
+    "name": "Item",
+    "code": "Kode",
+    "type": "Tipe",
+    "qtyPer": "Qty per",
+    "scrap": "Scrap",
+    "onHand": "Stok",
+    "shortage": "Kurang",
+    "poLatest": "PO paling lambat"
+  },
+  "bomType": {
+    "make": "Buat sendiri",
+    "buy": "Beli",
+    "phantom": "Phantom"
+  },
+  "routing": {
+    "seq": "Op",
+    "op": "Operasi",
+    "machine": "Mesin / workstation",
+    "setup": "Setup",
+    "run": "Run",
+    "operators": "Operator",
+    "load": "Beban",
+    "minBatch": "mnt/batch",
+    "minUnit": "mnt/unit",
+    "hours": "jam",
+    "bottleneck": "bottleneck"
+  },
+  "mrp": {
+    "summary": "{{count}} item kurang — purchase request diusulkan untuk masing-masing.",
+    "allReady": "Semua material tersedia.",
+    "none": "Tidak ada kekurangan",
+    "noneHint": "Setiap komponen tercakup stok atau penerimaan terjadwal."
+  },
+  "wo": {
+    "title": "Work Order",
+    "subAssembly": "Sub-assy",
+    "machine": "Mesin",
+    "progress": "Progres",
+    "planStart": "Rencana mulai",
+    "planFinish": "Rencana selesai",
+    "release": "Rilis",
+    "released": "Work Order dirilis ke Production",
+    "empty": "Belum ada work order",
+    "emptyHint": "Rilis work order untuk mengirimnya ke lantai produksi.",
+    "cards": {
+      "created": "Dibuat",
+      "released": "Dirilis",
+      "running": "Dikerjakan",
+      "done": "Selesai"
+    }
+  },
+  "schedule": {
+    "title": "Jadwal & Beban Mesin",
+    "machine": "Mesin / workstation",
+    "load": "Beban",
+    "capacity": "Kapasitas",
+    "loadPct": "Beban %",
+    "state": "Kondisi",
+    "hours": "jam",
+    "overloaded": "Overload",
+    "underused": "Kurang terpakai",
+    "healthy": "Sehat",
+    "targetRange": "80–85%",
+    "empty": "Belum ada beban mesin",
+    "emptyHint": "Beban mesin muncul setelah work order dijadwalkan.",
+    "cards": {
+      "machines": "Mesin terbebani",
+      "overloaded": "Overload",
+      "target": "Rentang target"
+    }
+  }
+}

@@ -7,9 +7,10 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useForm, type Control, type DefaultValues, type FieldValues, type Path, type Resolver, type UseFormReturn } from "react-hook-form";
+import { useFieldArray, useForm, type Control, type DefaultValues, type FieldValues, type Path, type Resolver, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z, type ZodType } from "zod";
+import { Plus, Trash } from "@phosphor-icons/react";
 import { Button, Code, CurrencyField, DecimalField, FormSection, NumberField, SelectField, TextField, TextareaField } from "@ozwals/ui";
 import { PageLayout } from "@ozwals/ui";
 import { LoadingState, MessageStrip } from "@ozwals/platform-ui";
@@ -18,11 +19,12 @@ import { ApiError } from "@ozwals/api-client";
 import { formatDocNumber } from "@ozwals/utils";
 import { toast } from "sonner";
 import { DOC_TYPES, useSaveSettings, useSettings, type SettingsMap, type SettingsSection } from "../settings.api";
-import { roleQueries, userQueries } from "@/features/master/master.api";
+import { branchQueries, roleQueries, userQueries } from "@/features/master/master.api";
 
-const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "accounting"];
+const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "purchase", "production", "accounting"];
 const zDec = z.string().regex(/^\d+(\.\d+)?$/, "settings:errors.numberInvalid");
 const zReq = z.string().min(1, "settings:errors.required");
+const BASIS = ["per_machine_hour", "per_labor_hour", "pct_direct"] as const;
 
 export function SettingsPage() {
   const { t } = useTranslation("settings");
@@ -34,6 +36,8 @@ export function SettingsPage() {
       {tab === "sales" ? <SalesForm /> : null}
       {tab === "ppic" ? <PpicForm /> : null}
       {tab === "engineering" ? <EngineeringForm /> : null}
+      {tab === "purchase" ? <PurchaseForm /> : null}
+      {tab === "production" ? <ProductionForm /> : null}
       {tab === "accounting" ? <AccountingForm /> : null}
     </PageLayout>
   );
@@ -101,15 +105,54 @@ function SettingsFormInner<K extends SettingsSection, V extends FieldValues>({
   );
 }
 
+/** Header + baris untuk tabel editor di dalam form pengaturan. */
+function EditorTable({ headers, children }: { headers: string[]; children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-muted-foreground">
+          <tr>
+            {headers.map((h, i) => (
+              <th key={`${h}-${i}`} className="pb-2 pr-4 font-medium">
+                {h}
+              </th>
+            ))}
+            <th className="pb-2" />
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function RemoveRowButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <Button type="button" size="sm" variant="ghost" onClick={onClick} aria-label={label}>
+      <Trash />
+    </Button>
+  );
+}
+
 // ── Profil perusahaan ───────────────────────────────────────────────────────
 const companySchema = z.object({
   name: zReq, address: z.string(), phone: z.string(), email: z.string().email("settings:errors.emailInvalid").or(z.literal("")), npwp: z.string(),
   bankName: z.string(), bankAccount: z.string(), bankHolder: z.string(), logoUrl: z.string(),
+  banks: z.array(z.object({ branchId: z.string(), bankName: z.string(), account: z.string(), holder: z.string() })),
 });
+type CompanyValues = z.infer<typeof companySchema>;
 function CompanyForm() {
   const { t } = useTranslation("settings");
+  const branchQuery = branchQueries.useLookup();
+  const branches = useMemo(() => branchQuery.data?.rows ?? [], [branchQuery.data]);
+  const branchName = useMemo(() => new Map(branches.map((b) => [b.id, b.name])), [branches]);
   return (
-    <SettingsForm section="company" schema={companySchema} toValues={(d) => d} toBody={(v) => v}>
+    <SettingsForm
+      section="company"
+      schema={companySchema}
+      toValues={(d) => ({ ...d, banks: d.banks ?? [] })}
+      toBody={(v) => v}
+    >
       {(control, form) => (
         <>
           <FormSection title={t("company.identity")}>
@@ -148,16 +191,54 @@ function CompanyForm() {
               ) : null}
             </div>
           </FormSection>
-          <FormSection title={t("company.bank")}>
+          <FormSection title={t("company.bank")} description={t("company.bankHint")}>
             <div className="grid gap-4 sm:grid-cols-3">
               <TextField control={control} name="bankName" label={t("company.bankName")} />
               <TextField control={control} name="bankAccount" label={t("company.bankAccount")} />
               <TextField control={control} name="bankHolder" label={t("company.bankHolder")} />
             </div>
           </FormSection>
+          <FormSection title={t("company.banksPerBranch")} description={t("company.banksPerBranchHint")}>
+            <BanksEditor control={control} branchName={branchName} branches={branches} />
+          </FormSection>
         </>
       )}
     </SettingsForm>
+  );
+}
+
+function BanksEditor({ control, branches, branchName }: { control: Control<CompanyValues>; branches: { id: string; name: string }[]; branchName: Map<string, string> }) {
+  const { t } = useTranslation("settings");
+  const { fields, append, remove } = useFieldArray({ control, name: "banks" });
+  const branchOptions = branches.map((b) => ({ value: b.id, label: b.name }));
+  return (
+    <div className="space-y-3">
+      <EditorTable headers={[t("company.branch"), t("company.bankName"), t("company.bankAccount"), t("company.bankHolder")]}>
+        {fields.map((field, i) => (
+          <tr key={field.id} className="border-t border-border align-top">
+            <td className="py-2 pr-4">
+              <SelectField control={control} name={`banks.${i}.branchId`} label="" options={branchOptions} />
+              <span className="sr-only">{branchName.get(field.branchId)}</span>
+            </td>
+            <td className="py-2 pr-4">
+              <TextField control={control} name={`banks.${i}.bankName`} label="" />
+            </td>
+            <td className="py-2 pr-4">
+              <TextField control={control} name={`banks.${i}.account`} label="" />
+            </td>
+            <td className="py-2 pr-4">
+              <TextField control={control} name={`banks.${i}.holder`} label="" />
+            </td>
+            <td className="py-2 text-right">
+              <RemoveRowButton onClick={() => remove(i)} label={t("common.remove")} />
+            </td>
+          </tr>
+        ))}
+      </EditorTable>
+      <Button type="button" size="sm" variant="outline" onClick={() => append({ branchId: branches[0]?.id ?? "", bankName: "", account: "", holder: "" })}>
+        <Plus /> {t("company.addBank")}
+      </Button>
+    </div>
   );
 }
 
@@ -305,25 +386,146 @@ function EngineeringForm() {
   );
 }
 
+// ── Purchase ────────────────────────────────────────────────────────────────
+const purchaseSchema = z.object({ priceVarianceWarnPct: zDec, vendorLinkDays: z.number().min(1).max(90) });
+function PurchaseForm() {
+  const { t } = useTranslation("settings");
+  return (
+    <SettingsForm section="purchase" schema={purchaseSchema} toValues={(d) => d} toBody={(v) => v}>
+      {(control) => (
+        <FormSection title={t("purchase.title")} description={t("purchase.hint")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <DecimalField control={control} name="priceVarianceWarnPct" label={t("purchase.priceVarianceWarnPct")} suffix="%" />
+            <NumberField control={control} name="vendorLinkDays" label={t("purchase.vendorLinkDays")} min={1} max={90} suffix={t("purchase.daysSuffix")} />
+          </div>
+        </FormSection>
+      )}
+    </SettingsForm>
+  );
+}
+
+// ── Production (overhead pabrik, diisi PPIC) ────────────────────────────────
+const productionSchema = z.object({
+  basis: z.enum(BASIS),
+  overheadComponents: z.array(z.object({ code: z.string(), name: z.string(), monthly: zDec, basis: z.enum(BASIS) })),
+});
+type ProductionValues = z.infer<typeof productionSchema>;
+function ProductionForm() {
+  const { t } = useTranslation("settings");
+  return (
+    <SettingsForm
+      section="production"
+      schema={productionSchema}
+      toValues={(d) => ({ basis: d.basis, overheadComponents: d.overheadComponents })}
+      toBody={(v) => v}
+    >
+      {(control) => (
+        <FormSection title={t("production.overhead")} description={t("production.overheadHint")}>
+          <div className="mb-4 max-w-sm">
+            <SelectField
+              control={control}
+              name="basis"
+              label={t("production.basis")}
+              options={BASIS.map((b) => ({ value: b, label: t(`production.bases.${b}`) }))}
+            />
+          </div>
+          <OverheadEditor control={control} />
+        </FormSection>
+      )}
+    </SettingsForm>
+  );
+}
+
+function OverheadEditor({ control }: { control: Control<ProductionValues> }) {
+  const { t } = useTranslation("settings");
+  const { fields, append, remove } = useFieldArray({ control, name: "overheadComponents" });
+  const basisOptions = BASIS.map((b) => ({ value: b, label: t(`production.bases.${b}`) }));
+  return (
+    <div className="space-y-3">
+      <EditorTable headers={[t("production.component"), t("production.monthly"), t("production.basis")]}>
+        {fields.map((field, i) => (
+          <tr key={field.id} className="border-t border-border align-top">
+            <td className="py-2 pr-4">
+              <TextField control={control} name={`overheadComponents.${i}.name`} label="" />
+            </td>
+            <td className="py-2 pr-4">
+              <CurrencyField control={control} name={`overheadComponents.${i}.monthly`} label="" currency="IDR" />
+            </td>
+            <td className="py-2 pr-4">
+              <SelectField control={control} name={`overheadComponents.${i}.basis`} label="" options={basisOptions} />
+            </td>
+            <td className="py-2 text-right">
+              <RemoveRowButton onClick={() => remove(i)} label={t("common.remove")} />
+            </td>
+          </tr>
+        ))}
+      </EditorTable>
+      <Button type="button" size="sm" variant="outline" onClick={() => append({ code: `comp-${Date.now()}`, name: "", monthly: "0", basis: "per_machine_hour" })}>
+        <Plus /> {t("production.addComponent")}
+      </Button>
+    </div>
+  );
+}
+
 // ── Accounting ──────────────────────────────────────────────────────────────
-const accountingSchema = z.object({ reminderDays: z.string().regex(/^-?\d+(\s*,\s*-?\d+)*$/, "settings:errors.reminderDays"), defaultTermDays: z.number().min(0) });
+const accountingSchema = z.object({
+  reminderDays: z.string().regex(/^-?\d+(\s*,\s*-?\d+)*$/, "settings:errors.reminderDays"),
+  defaultTermDays: z.number().min(0),
+  dpPct: zDec,
+  reimbursementCategories: z.array(z.object({ code: z.string(), name: z.string(), limit: zDec })),
+});
+type AccountingValues = z.infer<typeof accountingSchema>;
 function AccountingForm() {
   const { t } = useTranslation("settings");
   return (
     <SettingsForm
       section="accounting"
       schema={accountingSchema}
-      toValues={(d) => ({ reminderDays: d.reminderDays.join(", "), defaultTermDays: d.defaultTermDays })}
-      toBody={(v) => ({ reminderDays: v.reminderDays.split(",").map((x) => Number(x.trim())), defaultTermDays: v.defaultTermDays })}
+      toValues={(d) => ({ reminderDays: d.reminderDays.join(", "), defaultTermDays: d.defaultTermDays, dpPct: d.dpPct ?? "30", reimbursementCategories: d.reimbursementCategories ?? [] })}
+      toBody={(v) => ({ reminderDays: v.reminderDays.split(",").map((x) => Number(x.trim())), defaultTermDays: v.defaultTermDays, dpPct: v.dpPct, reimbursementCategories: v.reimbursementCategories })}
     >
       {(control) => (
-        <FormSection title={t("accounting.reminder")} description={t("accounting.reminderHint")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField control={control} name="reminderDays" label={t("accounting.reminderDays")} placeholder="-7, -3, 0, 3, 7" />
-            <NumberField control={control} name="defaultTermDays" label={t("accounting.defaultTermDays")} min={0} />
-          </div>
-        </FormSection>
+        <>
+          <FormSection title={t("accounting.reminder")} description={t("accounting.reminderHint")}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextField control={control} name="reminderDays" label={t("accounting.reminderDays")} placeholder="-7, -3, 0, 3, 7" />
+              <NumberField control={control} name="defaultTermDays" label={t("accounting.defaultTermDays")} min={0} />
+              <DecimalField control={control} name="dpPct" label={t("accounting.dpPct")} suffix="%" />
+            </div>
+          </FormSection>
+          <FormSection title={t("accounting.reimbursement")} description={t("accounting.reimbursementHint")}>
+            <ReimbursementEditor control={control} />
+          </FormSection>
+        </>
       )}
     </SettingsForm>
+  );
+}
+
+function ReimbursementEditor({ control }: { control: Control<AccountingValues> }) {
+  const { t } = useTranslation("settings");
+  const { fields, append, remove } = useFieldArray({ control, name: "reimbursementCategories" });
+  return (
+    <div className="space-y-3">
+      <EditorTable headers={[t("accounting.categoryName"), t("accounting.categoryLimit")]}>
+        {fields.map((field, i) => (
+          <tr key={field.id} className="border-t border-border align-top">
+            <td className="py-2 pr-4">
+              <TextField control={control} name={`reimbursementCategories.${i}.name`} label="" />
+            </td>
+            <td className="py-2 pr-4">
+              <CurrencyField control={control} name={`reimbursementCategories.${i}.limit`} label="" currency="IDR" />
+              <p className="mt-1 text-xs text-muted-foreground">{t("accounting.limitZeroHint")}</p>
+            </td>
+            <td className="py-2 text-right">
+              <RemoveRowButton onClick={() => remove(i)} label={t("common.remove")} />
+            </td>
+          </tr>
+        ))}
+      </EditorTable>
+      <Button type="button" size="sm" variant="outline" onClick={() => append({ code: `cat-${Date.now()}`, name: "", limit: "0" })}>
+        <Plus /> {t("accounting.addCategory")}
+      </Button>
+    </div>
   );
 }

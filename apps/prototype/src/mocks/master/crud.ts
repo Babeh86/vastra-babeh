@@ -21,6 +21,25 @@ import {
 
 export type FieldErrors = Record<string, string[]>;
 
+/**
+ * Registry "in use": modul pemakai (penjualan, pembelian, …) mendaftarkan pemeriksaannya di sini,
+ * supaya master yang sudah dipakai dokumen hanya bisa dinonaktifkan, bukan dihapus (PRD §4.1).
+ * Pemakai memanggil `registerInUse` sekali saat modulnya dimuat; master tidak perlu mengimpor mereka
+ * (menghindari impor melingkar).
+ */
+export type InUseCheck = (url: string, id: string, s: Say) => { code: string; message: string } | null;
+const inUseChecks = new Set<InUseCheck>();
+export function registerInUse(check: InUseCheck): void {
+  inUseChecks.add(check);
+}
+function checkInUse(url: string, id: string, s: Say) {
+  for (const check of inUseChecks) {
+    const hit = check(url, id, s);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 export type CrudOptions<Row extends { id: string; createdAt?: string }> = {
   url: string;
   collection: Collection<Row>;
@@ -127,7 +146,7 @@ export function crudHandlers<Row extends { id: string; createdAt?: string }>(o: 
       if (guard.response) return guard.response;
       const row = o.collection.find(String(params.id));
       if (!row) return nf(s);
-      const block = o.blockDelete?.(row, s);
+      const block = o.blockDelete?.(row, s) ?? checkInUse(o.url, row.id, s);
       if (block) return conflict(block.code, block.message);
       o.collection.remove(row.id);
       o.afterChange?.();
