@@ -1,8 +1,8 @@
 # Spec — 003 Warehouse
 
-Status: **Draft**
+Status: **Selesai** (10 Okt 2026)
 
-Branch: `dev/003-inventory-warehouse` · Rujukan: [PRD §4.4](../../../PRD.md)
+Branch: `dev/003-inventory-revisi` · Rujukan: [PRD §4.4](../../../PRD.md)
 
 ## Tujuan
 Gudang bisa melakukan barang masuk/keluar manual, transfer antar cabang, dan stock opname.
@@ -11,13 +11,11 @@ Semua perubahan saldo lewat satu pintu mutasi dengan aturan dari
 
 ## Aturan
 
-**Pembelian hanya lewat pusat**
-- Purchasing dan Accounting hanya ada di kantor pusat (Jakarta). Barang dari supplier hanya
-  boleh masuk di cabang Jakarta (`PURCHASE_IN` / barang masuk manual dari supplier ditolak 422 di
-  cabang lain).
-- Cabang Surabaya & Medan mendapat barang lewat **transfer dari Jakarta** (atau cabang lain).
-  Barang masuk manual di cabang hanya untuk asal "lainnya" (koreksi, temuan) dan memakai harga
-  Inventory — tanpa input harga.
+**Penerimaan pembelian di gudang peminta (revisi 009)**
+- Barang dari supplier boleh masuk di **cabang mana pun** (pusat untuk kebutuhan PPIC, gudang cabang
+  untuk kebutuhan cabang). Goods Receipt per PO dikerjakan Warehouse **gudang tujuan**; hanya qty
+  baik yang masuk stok (harga PO), reject masuk gudang reject tanpa nilai.
+- Cabang juga tetap bisa diisi lewat **transfer dari cabang lain**.
 
 ## Cakupan — layar
 

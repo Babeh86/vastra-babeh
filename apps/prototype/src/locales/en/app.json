@@ -25,6 +25,7 @@
     "movements": "Goods in/out",
     "transfers": "Stock transfers",
     "opname": "Stock counts",
+    "tasks": "Warehouse tasks",
     "salesGroup": "Sales",
     "quotations": "Quotations",
     "priceRequests": "Price requests",

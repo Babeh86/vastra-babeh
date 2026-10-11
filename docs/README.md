@@ -37,8 +37,8 @@ docs/
 | 001 | [Alur dokumentasi fitur](001-alur-docs/spec.md) | selesai |
 | 002 | [Master Data](PRD/01-master-data/002-master-data/prd.md) | **selesai** (revisi 007–011 terpasang) |
 | 002 | [Settings](PRD/02-settings/002-settings/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
-| 003 | [Inventory](PRD/03-inventory/003-inventory/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
-| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
+| 003 | [Inventory](PRD/03-inventory/003-inventory/prd.md) | **selesai** (revisi 007–011 terpasang) |
+| 003 | [Warehouse](PRD/04-warehouse/003-warehouse/prd.md) | **selesai** (revisi 007–011 terpasang) |
 | 004 | [Sales: Quotation](PRD/05-sales/004-sales-quotation/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
 | 005 | [Sales: SO, Deliveries, Return](PRD/05-sales/005-sales-order/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
 | 006 | [Engineering](PRD/06-engineering/006-engineering/prd.md) | dibangun; PRD disetujui; **revisi kode dijadwalkan** |
@@ -53,5 +53,5 @@ docs/
 - **Lanjutan fase 2**: tulis `spec → plan → todo → kode` untuk 007–011, mulai dari **007 PPIC**
   (PRD sudah disetujui). Nomor rilis 007–011 mengikuti PRD §7.
 - **Revisi kode 002–006**: daftar perubahan per fitur + dikerjakan bersama fitur mana ada di
-  [PRD.md §7](PRD.md). PRD 002–006 sudah memuat bagian "Perubahan dari keputusan 007–011"; kode &
-  spec belum disesuaikan.
+  [PRD.md §7](PRD.md). 002 (Master Data) & 003 (Inventory + Warehouse) **sudah selesai**; tersisa
+  **004 (Quotation), 005 (SO/Deliveries/Return), 006 (Engineering)** — dikerjakan bersama 007–011.

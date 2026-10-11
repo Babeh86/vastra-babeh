@@ -64,6 +64,8 @@ export type PurchaseRequest = {
   origin: "ppic" | "branch" | "manual";
   originLabel: string;
   destinationLabel: string;
+  /** Cabang gudang tujuan (penerimaan di gudang peminta). */
+  destinationBranchId?: string;
   neededBy: string;
   status: RequestStatus;
   lines: PurchaseLine[];
@@ -80,6 +82,8 @@ export type PurchaseOrder = {
   orderDate: string;
   expectedDate: string;
   destinationLabel: string;
+  /** Cabang gudang tujuan (penerimaan di gudang peminta, 003/009). */
+  destinationBranchId?: string;
   total: string;
   lines: PurchaseLine[];
 };
@@ -89,9 +93,10 @@ export type GoodsReceipt = {
   number: string;
   poNumber: string;
   vendorName: string;
+  destinationBranchId?: string;
   receivedAt: string;
   status: "all" | "partial";
-  lines: { id: string; partName: string; ordered: string; received: string; reject: string }[];
+  lines: { id: string; partCode?: string; partName: string; ordered: string; received: string; reject: string }[];
 };
 
 export type PurchaseSummary = {
@@ -153,3 +158,17 @@ export const useGoodsReceipts = (query: ListQuery & { q?: string } = {}) =>
     queryFn: () => listGoodsReceipts(query),
     placeholderData: keepPreviousData,
   });
+
+/** Goods Receipt: Warehouse gudang tujuan mencatat penerimaan per PO (003 revisi). */
+export type GoodsReceiptBody = { poId: string; receivedAt?: string; lines: { partCode?: string; qtyGood: string; qtyReject: string; rejectReason?: string }[] };
+export const createGoodsReceipt = (body: GoodsReceiptBody) => client.post<GoodsReceipt>("/purchase/receipts", body);
+export function useCreateGoodsReceipt() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: createGoodsReceipt,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["purchase"] });
+      void qc.invalidateQueries({ queryKey: ["inventory"] });
+    },
+  });
+}

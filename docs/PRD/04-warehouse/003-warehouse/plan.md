@@ -1,6 +1,6 @@
 # Plan — 003 Warehouse
 
-Status: **Draft**
+Status: **Selesai**
 
 Branch: `dev/003-inventory-warehouse`
 

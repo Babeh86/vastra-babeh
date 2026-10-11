@@ -283,6 +283,13 @@ export const navGroups: NavigationGroup[] = [
         permission: "inventory.stock.read",
       },
       {
+        id: "tasks",
+        label: "app:nav.tasks",
+        path: "/warehouse/tasks",
+        icon: "ClipboardText",
+        permission: "warehouse.movement.read",
+      },
+      {
         id: "movements",
         label: "app:nav.movements",
         path: "/warehouse/movements",

@@ -7,6 +7,7 @@ import { demoUsers } from "./users";
 import { masterHandlers } from "./master";
 import { settingsHandlers } from "./settings.mock";
 import { warehouseHandlers } from "./inventory";
+import { warehouseTaskHandlers } from "./warehouse-bon.mock";
 import { salesHandlers } from "./sales";
 import { ppicHandlers } from "./ppic.mock";
 import { productionHandlers } from "./production.mock";
@@ -23,6 +24,7 @@ export function startMocks(basePath: string) {
       ...masterHandlers(base),
       ...settingsHandlers(base),
       ...warehouseHandlers(base),
+      ...warehouseTaskHandlers(base),
       ...salesHandlers(base),
       ...ppicHandlers(base),
       ...productionHandlers(base),

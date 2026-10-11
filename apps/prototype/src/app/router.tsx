@@ -76,6 +76,7 @@ const TransfersPage = page(
 );
 const OpnamesPage = page(() => import("../features/warehouse/pages/OpnamesPage"), "OpnamesPage");
 const OpnamePage = page(() => import("../features/warehouse/pages/OpnamePage"), "OpnamePage");
+const WarehouseTasksPage = page(() => import("../features/warehouse/pages/WarehouseTasksPage"), "WarehouseTasksPage");
 // PPIC
 const PpicOrderRequestsPage = page(
   () => import("../features/ppic/pages/PpicOrderRequestsPage"),
@@ -227,6 +228,7 @@ export function AppRouter() {
           <Route path="transfers" element={<TransfersPage />} />
           <Route path="opname" element={<OpnamesPage />} />
           <Route path="opname/:id" element={<OpnamePage />} />
+          <Route path="tasks" element={<WarehouseTasksPage />} />
         </Route>
         <Route path="ppic">
           <Route path="order-requests" element={<PpicOrderRequestsPage />} />

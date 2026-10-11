@@ -58,8 +58,7 @@
     "titleOut": "Record goods out",
     "search": "Search number, part, customer…",
     "empty": "No movements yet",
-    "saved": "Movement {{number}} saved",
-    "hqOnly": "Goods from suppliers may only be received at head office (Jakarta). Branches are supplied by transfer."
+    "saved": "Movement {{number}} saved"
   },
   "transfer": {
     "title": "Stock transfers",
@@ -166,6 +165,55 @@
       "reopen": "{{number}} back to counting",
       "post": "{{number}} posted — stock adjusted",
       "cancel": "{{number}} cancelled"
+    }
+  },
+  "tasks": {
+    "title": "Warehouse Tasks",
+    "kind": "Task",
+    "number": "Document",
+    "label": "Description",
+    "branch": "Branch",
+    "open": "Open",
+    "wo": "Work order",
+    "project": "Project",
+    "items": "Items",
+    "by": "Requested by",
+    "status": "Status",
+    "store": "Store",
+    "approve": "Approve",
+    "reject": "Reject",
+    "receive": "Receive",
+    "approved": "Picking slip approved — stock issued",
+    "rejected": "Picking slip rejected",
+    "received": "Storage slip received — goods entered FG",
+    "empty": "No tasks",
+    "emptyHint": "Picking, goods receipt, picking and storage slips waiting for the warehouse appear here.",
+    "tabs": {
+      "all": "All tasks",
+      "pickingSlip": "Picking slips",
+      "storageSlip": "Storage slips"
+    },
+    "cards": {
+      "picking": "Picking SJ",
+      "receipt": "Goods receipt",
+      "pickingSlip": "Picking slips",
+      "storageSlip": "Storage slips"
+    },
+    "kinds": {
+      "picking": "Picking delivery note",
+      "receipt": "Goods receipt",
+      "picking_slip": "Material picking",
+      "storage_slip": "Finished goods storage"
+    },
+    "bpStatus": {
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "bsStatus": {
+      "submitted": "Submitted",
+      "approved": "Approved by PPIC",
+      "received": "Received"
     }
   }
 }

@@ -7,7 +7,7 @@
  *  - satu harga untuk semua cabang = `Part.avgPrice` (harga Inventory perusahaan). Harga hanya
  *    berubah saat barang masuk berharga (pembelian / dari supplier / hasil produksi), dengan
  *    rata-rata bergerak atas qty seluruh perusahaan (stock + wip + fg, tanpa reject);
- *  - barang dari supplier hanya boleh masuk di kantor pusat (Jakarta);
+ *  - barang dari supplier boleh masuk di **cabang mana pun** (penerimaan di gudang peminta, 009);
  *  - store `reject` tidak bernilai; `wip`/`fg` hanya di cabang produksi.
  *
  * Penyimpanan dipisah lewat `LedgerStore` supaya seed bisa membangun riwayat panjang di memori
@@ -15,10 +15,8 @@
  */
 import { compareDecimal, divideDecimal, multiplyDecimal, roundDecimal, sumDecimals } from "@ozwals/utils";
 import type { Say } from "@ozwals/mock-server";
-import { branches, BRANCH_JAKARTA } from "../master/branches.mock";
+import { branches } from "../master/branches.mock";
 import { parts, type PartRow } from "../master/parts.mock";
-
-export const HQ_BRANCH = BRANCH_JAKARTA;
 
 export type Store = "stock" | "wip" | "fg" | "reject";
 export const STORES: Store[] = ["stock", "wip", "fg", "reject"];
@@ -59,6 +57,8 @@ export type MovementRow = {
   refType?: string;
   refNumber?: string;
   counterparty?: Counterparty;
+  /** Project/SO pemilik (dipakai FG/WIP per project, 008). */
+  projectNumber?: string;
   userId: string;
   userName: string;
   note?: string;
@@ -75,6 +75,7 @@ export type PostInput = {
   refType?: string;
   refNumber?: string;
   counterparty?: Counterparty;
+  projectNumber?: string;
   note?: string;
   lines: PostLine[];
 };
@@ -112,9 +113,6 @@ export function postTo(store: LedgerStore, input: PostInput, actor: Actor, s: Sa
     return { status: 422, code: "invalid", message: s("Gudang WIP/FG hanya ada di cabang produksi.", "WIP/FG stores exist only at the production branch."), fieldErrors: { store: [s("Hanya di cabang produksi.", "Production branch only.")] } };
   }
   const priced = isPricedIn(input.type, input.counterparty) && input.store !== "reject";
-  if ((input.type === "PURCHASE_IN" || (input.type === "MANUAL_IN" && input.counterparty?.kind === "supplier")) && input.branchId !== HQ_BRANCH) {
-    return { status: 422, code: "purchase_hq_only", message: s("Barang dari supplier hanya boleh masuk di kantor pusat. Cabang diisi lewat transfer.", "Goods from suppliers may only be received at head office. Branches are supplied by transfer."), fieldErrors: { branchId: [s("Pembelian hanya lewat pusat.", "Purchasing goes through head office.")] } };
-  }
   if (!input.lines.length) return { status: 422, code: "invalid", message: s("Minimal satu baris part.", "At least one part line."), fieldErrors: { lines: [s("Minimal satu baris part.", "At least one part line.")] } };
 
   // Validasi semua baris dulu — satu dokumen masuk utuh atau ditolak utuh.
@@ -183,6 +181,7 @@ export function postTo(store: LedgerStore, input: PostInput, actor: Actor, s: Sa
       refType: input.refType,
       refNumber: input.refNumber,
       counterparty: input.counterparty,
+      projectNumber: input.projectNumber,
       userId: actor.id,
       userName: actor.name,
       note: input.note,

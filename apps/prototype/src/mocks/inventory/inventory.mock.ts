@@ -2,14 +2,14 @@
  * Backend palsu /inventory/* dan /warehouse/movements — mengikuti kontrak di
  * features/inventory/inventory.api.ts dan features/warehouse/warehouse.api.ts.
  */
-import { created, fail, http, invalid, notFound, ok, readListQuery, requireAuth, say, type DemoUser, type ListOptions } from "@ozwals/mock-server";
+import { conflict, created, fail, http, invalid, noContent, notFound, ok, readListQuery, requireAuth, say, type DemoUser, type ListOptions } from "@ozwals/mock-server";
 import { compareDecimal, multiplyDecimal, roundDecimal, sumDecimals } from "@ozwals/utils";
 import { branches } from "../master/branches.mock";
 import { parts, type PartRow } from "../master/parts.mock";
 import { users } from "../master/users.mock";
 import { issueNumber } from "../settings.mock";
 import { STORES, type Counterparty, type MovementRow, type MovementType, type PostError, type Store } from "./ledger";
-import { balances, movements, post, transfers } from "./state";
+import { balances, fgLotValue, fgLots, movements, post, qtyOf, reservations, reservedQty, transfers } from "./state";
 
 const dec = (v: string | null | undefined, places = 4) => roundDecimal(v ?? "0", places) ?? "0";
 
@@ -58,8 +58,19 @@ function itemOf(part: PartRow, stores: Store[]) {
   const rows = balances.where((b) => b.partId === part.id && stores.includes(b.store));
   const qty: Record<string, string> = {};
   for (const b of rows) qty[b.branchId] = dec(sumDecimals([qty[b.branchId] ?? "0", b.qty]));
-  const valued = rows.filter((b) => b.store !== "reject").map((b) => b.qty);
+  // Stock dinilai harga Inventory; FG/WIP dinilai biaya produksi aktual lot (008).
+  const stockValued = rows.filter((b) => b.store === "stock").map((b) => b.qty);
+  const stockValue = dec(multiplyDecimal(dec(sumDecimals(stockValued)), part.avgPrice), 2);
+  const fgValue = stores.includes("fg") || stores.includes("wip") ? fgLotValue(part.id) : "0";
   const stockQty = (branchId: string) => balances.find(`${part.id}|${branchId}|stock`)?.qty ?? "0";
+  // Tercadang & tersedia per cabang (reservasi dicatat per store; dijumlah per cabang).
+  const reserved: Record<string, string> = {};
+  const available: Record<string, string> = {};
+  for (const b of branches.all()) {
+    const res = dec(sumDecimals(stores.map((st) => reservedQty(part.id, b.id, st))));
+    if (compareDecimal(res, "0") !== 0) reserved[b.id] = res;
+    available[b.id] = dec(sumDecimals([qty[b.id] ?? "0", `-${res}`]));
+  }
   return {
     partId: part.id,
     code: part.code,
@@ -70,8 +81,10 @@ function itemOf(part: PartRow, stores: Store[]) {
     sellPrice: part.sellPrice,
     status: part.status,
     qty,
+    reserved,
+    available,
     totalQty: dec(sumDecimals(Object.values(qty))),
-    value: dec(multiplyDecimal(dec(sumDecimals(valued)), part.avgPrice), 2),
+    value: dec(sumDecimals([stockValue, fgValue]), 2),
     belowMin: branches
       .all()
       .filter((b) => compareDecimal(part.minQty[b.id] ?? "0", "0") === 1 && compareDecimal(stockQty(b.id), part.minQty[b.id]!) === -1)
@@ -127,6 +140,8 @@ export function inventoryHandlers(base: string) {
       return ok({
         item: itemOf(part, STORES),
         balances: balances.where((b) => b.partId === part.id),
+        reservations: reservations.where((r) => r.partId === part.id),
+        fgLots: fgLots.where((l) => l.partId === part.id),
         firstIn: firstIn ? { date: firstIn.date, number: firstIn.number, counterparty: firstIn.counterparty } : null,
         lastOut: lastOut ? { date: lastOut.date, number: lastOut.number, counterparty: lastOut.counterparty } : null,
       });
@@ -157,7 +172,58 @@ export function inventoryHandlers(base: string) {
       const guard = requireAuth(request, "inventory.stock.read");
       if (guard.response) return guard.response;
       const p = new URL(request.url).searchParams;
-      return ok(balances.where((b) => (!p.get("partId") || b.partId === p.get("partId")) && (!p.get("branchId") || b.branchId === p.get("branchId")) && (!p.get("store") || b.store === p.get("store"))));
+      const rows = balances
+        .where((b) => (!p.get("partId") || b.partId === p.get("partId")) && (!p.get("branchId") || b.branchId === p.get("branchId")) && (!p.get("store") || b.store === p.get("store")))
+        .map((b) => {
+          const res = reservedQty(b.partId, b.branchId, b.store);
+          return { ...b, reserved: res, available: dec(sumDecimals([b.qty, `-${res}`])) };
+        });
+      return ok(rows);
+    }),
+
+    /** Reservasi stok per project (007). */
+    http.get(`${base}/inventory/reservations`, ({ request }) => {
+      const guard = requireAuth(request, "inventory.stock.read");
+      if (guard.response) return guard.response;
+      const p = new URL(request.url).searchParams;
+      return ok(reservations.where((r) => (!p.get("partId") || r.partId === p.get("partId")) && (!p.get("branchId") || r.branchId === p.get("branchId"))));
+    }),
+
+    http.post(`${base}/inventory/reservations`, async ({ request }) => {
+      const s = say(request);
+      const guard = requireAuth(request, "inventory.stock.write");
+      if (guard.response) return guard.response;
+      const body = (await request.json()) as { partId?: string; branchId?: string; store?: Store; qty?: string; projectNumber?: string; soId?: string; note?: string };
+      const errors: Record<string, string[]> = {};
+      const part = parts.find(body.partId ?? "");
+      if (!part) errors.partId = [s("Part wajib dipilih.", "Part is required.")];
+      const branch = branches.find(body.branchId ?? "");
+      if (!branch) errors.branchId = [s("Cabang wajib dipilih.", "Branch is required.")];
+      if (!body.projectNumber?.trim()) errors.projectNumber = [s("Nomor project wajib diisi.", "Project number is required.")];
+      if (!body.qty || !/^\d+(\.\d+)?$/.test(body.qty) || compareDecimal(body.qty, "0") !== 1) errors.qty = [s("Qty harus lebih dari 0.", "Qty must be greater than 0.")];
+      if (Object.keys(errors).length) return invalid(errors);
+      const store = body.store ?? "stock";
+      const free = dec(sumDecimals([qtyOf(body.partId!, body.branchId!, store), `-${reservedQty(body.partId!, body.branchId!, store)}`]));
+      if (compareDecimal(body.qty!, free) === 1) {
+        return conflict("insufficient_stock", s(`Tersedia ${Number(free)} — tidak bisa mencadangkan ${Number(body.qty)}.`, `Available ${Number(free)} — cannot reserve ${Number(body.qty)}.`));
+      }
+      const me = users.find(guard.user.id);
+      return created(
+        reservations.insert({
+          partId: body.partId!, branchId: body.branchId!, store, qty: body.qty!, projectNumber: body.projectNumber!.trim(), soId: body.soId, note: body.note,
+          created: { userId: guard.user.id, userName: me?.name ?? guard.user.name, at: new Date().toISOString() }, createdAt: new Date().toISOString(),
+        }),
+      );
+    }),
+
+    http.post(`${base}/inventory/reservations/:id/release`, ({ request, params }) => {
+      const s = say(request);
+      const guard = requireAuth(request, "inventory.stock.write");
+      if (guard.response) return guard.response;
+      const row = reservations.find(String(params.id));
+      if (!row) return notFound(s("Reservasi tidak ditemukan.", "Reservation not found."));
+      reservations.remove(row.id);
+      return noContent();
     }),
 
     http.get(`${base}/warehouse/movements`, ({ request }) => {

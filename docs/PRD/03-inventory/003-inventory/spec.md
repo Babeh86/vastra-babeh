@@ -1,8 +1,8 @@
 # Spec — 003 Inventory
 
-Status: **Draft**
+Status: **Selesai** (10 Okt 2026)
 
-Branch: `dev/003-inventory-warehouse` · Rujukan: [PRD §4.3](../../../PRD.md)
+Branch: `dev/003-inventory-revisi` · Rujukan: [PRD §4.3](../../../PRD.md)
 
 ## Tujuan
 Setiap part punya saldo per cabang dan per jenis gudang, setiap perubahan saldo tercatat sebagai

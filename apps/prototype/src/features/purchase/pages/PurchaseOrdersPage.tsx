@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { CheckCircle, Coins, Hourglass, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, Coins, Hourglass, Package, WarningCircle } from "@phosphor-icons/react";
 import {
   Button,
   Code,
@@ -28,6 +28,7 @@ import {
   type PurchaseOrder,
 } from "../purchase.api";
 import { usePurchaseLabels } from "../lib";
+import { GoodsReceiptDialog } from "../components/GoodsReceiptDialog";
 
 const selectClass =
   "h-[var(--control-h-sm)] rounded-[var(--radius-input)] border border-border bg-surface px-2 text-sm";
@@ -36,8 +37,10 @@ export function PurchaseOrdersPage() {
   const { t } = useTranslation("purchase");
   const labels = usePurchaseLabels();
   const canApprove = useHasPermission("purchase.order.approve");
+  const canReceive = useHasPermission("purchase.receipt.write");
   const [status, setStatus] = useState<"" | PoStatus>("");
   const [search, setSearch] = useState("");
+  const [receiving, setReceiving] = useState<PurchaseOrder | null>(null);
   const summary = usePurchaseSummary().data;
   const query = usePurchaseOrders({
     q: search,
@@ -84,23 +87,36 @@ export function PurchaseOrdersPage() {
       {
         id: "actions",
         header: "",
-        cell: ({ row }) =>
-          canApprove && row.original.status === "waiting_approval" ? (
-            <Button
-              size="sm"
-              disabled={approve.isPending}
-              onClick={() =>
-                approve.mutate(row.original.id, {
-                  onSuccess: () => toast.success(t("orders.approved")),
-                })
-              }
-            >
-              <CheckCircle /> {t("orders.approve")}
-            </Button>
-          ) : null,
+        cell: ({ row }) => {
+          const o = row.original;
+          if (canApprove && o.status === "waiting_approval") {
+            return (
+              <Button
+                size="sm"
+                disabled={approve.isPending}
+                onClick={() =>
+                  approve.mutate(o.id, {
+                    onSuccess: () => toast.success(t("orders.approved")),
+                  })
+                }
+              >
+                <CheckCircle /> {t("orders.approve")}
+              </Button>
+            );
+          }
+          // Warehouse gudang tujuan mencatat penerimaan per PO.
+          if (canReceive && (o.status === "sent" || o.status === "partial" || o.status === "approved")) {
+            return (
+              <Button size="sm" variant="outline" onClick={() => setReceiving(o)}>
+                <Package /> {t("receipts.receive")}
+              </Button>
+            );
+          }
+          return null;
+        },
       },
     ],
-    [t, labels, canApprove, approve],
+    [t, labels, canApprove, canReceive, approve],
   );
 
   return (
@@ -162,6 +178,7 @@ export function PurchaseOrdersPage() {
         bordered={false}
         labels={{ noRecordsTitle: t("orders.empty"), noRecordsDescription: t("orders.emptyHint") }}
       />
+      <GoodsReceiptDialog po={receiving} onClose={() => setReceiving(null)} />
     </PageShell>
   );
 }

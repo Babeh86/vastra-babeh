@@ -1,7 +1,7 @@
 /**
  * KONTRAK + CLIENT Gudang (tulis): barang masuk/keluar, transfer, stock opname.
  *
- *   POST /warehouse/movements   MovementBody → 201 Movement[] | 409 insufficient_stock | 422 (purchase_hq_only, fieldErrors)
+ *   POST /warehouse/movements   MovementBody → 201 Movement[] | 409 insufficient_stock | 422 fieldErrors
  *   GET  /warehouse/transfers?direction=in|out&status=&q=&page=   → Transfer[]
  *   GET  /warehouse/transfers/counts → { incoming, outgoing }  (menunggu aksi cabang user)
  *   GET  /warehouse/transfers/{id}   POST /warehouse/transfers  TransferBody → 201
@@ -12,7 +12,7 @@
  *   PUT  /warehouse/opnames/{id}/counts  [{ partId, countedQty, note }]
  *   POST /warehouse/opnames/{id}/start | review | reopen | post | cancel
  *
- * Pembelian hanya lewat pusat: barang masuk dari supplier hanya diterima di cabang Jakarta.
+ * Penerimaan barang pembelian di gudang peminta: barang masuk dari supplier boleh di cabang mana pun.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toDecimal, type Decimal, type ListQuery } from "@ozwals/types";
@@ -147,4 +147,28 @@ export function useSaveCounts() {
 export function useOpnameAction() {
   const refresh = useInvalidateStock();
   return useMutation({ mutationFn: ({ id, action }: { id: string; action: Parameters<typeof opnameAction>[1] }) => opnameAction(id, action), onSuccess: refresh });
+}
+
+// ── Tugas gudang & bon (003 revisi) ─────────────────────────────────────────
+export type WarehouseTask = { id: string; kind: "picking" | "receipt" | "picking_slip" | "storage_slip"; number: string; label: string; branchId: string; href: string; count: number };
+export const getWarehouseTasks = () => client.get<WarehouseTask[]>("/warehouse/tasks");
+export const useWarehouseTasks = () => useQuery({ queryKey: ["warehouse", "tasks"], queryFn: getWarehouseTasks });
+
+export type BonPengambilan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "approved" | "rejected"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; requestedBy: string; createdAt: string };
+export type BonSimpan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; store: "wip" | "fg"; status: "submitted" | "approved" | "received"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; createdAt: string };
+
+export const listBonPengambilan = (status?: string) => client.get<BonPengambilan[]>(`/warehouse/bon-pengambilan${status ? `?status=${status}` : ""}`);
+export const listBonSimpan = (status?: string) => client.get<BonSimpan[]>(`/warehouse/bon-simpan${status ? `?status=${status}` : ""}`);
+export const bonPengambilanAction = (id: string, action: "approve" | "reject") => client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/${action}`, {});
+export const bonSimpanReceive = (id: string) => client.post<BonSimpan>(`/warehouse/bon-simpan/${id}/receive`, {});
+
+export const useBonPengambilan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-pengambilan", status ?? ""], queryFn: () => listBonPengambilan(status) });
+export const useBonSimpan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-simpan", status ?? ""], queryFn: () => listBonSimpan(status) });
+export function useBonPengambilanAction() {
+  const refresh = useInvalidateStock();
+  return useMutation({ mutationFn: ({ id, action }: { id: string; action: "approve" | "reject" }) => bonPengambilanAction(id, action), onSuccess: refresh });
+}
+export function useBonSimpanReceive() {
+  const refresh = useInvalidateStock();
+  return useMutation({ mutationFn: bonSimpanReceive, onSuccess: refresh });
 }

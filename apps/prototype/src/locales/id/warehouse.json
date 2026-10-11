@@ -58,8 +58,7 @@
     "titleOut": "Catat barang keluar",
     "search": "Cari nomor, part, customer…",
     "empty": "Belum ada mutasi",
-    "saved": "Mutasi {{number}} tersimpan",
-    "hqOnly": "Barang dari supplier hanya boleh masuk di kantor pusat (Jakarta). Cabang diisi lewat transfer."
+    "saved": "Mutasi {{number}} tersimpan"
   },
   "transfer": {
     "title": "Transfer stok",
@@ -166,6 +165,55 @@
       "reopen": "{{number}} kembali dihitung",
       "post": "{{number}} diposting — stok disesuaikan",
       "cancel": "{{number}} dibatalkan"
+    }
+  },
+  "tasks": {
+    "title": "Tugas Gudang",
+    "kind": "Tugas",
+    "number": "Dokumen",
+    "label": "Keterangan",
+    "branch": "Cabang",
+    "open": "Buka",
+    "wo": "Work order",
+    "project": "Project",
+    "items": "Item",
+    "by": "Diminta oleh",
+    "status": "Status",
+    "store": "Gudang",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "receive": "Terima",
+    "approved": "Bon pengambilan disetujui — stok keluar",
+    "rejected": "Bon pengambilan ditolak",
+    "received": "Bon simpan diterima — barang masuk FG",
+    "empty": "Tidak ada tugas",
+    "emptyHint": "Picking, goods receipt, bon pengambilan, dan bon simpan yang menunggu gudang tampil di sini.",
+    "tabs": {
+      "all": "Semua tugas",
+      "pickingSlip": "Bon pengambilan",
+      "storageSlip": "Bon simpan"
+    },
+    "cards": {
+      "picking": "Picking SJ",
+      "receipt": "Goods receipt",
+      "pickingSlip": "Bon pengambilan",
+      "storageSlip": "Bon simpan"
+    },
+    "kinds": {
+      "picking": "Picking surat jalan",
+      "receipt": "Goods receipt",
+      "picking_slip": "Pengambilan bahan",
+      "storage_slip": "Penyimpanan barang jadi"
+    },
+    "bpStatus": {
+      "submitted": "Diajukan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "bsStatus": {
+      "submitted": "Diajukan",
+      "approved": "Disetujui PPIC",
+      "received": "Diterima"
     }
   }
 }

@@ -1,6 +1,6 @@
 # Todo — 003 Warehouse
 
-Status: **Draft**
+Status: **Selesai**
 
 ## Inti
 - [x] Penomoran `stockMovement` di Settings
@@ -24,3 +24,10 @@ Status: **Draft**
 - Kop surat & pratinjau cetak dibuat sekali di `features/settings/components/DocumentPrint.tsx`
   (dipakai lagi untuk quotation, surat jalan, PO, invoice).
 - Di cabang selain pusat, form barang masuk tidak menawarkan "Supplier".
+
+## Revisi dari keputusan 007–011 (GitHub epic #10, issues #15–#17) — Selesai
+- [x] **Penerimaan PO di gudang cabang peminta** (#15) — `destinationBranchId` pada PO/GR, `POST /purchase/receipts`, hanya qty baik masuk stok (harga PO), reject tanpa nilai, 403/409 lintas cabang
+- [x] **Layar tugas gudang** (#16) — `GET /warehouse/tasks` (picking SJ, goods receipt, bon pengambilan, bon simpan) + `WarehouseTasksPage` + menu
+- [x] **Bon pengambilan & bon simpan FG per project** (#17) — setujui bon pengambilan → `PROD_ISSUE`; terima bon simpan → `PROD_RECEIPT` FG per project biaya aktual
+
+> Catatan: baris lama "Di cabang selain pusat, form barang masuk tidak menawarkan Supplier" **tidak berlaku lagi** (revisi 009) — Supplier kini ditawarkan di semua cabang.

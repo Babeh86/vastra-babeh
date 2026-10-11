@@ -160,8 +160,33 @@ export function partHandlers(base: string) {
   ];
 }
 
-/** Riwayat harga beli deterministik per part (seed dari kode part). */
+/**
+ * Sumber mutasi pembelian untuk riwayat harga beli. Diisi modul inventory saat dimuat
+ * (`setPurchaseMovementSource`) supaya tidak ada impor melingkar antara master & inventory.
+ */
+export type PurchaseMovement = { partId: string; type?: string; date: string; number: string; refNumber?: string; unitCost: string; qty: string; counterparty?: { kind: string; name: string } };
+let purchaseMovementSource: () => PurchaseMovement[] = () => [];
+export function setPurchaseMovementSource(fn: () => PurchaseMovement[]): void {
+  purchaseMovementSource = fn;
+}
+
+/**
+ * Riwayat harga beli part: dari mutasi pembelian nyata (009) bila ada; bila belum, deterministik
+ * dari harga beli terakhir + daftar supplier. Bentuk respons sama, jadi UI tidak berubah saat
+ * backend nyata menggantikannya.
+ */
 function buildPriceHistory(part: PartRow) {
+  // Pembelian nyata: PURCHASE_IN atau barang masuk manual dari supplier.
+  const real = purchaseMovementSource()
+    .filter((m) => m.partId === part.id && (m.type === undefined || m.type === "PURCHASE_IN" || m.type === "MANUAL_IN"))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 12)
+    .map((m) => ({ date: m.date.slice(0, 10), vendorName: m.counterparty?.name ?? "—", poNumber: m.refNumber ?? m.number, unitPrice: m.unitCost, qty: String(Math.abs(Number(m.qty))) }));
+  if (real.length) {
+    const prices = real.map((i) => Number(i.unitPrice));
+    return { items: real, min: String(Math.min(...prices)), max: String(Math.max(...prices)), avg12m: String(Math.round(prices.reduce((n, p) => n + p, 0) / prices.length)) };
+  }
+  // Fallback deterministik (belum ada pembelian tercatat untuk part ini).
   faker.seed(part.code.split("").reduce((n, c) => n + c.charCodeAt(0), 0));
   const supList = suppliers.all().filter((s) => s.status === "aktif");
   const base = Number(part.lastBuyPrice) || 50_000;

@@ -13,7 +13,8 @@ import { Button, Code, DataTable, DateValue, FieldGroup, Money, PageLayout, Qty,
 import { ErrorState, LoadingState } from "@ozwals/platform-ui";
 import { useHasPermission } from "@ozwals/auth";
 import { multiplyDecimal } from "@ozwals/utils";
-import { MOVEMENT_TYPES, useItem, useMovements, type Balance, type Movement, type MovementType } from "../inventory.api";
+import { MOVEMENT_TYPES, useItem, useMovements, type Balance, type FgLot, type Movement, type MovementType, type Reservation } from "../inventory.api";
+import { usePartPriceHistory, type PriceHistoryPoint } from "@/features/master/master.api";
 import { useInventoryLabels, useWarehouseRefs } from "../lib";
 
 export function InventoryItemPage() {
@@ -24,6 +25,7 @@ export function InventoryItemPage() {
   const labels = useInventoryLabels();
   const canTransfer = useHasPermission("warehouse.transfer.write");
   const detail = useItem(partId);
+  const history12m = usePartPriceHistory(partId);
   const [branchId, setBranchId] = useState("");
   const [type, setType] = useState<"" | MovementType>("");
   const history = useMovements({ filter: { partId: partId ?? "", branchId, type }, sort: [{ field: "date", direction: "desc" }] });
@@ -52,6 +54,19 @@ export function InventoryItemPage() {
         },
       },
       {
+        id: "reserved",
+        header: t("columns.reserved"),
+        meta: { align: "end", hideBelow: "md" },
+        cell: ({ row }) =>
+          Number(row.original.reserved) > 0 ? <Qty value={row.original.reserved} uom={uom} tone="warning" /> : <span className="text-muted-foreground">—</span>,
+      },
+      {
+        id: "available",
+        header: t("columns.available"),
+        meta: { align: "end", hideBelow: "md" },
+        cell: ({ row }) => <Qty value={row.original.available} uom={uom} />,
+      },
+      {
         id: "value",
         header: t("columns.value"),
         meta: { align: "end" },
@@ -77,6 +92,38 @@ export function InventoryItemPage() {
       },
     ],
     [t, refs, labels, item, uom, canTransfer, navigate, partId],
+  );
+
+  const reservationColumns = useMemo<DataTableColumn<Reservation>[]>(
+    () => [
+      { id: "project", header: t("detail.reservationProject"), cell: ({ row }) => <Code value={row.original.projectNumber} /> },
+      { id: "branch", header: t("columns.branch"), meta: { hideBelow: "md" }, cell: ({ row }) => refs.branchName(row.original.branchId) },
+      { id: "qty", header: t("columns.reserved"), meta: { align: "end" }, cell: ({ row }) => <Qty value={row.original.qty} uom={uom} weight="medium" /> },
+      { id: "at", header: t("columns.date"), meta: { hideBelow: "lg" }, cell: ({ row }) => <DateValue value={row.original.createdAt} kind="instant" /> },
+    ],
+    [t, refs, uom],
+  );
+
+  const fgLotColumns = useMemo<DataTableColumn<FgLot>[]>(
+    () => [
+      { id: "project", header: t("detail.fgLotProject"), cell: ({ row }) => <Code value={row.original.projectNumber} /> },
+      { id: "store", header: t("columns.store"), meta: { hideBelow: "md" }, cell: ({ row }) => labels.store(row.original.store) },
+      { id: "qty", header: t("columns.qty"), meta: { align: "end" }, cell: ({ row }) => <Qty value={row.original.qty} uom={uom} weight="medium" /> },
+      { id: "cost", header: t("detail.fgLotCost"), meta: { align: "end" }, cell: ({ row }) => <Money value={row.original.unitCost} /> },
+      { id: "value", header: t("columns.value"), meta: { align: "end" }, cell: ({ row }) => <Money value={multiplyDecimal(row.original.qty, row.original.unitCost) ?? "0"} weight="medium" /> },
+    ],
+    [t, labels, uom],
+  );
+
+  const priceHistoryColumns = useMemo<DataTableColumn<PriceHistoryPoint>[]>(
+    () => [
+      { id: "date", header: t("detail.priceDate"), cell: ({ row }) => <DateValue value={row.original.date} /> },
+      { id: "vendor", header: t("detail.priceVendor"), cell: ({ row }) => row.original.vendorName },
+      { id: "po", header: t("detail.pricePo"), meta: { hideBelow: "md" }, cell: ({ row }) => <Code value={row.original.poNumber} /> },
+      { id: "qty", header: t("columns.qty"), meta: { align: "end" }, cell: ({ row }) => <Qty value={row.original.qty} /> },
+      { id: "price", header: t("detail.priceUnit"), meta: { align: "end" }, cell: ({ row }) => <Money value={row.original.unitPrice} /> },
+    ],
+    [t],
   );
 
   const historyColumns = useMemo<DataTableColumn<Movement>[]>(
@@ -177,6 +224,42 @@ export function InventoryItemPage() {
             labels={{ noRecordsTitle: t("detail.noBalance"), noRecordsDescription: "" }}
           />
         </Section>
+
+        <Section id="price-history" title={t("detail.priceHistory")} flush>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 px-1 pb-3 text-sm text-muted-foreground">
+            <span>{t("detail.priceMin")}: <Money value={history12m.data?.min} inline /></span>
+            <span>{t("detail.priceMax")}: <Money value={history12m.data?.max} inline /></span>
+            <span>{t("detail.priceAvg")}: <Money value={history12m.data?.avg12m} inline /></span>
+          </div>
+          <DataTable
+            columns={priceHistoryColumns}
+            data={history12m.data?.items ?? []}
+            getRowId={(row) => row.poNumber}
+            bordered={false}
+            labels={{ noRecordsTitle: t("detail.noPriceHistory"), noRecordsDescription: t("detail.noPriceHistoryHint") }}
+          />
+        </Section>
+
+        <Section id="reservations" title={t("detail.reservations")} flush>
+          <DataTable
+            columns={reservationColumns}
+            data={detail.data.reservations ?? []}
+            getRowId={(row) => row.id}
+            bordered={false}
+            labels={{ noRecordsTitle: t("detail.noReservation"), noRecordsDescription: t("detail.noReservationHint") }}
+          />
+        </Section>
+
+        {(detail.data.fgLots?.length ?? 0) > 0 ? (
+          <Section id="fg-lots" title={t("detail.fgLots")} flush>
+            <DataTable
+              columns={fgLotColumns}
+              data={detail.data.fgLots}
+              getRowId={(row) => row.id}
+              bordered={false}
+            />
+          </Section>
+        ) : null}
 
         <Section
           id="history"

@@ -14,13 +14,15 @@ import { categories } from "../master/references.mock";
 import { users } from "../master/users.mock";
 import { issueNumber } from "../settings.mock";
 import { balanceKey, memoryStore, postTo, type Actor, type BalanceRow, type MovementRow, type MovementType, type PostLine, type Store } from "./ledger";
-import type { OpnameRow, Stamp, TransferRow } from "./state";
+import type { FgLotRow, OpnameRow, ReservationRow, Stamp, TransferRow } from "./state";
 
 export type SeedResult = {
   balances: BalanceRow[];
   movements: MovementRow[];
   transfers: TransferRow[];
   opnames: OpnameRow[];
+  reservations: ReservationRow[];
+  fgLots: FgLotRow[];
   prices: Map<string, { avgPrice: string; lastBuyPrice: string }>;
 };
 
@@ -32,6 +34,8 @@ export function buildSeed(): SeedResult {
   const { store, balances, movements, prices } = memoryStore();
   const transfers: TransferRow[] = [];
   const opnames: OpnameRow[] = [];
+  const reservations: ReservationRow[] = [];
+  const fgLots: FgLotRow[] = [];
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -229,5 +233,46 @@ export function buildSeed(): SeedResult {
     opnames.push({ id: "opn-seed-2", number, branchId: BRANCH_MEDAN, store: "stock", status: "counting", lines, snapshotAt: startedAt.toISOString(), created: stamp("wh-medan", startedAt), createdAt: startedAt.toISOString() });
   }
 
-  return { balances: [...balances.values()], movements, transfers, opnames, prices };
+  // Reservasi stok per project (007): beberapa part di Jakarta dicadangkan untuk SO.
+  {
+    const reservedAt = at(-6, 10);
+    faker.helpers.arrayElements(goods.filter((p) => has(p.id, BRANCH_JAKARTA, 10)), 6).forEach((p, i) => {
+      const qty = String(faker.number.int({ min: 2, max: 8 }));
+      reservations.push({
+        id: `rsv-seed-${i + 1}`,
+        partId: p.id,
+        branchId: BRANCH_JAKARTA,
+        store: "stock",
+        qty,
+        projectNumber: `SO/2026/10/${String(60 + i).padStart(4, "0")}`,
+        soId: `so-resv-${i + 1}`,
+        note: "Cadangan material project",
+        created: stamp("ppic", reservedAt),
+        createdAt: reservedAt.toISOString(),
+      });
+    });
+  }
+
+  // Lot barang jadi per project (008): dinilai dengan biaya produksi aktual (bukan harga Inventory).
+  {
+    const madeAt = at(-4, 16);
+    finished.slice(0, 5).forEach((p, i) => {
+      const qty = String(faker.number.int({ min: 1, max: 3 }));
+      // Biaya aktual ~ 3× harga material (material + TK + mesin + overhead), dibulatkan ke ribuan.
+      const unitCost = round0(multiplyDecimal(p.lastBuyPrice, faker.number.float({ min: 2.6, max: 3.6, fractionDigits: 2 }).toFixed(2)));
+      fgLots.push({
+        id: `lot-seed-${i + 1}`,
+        partId: p.id,
+        branchId: BRANCH_JAKARTA,
+        store: i % 2 === 0 ? "fg" : "wip",
+        projectNumber: `SO/2026/10/${String(70 + i).padStart(4, "0")}`,
+        soId: `so-fg-${i + 1}`,
+        qty,
+        unitCost,
+        createdAt: madeAt.toISOString(),
+      });
+    });
+  }
+
+  return { balances: [...balances.values()], movements, transfers, opnames, reservations, fgLots, prices };
 }

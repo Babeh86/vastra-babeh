@@ -58,11 +58,20 @@ export function InventoryPage() {
         meta: { align: "end" },
         cell: ({ row }) => {
           const below = row.original.belowMin.includes(b.id);
+          const reserved = row.original.reserved[b.id];
+          const hasReserved = reserved !== undefined && Number(reserved) > 0;
           return (
-            <span title={below ? t("belowMinHint") : undefined} className="inline-flex items-center gap-1">
-              {below ? <WarningCircle className="text-danger" weight="fill" /> : null}
-              <Qty value={row.original.qty[b.id] ?? "0"} tone={below ? "danger" : undefined} zeroLabel="—" />
-            </span>
+            <div className="flex flex-col items-end gap-0.5">
+              <span title={below ? t("belowMinHint") : undefined} className="inline-flex items-center gap-1">
+                {below ? <WarningCircle className="text-danger" weight="fill" /> : null}
+                <Qty value={row.original.qty[b.id] ?? "0"} tone={below ? "danger" : undefined} zeroLabel="—" />
+              </span>
+              {hasReserved ? (
+                <span className="text-xs text-muted-foreground" title={t("reservedHint")}>
+                  {t("reservedBadge", { qty: Number(reserved) })}
+                </span>
+              ) : null}
+            </div>
           );
         },
       })),

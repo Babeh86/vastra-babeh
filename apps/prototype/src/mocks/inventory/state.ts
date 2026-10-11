@@ -4,8 +4,8 @@
  * sama), lalu dibagi ke masing-masing koleksi.
  */
 import { createCollection, type Say } from "@ozwals/mock-server";
-import { compareDecimal, roundDecimal, sumDecimals } from "@ozwals/utils";
-import { parts } from "../master/parts.mock";
+import { compareDecimal, multiplyDecimal, roundDecimal, sumDecimals } from "@ozwals/utils";
+import { parts, setPurchaseMovementSource } from "../master/parts.mock";
 import { postTo, type Actor, type BalanceRow, type LedgerStore, type MovementRow, type PostInput, type Store } from "./ledger";
 import { buildSeed, type SeedResult } from "./seed";
 
@@ -45,6 +45,35 @@ export type OpnameRow = {
   createdAt: string;
 };
 
+/** Reservasi stok per project (007): stok dicadangkan agar tidak terpakai order lain. */
+export type ReservationRow = {
+  id: string;
+  partId: string;
+  branchId: string;
+  store: Store;
+  qty: string;
+  /** Nomor project/SO pemilik cadangan. */
+  projectNumber: string;
+  soId?: string;
+  note?: string;
+  created: Stamp;
+  createdAt: string;
+};
+
+/** Lot barang jadi/setengah jadi terikat project, dinilai dengan biaya produksi aktual (008). */
+export type FgLotRow = {
+  id: string;
+  partId: string;
+  branchId: string;
+  store: Store; // wip | fg
+  projectNumber: string;
+  soId?: string;
+  qty: string;
+  /** Biaya produksi aktual per unit (material + TK + mesin + overhead). */
+  unitCost: string;
+  createdAt: string;
+};
+
 // Seed dibangun sekali per reset: koleksi pertama yang di-seed memicu `buildSeed()`, sisanya
 // mengambil potongan miliknya. Urutan pembuatan koleksi = urutan reset.
 let seeded: SeedResult | null = null;
@@ -59,6 +88,13 @@ export const balances = createCollection<BalanceRow>("inv-balances", () => {
 export const movements = createCollection<MovementRow>("inv-movements", () => take().movements, { searchFields: ["number", "refNumber"] });
 export const transfers = createCollection<TransferRow>("inv-transfers", () => take().transfers, { searchFields: ["number"], idPrefix: "trf" });
 export const opnames = createCollection<OpnameRow>("inv-opnames", () => take().opnames, { searchFields: ["number"], idPrefix: "opn" });
+export const reservations = createCollection<ReservationRow>("inv-reservations", () => take().reservations, { searchFields: ["projectNumber"], idPrefix: "rsv" });
+export const fgLots = createCollection<FgLotRow>("inv-fg-lots", () => take().fgLots, { searchFields: ["projectNumber"], idPrefix: "lot" });
+
+// Beri master data akses ke mutasi pembelian (riwayat harga beli) tanpa impor melingkar.
+setPurchaseMovementSource(() =>
+  movements.all().map((m) => ({ partId: m.partId, type: m.type, date: m.date, number: m.number, refNumber: m.refNumber, unitCost: m.unitCost, qty: m.qty, counterparty: m.counterparty })),
+);
 
 const dec = (v: string | null | undefined) => roundDecimal(v ?? "0", 4) ?? "0.0000";
 
@@ -74,7 +110,41 @@ const runtime: LedgerStore = {
   savePart: (id, patch) => void parts.update(id, patch),
 };
 
-export const post = (input: PostInput, actor: Actor, s: Say) => postTo(runtime, input, actor, s);
+export const post = (input: PostInput, actor: Actor, s: Say) => {
+  const result = postTo(runtime, input, actor, s);
+  // Hasil produksi masuk WIP/FG terikat project, dinilai biaya aktual (008).
+  if (Array.isArray(result) && input.type === "PROD_RECEIPT" && input.projectNumber) {
+    for (const row of result) {
+      fgLots.insert({
+        partId: row.partId,
+        branchId: row.branchId,
+        store: row.store,
+        projectNumber: input.projectNumber,
+        qty: row.qty,
+        unitCost: row.unitCost,
+        createdAt: row.createdAt,
+      });
+    }
+  }
+  return result;
+};
 
 export const qtyOf = (partId: string, branchId: string, store: Store) => balances.find(`${partId}|${branchId}|${store}`)?.qty ?? "0.0000";
 export const hasStock = (partId: string, branchId: string, store: Store, qty: string) => compareDecimal(qtyOf(partId, branchId, store), qty) !== -1;
+
+/** Qty tercadang untuk part di satu cabang (semua store, karena reservasi dicatat per store). */
+export const reservedQty = (partId: string, branchId: string, store?: Store) =>
+  dec(sumDecimals(reservations.where((r) => r.partId === partId && r.branchId === branchId && (!store || r.store === store)).map((r) => r.qty)));
+
+/** Qty tersedia = qty − tercadang. */
+export const availableQty = (partId: string, branchId: string, store: Store) =>
+  dec(sumDecimals([qtyOf(partId, branchId, store), `-${reservedQty(partId, branchId, store)}`]));
+
+/** Lot barang jadi/setengah jadi untuk satu part (per project, biaya aktual). */
+export const lotsOf = (partId: string) => fgLots.where((l) => l.partId === partId);
+
+/** Nilai FG/WIP dari lot (qty × biaya aktual), bukan harga Inventory. */
+export const fgLotValue = (partId: string, store?: Store) => {
+  const total = sumDecimals(fgLots.where((l) => l.partId === partId && (!store || l.store === store)).map((l) => multiplyDecimal(l.qty, l.unitCost) ?? "0"));
+  return roundDecimal(total ?? "0", 2) ?? "0";
+};

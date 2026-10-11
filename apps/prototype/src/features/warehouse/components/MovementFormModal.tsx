@@ -1,6 +1,7 @@
 /**
- * Barang masuk / keluar manual. Barang dari supplier hanya bisa diterima di pusat (Jakarta)
- * dan hanya di situ harga diisi; selain itu nilai memakai harga Inventory.
+ * Barang masuk / keluar manual. Barang dari supplier boleh diterima di cabang mana pun
+ * (penerimaan di gudang peminta, 009) dan hanya di situ harga diisi; selain itu nilai memakai
+ * harga Inventory.
  */
 import { useTranslation } from "react-i18next";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -45,7 +46,7 @@ export function MovementFormModal({ direction, onClose }: { direction: "in" | "o
     branchId: refs.myBranchId ?? HQ,
     store: "stock",
     date: today(),
-    kind: direction === "in" ? ((refs.myBranchId ?? HQ) === HQ ? "supplier" : "other") : "customer",
+    kind: direction === "in" ? "supplier" : "customer",
     partyId: "",
     partyName: "",
     note: "",
@@ -55,8 +56,7 @@ export function MovementFormModal({ direction, onClose }: { direction: "in" | "o
   const [branchId, store, kind] = useWatch({ control: form.control, name: ["branchId", "store", "kind"] });
   const branch = refs.branches.find((b) => b.id === branchId);
   const priced = direction === "in" && kind === "supplier";
-  // Pembelian hanya lewat pusat: di cabang lain "Supplier" tidak ditawarkan untuk barang masuk.
-  const kinds = direction === "in" ? (branchId === HQ ? (["supplier", "customer", "production", "other"] as const) : (["customer", "production", "other"] as const)) : (["customer", "supplier", "production", "other"] as const);
+  const kinds = (["customer", "supplier", "production", "other"] as const);
   const stores = (["stock", "wip", "fg", "reject"] as const).filter((s) => branch?.isProduction || s === "stock" || s === "reject");
   const partyOptions = kind === "customer" ? customers.map((c) => ({ value: c.id, label: c.name })) : kind === "supplier" ? suppliers.map((c) => ({ value: c.id, label: c.name })) : [];
 
@@ -98,7 +98,6 @@ export function MovementFormModal({ direction, onClose }: { direction: "in" | "o
       size="xl"
     >
       {generalError(save.error) ? <MessageStrip className="mb-4" tone="danger">{generalError(save.error)}</MessageStrip> : null}
-      {direction === "in" && branchId !== HQ ? <MessageStrip className="mb-4" tone="info">{t("movement.hqOnly")}</MessageStrip> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField control={form.control} name="branchId" label={t("fields.branch")} options={refs.branches.map((b) => ({ value: b.id, label: b.name }))} disabled={!!refs.myBranchId} />
         <SelectField control={form.control} name="store" label={t("fields.store")} options={stores.map((s) => ({ value: s, label: t(`inventory:stores.${s}`) }))} />

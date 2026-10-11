@@ -1,6 +1,6 @@
 # Todo — 003 Inventory
 
-Status: **Draft**
+Status: **Selesai**
 
 ## Inti
 - [x] `divideDecimal` di `packages/utils`
@@ -29,3 +29,9 @@ Status: **Draft**
 - `GET /master/me` ditambahkan supaya UI tahu cabang user (default filter, kunci cabang di form).
 - Kalau data demo lama masih tersimpan, tekan **Reset data demo** di layar login agar part FG,
   saldo, dan riwayat terbentuk.
+
+## Revisi dari keputusan 007–011 (GitHub epic #10, issues #11–#14) — Selesai
+- [x] **Harga Inventory dari pembelian di cabang mana pun** (#11) — hapus 422 `purchase_hq_only`; form barang masuk menawarkan Supplier di semua cabang
+- [x] **Reservasi stok per project** (#12) — koleksi `inv-reservations`, endpoint reserve/release, `tersedia = qty − tercadang`, kolom & blok reservasi
+- [x] **FG per project dengan biaya aktual** (#13) — koleksi `inv-fg-lots`, FG dinilai biaya produksi aktual (bukan avgPrice), blok "Barang jadi per project"
+- [x] **Riwayat harga beli dari data nyata** (#14) — dari mutasi `PURCHASE_IN`; registry `setPurchaseMovementSource` (hindari impor melingkar); blok riwayat di detail Inventory
