@@ -22,6 +22,10 @@ const T = {
     deactivate: "Nonaktifkan",
     settingsTitle: "Pengaturan",
     tabPurchase: "Pembelian", tabProduction: "Produksi", tabAccounting: "Akuntansi",
+    settingsTabs: ["Profil perusahaan", "Penomoran", "Penjualan", "PPIC", "Engineering", "Pembelian", "Produksi", "Akuntansi"],
+    saveButton: "Simpan",
+    settingsSaved: "Pengaturan disimpan",
+    companyNameLabel: "Nama perusahaan",
     purchasePriceVariance: "Peringatan selisih harga", overhead: "Overhead pabrik", reimbursement: "Kategori reimbursement",
     dashboard: "Selamat datang", account: /Buka menu akun/,
   },
@@ -41,6 +45,10 @@ const T = {
     deactivate: "Deactivate",
     settingsTitle: "Settings",
     tabPurchase: "Purchase", tabProduction: "Production", tabAccounting: "Accounting",
+    settingsTabs: ["Company profile", "Numbering", "Sales", "PPIC", "Engineering", "Purchase", "Production", "Accounting"],
+    saveButton: "Save",
+    settingsSaved: "Settings saved",
+    companyNameLabel: "Company name",
     purchasePriceVariance: "Price variance warning", overhead: "Factory overhead", reimbursement: "Reimbursement categories",
     dashboard: "Welcome", account: /Open account menu/,
   },
@@ -127,13 +135,16 @@ for (const lang of ["id", "en"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: t.positionsTitle })).toBeVisible();
       await page.getByRole("button", { name: t.newPosition }).click();
       const dialog = page.getByRole("dialog");
-      await dialog.locator("input").nth(0).fill("OP-TEST");
+      const code = `OP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      await dialog.locator("input").nth(0).fill(code);
       await dialog.locator("input").nth(1).fill("Operator Uji");
       await dialog.getByRole("button", { name: t.addWorkstationRate }).click();
-      await page.waitForTimeout(400);
+      // Wait for the added workstation row (a machine <select>) to mount before saving.
+      await expect(dialog.locator("select").last()).toBeVisible();
+      await page.waitForTimeout(500);
       await dialog.getByRole("button", { name: t.save }).click();
       await expect(toast(page).filter({ hasText: t.added })).toBeVisible();
-      await expect(page.getByText("OP-TEST")).toBeVisible();
+      await expect(page.getByText(code)).toBeVisible();
     });
 
     test("settings: new tabs render (purchase, production, accounting)", async ({ page }) => {
@@ -145,6 +156,27 @@ for (const lang of ["id", "en"] as const) {
       await expect(page.getByText(t.overhead)).toBeVisible();
       await page.getByRole("button", { name: t.tabAccounting, exact: true }).click();
       await expect(page.getByText(t.reimbursement)).toBeVisible();
+    });
+
+    test("settings: all 8 sections render and save per section", async ({ page }) => {
+      await page.goto("/settings");
+      await expect(page.getByRole("heading", { level: 1, name: t.settingsTitle })).toBeVisible();
+      // Every section tab renders a form.
+      for (const tab of t.settingsTabs) {
+        await page.getByRole("button", { name: tab, exact: true }).click();
+        await expect(page.locator("fieldset").first()).toBeVisible();
+      }
+      // Save button is dirty-gated, then a save persists.
+      await page.getByRole("button", { name: t.settingsTabs[0], exact: true }).click();
+      const save = page.getByRole("button", { name: t.saveButton, exact: true });
+      await expect(save).toBeDisabled();
+      const nameInput = page.getByLabel(t.companyNameLabel).first();
+      await nameInput.fill("PT Uji Baseline");
+      await expect(save).toBeEnabled();
+      await save.click();
+      await expect(toast(page).filter({ hasText: t.settingsSaved })).toBeVisible();
+      await page.reload();
+      await expect(page.getByLabel(t.companyNameLabel).first()).toHaveValue("PT Uji Baseline");
     });
 
     test("master: part detail shows price history and reservations", async ({ page }) => {
