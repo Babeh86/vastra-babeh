@@ -3,6 +3,11 @@
   "save": "Simpan",
   "saved": "Pengaturan disimpan",
   "readOnly": "Anda hanya bisa melihat. Perubahan pengaturan dilakukan oleh Superadmin.",
+  "forbidden": {
+    "title": "Anda tidak bisa membuka Pengaturan",
+    "description": "Pengaturan dikelola Superadmin; overhead pabrik diisi PPIC.",
+    "back": "Kembali ke dashboard"
+  },
   "sections": {
     "company": "Profil perusahaan",
     "numbering": "Penomoran",

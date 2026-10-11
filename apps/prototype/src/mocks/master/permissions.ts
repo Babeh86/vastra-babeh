@@ -10,7 +10,7 @@ export const MASTER_OBJECTS = ["part", "service", "customer", "supplier", "machi
 export const PERMISSION_CATALOG: Record<string, string[]> = {
   dashboard: ["dashboard.read"],
   master: rw("master", MASTER_OBJECTS),
-  settings: ["settings.config.manage"],
+  settings: ["settings.config.manage", "settings.overhead.manage"],
   sales: [...rw("sales", ["quotation", "order", "delivery", "return"]), "sales.quotation.approve"],
   purchase: [...rw("purchase", ["request", "order", "receipt"]), "purchase.order.approve"],
   engineering: [...rw("engineering", ["request", "estimate"]), "engineering.estimate.approve"],
@@ -41,7 +41,8 @@ export const BUILT_IN_ROLES: { code: string; name: string; permissions: string[]
   { code: "engineering", name: "Engineering", permissions: [...common, "finance.value.read", ...domainCodes("engineering").filter((c) => !c.endsWith(".approve"))] },
   { code: "engmgr", name: "Engineering Manager", permissions: [...common, "finance.value.read", ...domainCodes("engineering")] },
   // PPIC & Production: tanpa `finance.value.read` — nilai uang disembunyikan di lantai pabrik.
-  { code: "ppic", name: "PPIC", permissions: [...common, ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), ...domainCodes("inventory"), ...domainCodes("purchase", "read"), "production.progress.read"] },
+  // PPIC juga mengisi overhead pabrik (`settings.overhead.manage`, PRD §4.2/008).
+  { code: "ppic", name: "PPIC", permissions: [...common, "settings.overhead.manage", ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), ...domainCodes("inventory"), ...domainCodes("purchase", "read"), "production.progress.read"] },
   { code: "production", name: "Production", permissions: [...common, ...domainCodes("production"), "ppic.workorder.read"] },
   { code: "warehouse", name: "Warehouse", permissions: [...common, "finance.value.read", ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read", "sales.return.read"] },
   // Accounting per cabang: AR cabangnya + AP (AP dikelola pusat, tapi perannya sama).

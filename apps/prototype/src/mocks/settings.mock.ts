@@ -130,10 +130,15 @@ export function settingsHandlers(base: string) {
 
     http.put(`${url}/:section`, async ({ request, params }) => {
       const s = say(request);
-      const guard = requireAuth(request, "settings.config.manage");
-      if (guard.response) return guard.response;
       const id = String(params.section);
       if (!SECTIONS.has(id)) return notFound(s("Bagian pengaturan tidak ditemukan.", "Settings section not found."));
+      // Superadmin boleh semua bagian; PPIC hanya boleh menyimpan `production` (overhead pabrik).
+      const guard = requireAuth(request, "settings.config.manage");
+      if (guard.response) {
+        if (id !== "production") return guard.response;
+        const ppic = requireAuth(request, "settings.overhead.manage");
+        if (ppic.response) return guard.response;
+      }
       const body = (await request.json()) as unknown;
       if (id === "numbering") {
         const errors: Record<string, string[]> = {};

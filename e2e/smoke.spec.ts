@@ -221,3 +221,22 @@ test.describe("[id] role-based money visibility", () => {
     await expect(page.getByText("Harga jual")).toHaveCount(0);
   });
 });
+
+// PPIC mengisi overhead pabrik; hanya tab Produksi yang tampil (PRD §4.2/008).
+test.describe("[id] PPIC factory overhead", () => {
+  test("PPIC sees only the Production setting and can save it", async ({ page }) => {
+    await loginAs(page, /^PPIC\b/);
+    await page.goto("/settings");
+    // Only the Production section is offered.
+    await expect(page.getByRole("button", { name: "Produksi", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Profil perusahaan", exact: true })).toHaveCount(0);
+    await expect(page.getByText("Overhead pabrik")).toBeVisible();
+    // Editing the overhead nominal enables Simpan, and saving succeeds.
+    const save = page.getByRole("button", { name: "Simpan", exact: true }).first();
+    await expect(save).toBeDisabled();
+    await page.locator("table input[type='text']").first().fill("46000000");
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(toast(page).filter({ hasText: "Pengaturan disimpan" })).toBeVisible();
+  });
+});

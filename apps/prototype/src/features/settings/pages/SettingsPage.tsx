@@ -13,7 +13,7 @@ import { z, type ZodType } from "zod";
 import { Plus, Trash } from "@phosphor-icons/react";
 import { Button, Code, CurrencyField, DecimalField, FormSection, NumberField, SelectField, TextField, TextareaField } from "@ozwals/ui";
 import { PageLayout } from "@ozwals/ui";
-import { LoadingState, MessageStrip } from "@ozwals/platform-ui";
+import { LoadingState, MessageStrip, ForbiddenState } from "@ozwals/platform-ui";
 import { useHasPermission } from "@ozwals/auth";
 import { ApiError } from "@ozwals/api-client";
 import { formatDocNumber } from "@ozwals/utils";
@@ -28,9 +28,14 @@ const BASIS = ["per_machine_hour", "per_labor_hour", "pct_direct"] as const;
 
 export function SettingsPage() {
   const { t } = useTranslation("settings");
-  const [tab, setTab] = useState<SettingsSection>("company");
+  const canManage = useHasPermission("settings.config.manage");
+  const canOverhead = useHasPermission("settings.overhead.manage");
+  // Superadmin melihat semua bagian; PPIC hanya `production` (overhead pabrik).
+  const visible = useMemo(() => (canManage ? SECTIONS : canOverhead ? SECTIONS.filter((s) => s === "production") : []), [canManage, canOverhead]);
+  const [tab, setTab] = useState<SettingsSection>(visible[0] ?? "production");
+  if (visible.length === 0) return <ForbiddenState title={t("forbidden.title")} description={t("forbidden.description")} backLabel={t("forbidden.back")} />;
   return (
-    <PageLayout title={t("title")} tabs={SECTIONS.map((s) => ({ id: s, label: t(`sections.${s}`) }))} activeTab={tab} onTabChange={(id) => setTab(id as SettingsSection)}>
+    <PageLayout title={t("title")} tabs={visible.map((s) => ({ id: s, label: t(`sections.${s}`) }))} activeTab={tab} onTabChange={(id) => setTab(id as SettingsSection)}>
       {tab === "company" ? <CompanyForm /> : null}
       {tab === "numbering" ? <NumberingForm /> : null}
       {tab === "sales" ? <SalesForm /> : null}
@@ -69,7 +74,10 @@ function SettingsFormInner<K extends SettingsSection, V extends FieldValues>({
   current,
 }: SettingsFormProps<K, V> & { current: SettingsMap[K] }) {
   const { t } = useTranslation("settings");
-  const canWrite = useHasPermission("settings.config.manage");
+  const canManage = useHasPermission("settings.config.manage");
+  const canOverhead = useHasPermission("settings.overhead.manage");
+  // Bagian `production` (overhead pabrik) boleh disimpan PPIC; bagian lain hanya Superadmin.
+  const canWrite = canManage || (section === "production" && canOverhead);
   const save = useSaveSettings(section);
   const form = useForm<V>({ resolver: zodResolver(schema) as Resolver<V>, defaultValues: toValues(current) as DefaultValues<V> });
 

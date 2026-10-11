@@ -3,6 +3,11 @@
   "save": "Save",
   "saved": "Settings saved",
   "readOnly": "View only. Settings are changed by the Superadmin.",
+  "forbidden": {
+    "title": "You cannot open Settings",
+    "description": "Settings are managed by the Superadmin; the factory overhead is filled in by PPIC.",
+    "back": "Back to dashboard"
+  },
   "sections": {
     "company": "Company profile",
     "numbering": "Numbering",

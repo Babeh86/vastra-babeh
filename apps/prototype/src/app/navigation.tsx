@@ -355,7 +355,8 @@ export const navGroups: NavigationGroup[] = [
         label: "app:nav.settings",
         path: "/settings",
         icon: "GearSix",
-        permission: "settings.config.manage",
+        // Superadmin (semua) atau PPIC (overhead pabrik saja).
+        permission: ["settings.config.manage", "settings.overhead.manage"],
       },
     ],
   },
