@@ -5,6 +5,8 @@
  */
 import { createCollection } from "@ozwals/mock-server";
 import { buildPpicSeed, type ErpPpicSeed } from "./ppic";
+import { orders } from "../sales/state";
+import { orderRequestFromOrder } from "./link";
 import { buildProductionSeed, type ErpProductionSeed } from "./production";
 import { buildPurchaseSeed, type ErpPurchaseSeed } from "./purchase";
 import { buildAccountingSeed, type ErpAccountingSeed } from "./accounting";
@@ -40,9 +42,20 @@ function fresh(): Bundle {
 const take = () => seeded ?? fresh();
 
 // PPIC — koleksi pertama membangun seluruh bundle.
+/** Order Request dari SO jalur Engineering: base seed + satu OR per SO Engineering (007). */
+function seedOrderRequests(): OrderRequest[] {
+  const base = fresh().ppic.requests;
+  const existing = new Set(base.map((r) => r.soNumber));
+  const derived: OrderRequest[] = [];
+  for (const so of orders.all()) {
+    if (so.kind !== "engineering" || existing.has(so.number)) continue;
+    derived.push(orderRequestFromOrder(so));
+  }
+  return [...derived, ...base];
+}
 export const orderRequests = createCollection<OrderRequest>(
   "erp-order-requests",
-  () => fresh().ppic.requests,
+  seedOrderRequests,
   { searchFields: ["number", "customerName", "productName"], idPrefix: "or" },
 );
 export const ppicWorkOrders = createCollection<WorkOrder>(

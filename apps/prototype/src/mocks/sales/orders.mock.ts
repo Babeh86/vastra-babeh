@@ -14,6 +14,7 @@ import { post, qtyOf } from "../inventory/state";
 import { branchOfUser, canSee, isSuperadmin, withTotals, type Activity } from "./core";
 import { displayStatus, isPhysical, lineProgress, orderFromQuotation, returnedOnDelivery, type DeliveryRow, type SalesOrderRow, type SalesReturnRow } from "./orders";
 import { deliveries, orders, quotations, salesReturns } from "./state";
+import { createOrderRequestForOrder } from "../erp/link";
 
 const nameOf = (u: DemoUser) => users.find(u.id)?.name ?? u.name;
 const act = (u: DemoUser, action: string, note?: string): Activity => ({ at: new Date().toISOString(), userId: u.id, userName: nameOf(u), action, note });
@@ -119,7 +120,10 @@ export function orderHandlers(base: string) {
       const next = so.kind === "engineering" ? "in_ppic" : "confirmed";
       const activity = [...so.activity, act(guard.user, "confirmed")];
       if (next === "in_ppic") activity.push(act(guard.user, "sentToPpic"));
-      return ok(presentOrder(orders.update(so.id, { status: next, activity })!));
+      const updated = orders.update(so.id, { status: next, activity })!;
+      // Jalur Engineering: SO dikonfirmasi → buat Order Request di PPIC (007).
+      if (next === "in_ppic") createOrderRequestForOrder(updated);
+      return ok(presentOrder(updated));
     }),
 
     http.post(`${url}/:id/cancel`, async ({ request, params }) => {

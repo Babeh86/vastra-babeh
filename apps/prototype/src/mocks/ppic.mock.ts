@@ -6,6 +6,7 @@
 import { http, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
 import { pageOf } from "./inventory/inventory.mock";
 import { orderRequests, machineLoad, ppicWorkOrders } from "./erp/state";
+import { releaseWorkOrdersFor } from "./erp/link";
 
 export function ppicHandlers(base: string) {
   const url = `${base}/ppic`;
@@ -68,9 +69,11 @@ export function ppicHandlers(base: string) {
       const next = {
         ...r,
         fromLibrary: true,
-        status: r.status === "new" ? ("mrp" as const) : ("ready" as const),
+        status: "ready" as const,
       };
       orderRequests.update(r.id, next);
+      // Menyiapkan rencana → rilis Work Order per sub-assy (008/PPIC).
+      releaseWorkOrdersFor(next);
       return ok(next);
     }),
 

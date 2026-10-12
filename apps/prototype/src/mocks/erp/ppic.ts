@@ -34,7 +34,7 @@ const partUom = (id: string) => parts.find(id)?.uomId ?? "";
 const uomName = (uomId: string) => uomId;
 
 /** Produk yang diproduksi — nama cocok dengan part kategori FG di master. */
-const PRODUCTS = [
+export const PRODUCTS = [
   "Belt Conveyor Unit 800 x 6 m",
   "Belt Conveyor Unit 1000 x 12 m",
   "Rangka Conveyor 6 m (sub-assy)",
@@ -54,7 +54,7 @@ const RAW_BY_CAT: Record<string, string[]> = {
   ELECTRIC: [],
 };
 
-function indexParts() {
+export function indexParts() {
   for (const cat of Object.keys(RAW_BY_CAT)) {
     RAW_BY_CAT[cat] = parts
       .all()
@@ -69,7 +69,7 @@ function pickFrom(pool: string[], n: number, seed: number): string[] {
 }
 
 /** Bangun BOM 3 level untuk satu produk, memakai part master nyata. */
-function buildBom(productName: string, qty: number, seed: number): BomLine[] {
+export function buildBom(productName: string, qty: number, seed: number): BomLine[] {
   faker.seed(seed);
   const fg = parts.all().find((p) => p.name === productName);
   const lines: BomLine[] = [];
@@ -158,7 +158,7 @@ function buildBom(productName: string, qty: number, seed: number): BomLine[] {
 }
 
 /** Routing dari mesin master nyata. */
-function buildRouting(seed: number): RoutingOp[] {
+export function buildRouting(seed: number): RoutingOp[] {
   faker.seed(seed);
   const pool = machines.all();
   const ops = [
