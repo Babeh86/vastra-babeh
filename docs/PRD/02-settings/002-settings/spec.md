@@ -1,8 +1,8 @@
 # Spec — 002 Settings
 
-Status: **Draft**
+Status: **Selesai** (10 Okt 2026)
 
-Branch: `dev/002-master-data` · Rujukan: [PRD §4.2](../../../PRD.md)
+Branch: `dev/002-settings-revisi` · Rujukan: [PRD §4.2](../../../PRD.md)
 
 ## Tujuan
 Semua pengaturan yang dibutuhkan modul 003–011 tersedia, bisa dikelola lewat UI, dan dipakai

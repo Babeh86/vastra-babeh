@@ -1,8 +1,8 @@
 # Plan — 002 Settings
 
-Status: **Draft**
+Status: **Selesai**
 
-Branch: `dev/002-master-data`
+Branch: `dev/002-settings-revisi`
 
 ## Pendekatan
 Feature `settings` terpisah dari `master` karena izinnya berbeda. Satu halaman dengan
