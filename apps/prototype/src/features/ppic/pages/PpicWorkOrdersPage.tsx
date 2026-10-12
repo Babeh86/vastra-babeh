@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Factory, Play } from "@phosphor-icons/react";
+import { Factory, Package, Play } from "@phosphor-icons/react";
 import {
   Button,
   Code,
@@ -22,6 +22,7 @@ import { useHasPermission } from "@ozwals/auth";
 import {
   WORK_ORDER_STATUSES,
   useReleaseWorkOrder,
+  useRequestWorkOrderMaterials,
   useWorkOrders,
   type WorkOrder,
   type WorkOrderStatus,
@@ -43,6 +44,7 @@ export function PpicWorkOrdersPage() {
     sort: [{ field: "number", direction: "asc" }],
   });
   const release = useReleaseWorkOrder();
+  const requestMaterials = useRequestWorkOrderMaterials();
 
   const columns = useMemo<DataTableColumn<WorkOrder>[]>(
     () => [
@@ -84,25 +86,45 @@ export function PpicWorkOrdersPage() {
       {
         id: "actions",
         header: "",
-        cell: ({ row }) =>
-          canWrite && row.original.status === "created" ? (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={release.isPending}
-              onClick={(e) => {
-                e.stopPropagation();
-                release.mutate(row.original.id, {
-                  onSuccess: () => toast.success(t("wo.released")),
-                });
-              }}
-            >
-              <Play /> {t("wo.release")}
-            </Button>
-          ) : null,
+        cell: ({ row }) => {
+          const w = row.original;
+          return (
+            <div className="flex justify-end gap-2">
+              {canWrite && w.status === "created" ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={release.isPending}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    release.mutate(w.id, { onSuccess: () => toast.success(t("wo.released")) });
+                  }}
+                >
+                  <Play /> {t("wo.release")}
+                </Button>
+              ) : null}
+              {canWrite && w.status !== "closed" && w.status !== "done" ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={requestMaterials.isPending}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    requestMaterials.mutate(w.id, {
+                      onSuccess: () => toast.success(t("wo.materialsRequested")),
+                      onError: () => toast.error(t("wo.materialsExists")),
+                    });
+                  }}
+                >
+                  <Package /> {t("wo.requestMaterials")}
+                </Button>
+              ) : null}
+            </div>
+          );
+        },
       },
     ],
-    [t, labels, canWrite, release],
+    [t, labels, canWrite, release, requestMaterials],
   );
 
   return (

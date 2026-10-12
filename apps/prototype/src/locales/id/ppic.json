@@ -99,6 +99,9 @@
     "planFinish": "Rencana selesai",
     "release": "Rilis",
     "released": "Work Order dirilis ke Production",
+    "requestMaterials": "Minta bahan",
+    "materialsRequested": "Bon pengambilan dibuat untuk gudang",
+    "materialsExists": "Bon pengambilan untuk WO ini sudah ada",
     "empty": "Belum ada work order",
     "emptyHint": "Rilis work order untuk mengirimnya ke lantai produksi.",
     "cards": {

@@ -179,6 +179,20 @@ export function useReleaseWorkOrder() {
   });
 }
 
+/** PPIC minta Warehouse menyiapkan bahan (bon pengambilan) untuk sebuah WO. */
+export const requestWorkOrderMaterials = (id: string) =>
+  client.post<{ id: string }>(`/ppic/work-orders/${id}/request-materials`, {});
+export function useRequestWorkOrderMaterials() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: requestWorkOrderMaterials,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["ppic"] });
+      void qc.invalidateQueries({ queryKey: ["warehouse"] });
+    },
+  });
+}
+
 // ── schedule & machine load ─────────────────────────────────────────────────
 export const getSchedule = () => client.get<{ machines: MachineLoad[] }>("/ppic/schedule");
 export const useSchedule = () => useQuery({ queryKey: ["ppic", "schedule"], queryFn: getSchedule });

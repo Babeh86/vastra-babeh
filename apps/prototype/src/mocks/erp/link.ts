@@ -10,7 +10,7 @@ import { customers } from "../master/partners.mock";
 import { machines } from "../master/machines.mock";
 import { parts } from "../master/parts.mock";
 import { categories } from "../master/references.mock";
-import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan, invoices } from "./state";
+import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan, bonPengambilan, invoices } from "./state";
 import { buildBom, buildRouting, PRODUCTS } from "./ppic";
 import type { BomLine, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
 import type { ProductionOperation, ProductionWorkOrder } from "@/features/production/production.api";
@@ -151,6 +151,33 @@ export function createBonSimpanFor(wo: ProductionWorkOrder): void {
     store: "fg",
     status: "submitted",
     lines: [{ partCode: part.code, partName: part.name, qty: wo.qtyGood || wo.qtyTarget, unitCost }],
+    createdAt: new Date().toISOString(),
+  });
+}
+
+/**
+ * PPIC membuat Bon Pengambilan dari kebutuhan material WO (007): ambil komponen beli (buy)
+ * dari BOM Order Request. Warehouse menyetujui → stok keluar ke produksi.
+ * Idempotent: satu WO = satu bon pengambilan aktif.
+ */
+export function createBonPengambilanFor(wo: WorkOrder, requestedBy: string): { id: string } | null {
+  if (bonPengambilan.all().some((b) => b.woNumber === wo.number && b.status !== "rejected")) return null;
+  const request = orderRequests.find(wo.orderRequestId);
+  const materials = (request?.bom ?? []).filter((l) => l.type === "buy").slice(0, 6);
+  const lines = (materials.length ? materials : request?.bom.slice(0, 3) ?? []).map((l) => ({
+    partCode: l.code,
+    partName: l.name,
+    qty: l.qtyPer,
+  }));
+  if (!lines.length) return null;
+  return bonPengambilan.insert({
+    number: `BPB/2026/${String(new Date().getMonth() + 1).padStart(2, "0")}/${String(bonPengambilan.all().length + 1).padStart(4, "0")}`,
+    woNumber: wo.number,
+    projectNumber: request?.soNumber ?? wo.orderRequestId,
+    branchId: "br-jkt",
+    status: "submitted",
+    lines,
+    requestedBy,
     createdAt: new Date().toISOString(),
   });
 }

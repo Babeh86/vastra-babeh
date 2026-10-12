@@ -99,6 +99,9 @@
     "planFinish": "Plan finish",
     "release": "Release",
     "released": "Work order released to Production",
+    "requestMaterials": "Request materials",
+    "materialsRequested": "Picking slip created for the warehouse",
+    "materialsExists": "A picking slip already exists for this work order",
     "empty": "No work orders",
     "emptyHint": "Release a work order to send it to the shop floor.",
     "cards": {

@@ -3,10 +3,10 @@
  * Kontrak di features/ppic/ppic.api.ts. Data dari koleksi ERP (mocks/erp/state) yang terhubung
  * ke master & SO Engineering nyata. Peran PPIC (Jakarta).
  */
-import { http, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
+import { conflict, http, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
 import { pageOf } from "./inventory/inventory.mock";
 import { orderRequests, machineLoad, ppicWorkOrders } from "./erp/state";
-import { releaseWorkOrdersFor, startProductionFor } from "./erp/link";
+import { releaseWorkOrdersFor, startProductionFor, createBonPengambilanFor } from "./erp/link";
 
 export function ppicHandlers(base: string) {
   const url = `${base}/ppic`;
@@ -117,6 +117,18 @@ export function ppicHandlers(base: string) {
       // Dirilis → muncul di lantai pabrik (Production, 008).
       startProductionFor(next);
       return ok(next);
+    }),
+
+    /** PPIC membuat bon pengambilan bahan untuk sebuah WO (007). */
+    http.post(`${url}/work-orders/:id/request-materials`, ({ request, params }) => {
+      const s = say(request);
+      const g = requireAuth(request, "ppic.control.write");
+      if (g.response) return g.response;
+      const w = ppicWorkOrders.find(String(params.id));
+      if (!w) return notFound(s("Work Order tidak ditemukan.", "Work order not found."));
+      const created = createBonPengambilanFor(w, "PPIC");
+      if (!created) return conflict("already_requested", s("Bon pengambilan untuk WO ini sudah ada.", "A picking slip for this WO already exists."));
+      return ok(created);
     }),
 
     http.get(`${url}/schedule`, ({ request }) => {
