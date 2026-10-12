@@ -64,7 +64,7 @@
     "reset": "Reset urutan",
     "nextSeq": "Urutan berikutnya",
     "preview": "Pratinjau",
-    "tokens": "Token: {YYYY} tahun · {YY} dua digit tahun · {MM} bulan · {BRANCH} kode cabang · {SEQ:4} urutan dengan 4 digit.",
+    "tokens": "Token: {PREFIX} prefiks � {YYYY} tahun · {YY} dua digit tahun · {MM} bulan · {BRANCH} kode cabang · {SEQ:4} urutan dengan 4 digit.",
     "period": {
       "none": "Tidak pernah",
       "month": "Tiap bulan",

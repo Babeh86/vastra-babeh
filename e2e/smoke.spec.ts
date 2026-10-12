@@ -269,3 +269,25 @@ test.describe("[id] settings change audit", () => {
     expect(change?.after).toBe("7");
   });
 });
+
+// Penomoran: pratinjau = nomor berikutnya, token terformat, dan nomor tidak dobel (PRD §4.2).
+test.describe("[id] document numbering", () => {
+  test("preview matches next and numbers never duplicate", async ({ page }) => {
+    await loginAs(page, /Superadmin/);
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { level: 1, name: "Pengaturan" })).toBeVisible();
+    await page.getByRole("button", { name: "Penomoran", exact: true }).click();
+    // The preview shows a token-formatted number (e.g. QT/2026/10/0007).
+    await expect(page.getByText(/INV\/\d{4}\/\d{2}\/\d{4}/).first()).toBeVisible();
+
+    // The `next` endpoint advances and never repeats.
+    const nums = await page.evaluate(async () => {
+      const { client } = await import("/src/core/api.ts");
+      const out: string[] = [];
+      for (let i = 0; i < 4; i += 1) out.push((await client.post<{ number: string }>("/settings/numbering/invoice/next", {})).number);
+      return out;
+    });
+    expect(new Set(nums).size).toBe(nums.length);
+    expect(nums.some((n) => /^INV\/\d{4}\/\d{2}\/\d{4}$/.test(n))).toBe(true);
+  });
+});

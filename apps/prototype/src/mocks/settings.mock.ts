@@ -8,6 +8,14 @@ import { formatDocNumber, periodKey, type ResetPeriod } from "@ozwals/utils";
 
 type Row = { id: string; value: unknown };
 
+/** Prefiks default per jenis dokumen — untuk token `{PREFIX}`. */
+const DOC_PREFIX: Record<string, string> = {
+  quotation: "QT", priceRequest: "PRQ", salesOrder: "SO", purchaseRequest: "PR", purchaseOrder: "PO",
+  deliveryNote: "SJ", salesReturn: "RTN", workOrder: "WO", batch: "BT", pickingSlip: "BPB", storageSlip: "BSB",
+  stockTransfer: "TRF", stockOpname: "OPN", stockMovement: "MV", invoice: "INV", goodsReceipt: "GR",
+  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP",
+};
+
 /** Satu entri audit perubahan pengaturan (append-only). */
 export type SettingsAuditRow = {
   id: string;
@@ -159,7 +167,7 @@ export function issueNumber(docType: string, branch = "", date = new Date()): st
     rule.periodKey = key;
     rule.nextSeq = counters[key]!;
   }
-  const number = formatDocNumber(rule.pattern, { seq, branch, date });
+  const number = formatDocNumber(rule.pattern, { seq, branch, date, prefix: DOC_PREFIX[docType] });
   settings.update("numbering", { value: rules });
   return number;
 }

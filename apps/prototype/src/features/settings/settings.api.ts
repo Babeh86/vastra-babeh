@@ -40,6 +40,14 @@ export type DocType = (typeof DOC_TYPES)[number];
 
 export type NumberingRule = { docType: DocType; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
 
+/** Prefiks default tiap jenis dokumen — dipakai token `{PREFIX}` di pola. */
+export const DOC_PREFIX: Record<DocType, string> = {
+  quotation: "QT", priceRequest: "PRQ", salesOrder: "SO", purchaseRequest: "PR", purchaseOrder: "PO",
+  deliveryNote: "SJ", salesReturn: "RTN", workOrder: "WO", batch: "BT", pickingSlip: "BPB", storageSlip: "BSB",
+  stockTransfer: "TRF", stockOpname: "OPN", stockMovement: "MV", invoice: "INV", goodsReceipt: "GR",
+  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP",
+};
+
 export type SalesSettings = {
   maxDiscountSalesPct: string;
   maxDiscountManagerPct: string;

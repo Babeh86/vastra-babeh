@@ -18,7 +18,7 @@ import { useHasPermission } from "@ozwals/auth";
 import { ApiError } from "@ozwals/api-client";
 import { formatDocNumber } from "@ozwals/utils";
 import { toast } from "sonner";
-import { DOC_TYPES, useSaveSettings, useSettings, type SettingsMap, type SettingsSection } from "../settings.api";
+import { DOC_TYPES, DOC_PREFIX, useSaveSettings, useSettings, type DocType, type SettingsMap, type SettingsSection } from "../settings.api";
 import { branchQueries, roleQueries, userQueries } from "@/features/master/master.api";
 import { SettingsAuditPanel } from "../components/SettingsAuditPanel";
 
@@ -291,7 +291,7 @@ function NumberingForm() {
                     </td>
                     <td className="py-2 pr-4 text-right tabular-nums">{rule.nextSeq}</td>
                     <td className="py-2">
-                      <Code value={formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch: "JKT" })} />
+                      <Code value={formatDocNumber(rule.pattern, { seq: rule.nextSeq, branch: "JKT", prefix: DOC_PREFIX[rule.docType as DocType] })} />
                     </td>
                   </tr>
                 ))}

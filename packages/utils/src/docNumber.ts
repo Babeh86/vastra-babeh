@@ -1,21 +1,24 @@
 /**
  * Nomor dokumen dari pola di Settings → Penomoran.
  *
- * Pola ditulis apa adanya dengan token: `{YYYY}` `{YY}` `{MM}` `{BRANCH}` `{SEQ:n}`
- * (n = lebar nol di depan, default 4). Contoh `QT/{YYYY}/{MM}/{SEQ:4}` → `QT/2026/10/0007`.
+ * Pola ditulis apa adanya dengan token: `{PREFIX}` `{YYYY}` `{YY}` `{MM}` `{BRANCH}` `{SEQ:n}`
+ * (n = lebar nol di depan, default 4). Contoh `{PREFIX}/{YYYY}/{MM}/{SEQ:4}` → `QT/2026/10/0007`.
+ * `{PREFIX}` diisi dari `ctx.prefix` (kode jenis dokumen, mis. `QT`); pola lama yang menulis
+ * prefiks secara literal tetap bekerja.
  *
  * Fungsi murni: dipakai UI untuk pratinjau dan "server" untuk menerbitkan nomor,
  * supaya keduanya tidak pernah berbeda pendapat.
  */
-export type DocNumberContext = { seq: number; date?: Date; branch?: string };
+export type DocNumberContext = { seq: number; date?: Date; branch?: string; prefix?: string };
 
-const TOKEN = /\{(YYYY|YY|MM|BRANCH|SEQ(?::(\d+))?)\}/g;
+const TOKEN = /\{(PREFIX|YYYY|YY|MM|BRANCH|SEQ(?::(\d+))?)\}/g;
 
 export function formatDocNumber(pattern: string, ctx: DocNumberContext): string {
   const date = ctx.date ?? new Date();
   const yyyy = String(date.getFullYear());
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   return pattern.replace(TOKEN, (_m, token: string, width?: string) => {
+    if (token === "PREFIX") return ctx.prefix ?? "";
     if (token === "YYYY") return yyyy;
     if (token === "YY") return yyyy.slice(-2);
     if (token === "MM") return mm;

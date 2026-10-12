@@ -64,7 +64,7 @@
     "reset": "Reset sequence",
     "nextSeq": "Next sequence",
     "preview": "Preview",
-    "tokens": "Tokens: {YYYY} year · {YY} two-digit year · {MM} month · {BRANCH} branch code · {SEQ:4} sequence with 4 digits.",
+    "tokens": "Tokens: {PREFIX} prefix � {YYYY} year · {YY} two-digit year · {MM} month · {BRANCH} branch code · {SEQ:4} sequence with 4 digits.",
     "period": {
       "none": "Never",
       "month": "Monthly",
