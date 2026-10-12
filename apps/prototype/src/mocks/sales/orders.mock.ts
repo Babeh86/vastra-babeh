@@ -14,7 +14,7 @@ import { post, qtyOf } from "../inventory/state";
 import { branchOfUser, canSee, isSuperadmin, withTotals, type Activity } from "./core";
 import { displayStatus, isPhysical, lineProgress, orderFromQuotation, returnedOnDelivery, type DeliveryRow, type SalesOrderRow, type SalesReturnRow } from "./orders";
 import { deliveries, orders, quotations, salesReturns } from "./state";
-import { createOrderRequestForOrder } from "../erp/link";
+import { createOrderRequestForOrder, createInvoiceForDelivery } from "../erp/link";
 
 const nameOf = (u: DemoUser) => users.find(u.id)?.name ?? u.name;
 const act = (u: DemoUser, action: string, note?: string): Activity => ({ at: new Date().toISOString(), userId: u.id, userName: nameOf(u), action, note });
@@ -235,10 +235,13 @@ export function deliveryHandlers(base: string) {
       if (d instanceof Response) return d;
       if (!isWarehouseOf(guard.user, d.branchId)) return forbidden(s, "Hanya gudang cabang surat jalan ini yang bisa mengambil barang.", "Only this delivery's branch warehouse can pick the goods.");
       if (d.status !== "picking") return conflict("invalid_status", s("Surat jalan belum dikonfirmasi Sales atau sudah diambil.", "The delivery note is not confirmed by Sales or was already picked."));
+      // Jalur Engineering mengambil stok FG project; jalur Customer mengambil stok biasa.
+      const parentSO = orders.find(d.soId);
+      const store = parentSO?.kind === "engineering" ? "fg" : "stock";
       const partLines = d.lines.filter((l) => l.type === "part" && l.refId).map((l) => ({ partId: l.refId!, qty: l.qty }));
       if (partLines.length) {
         const result = post(
-          { type: "SALES_OUT", branchId: d.branchId, store: "stock", number: d.number, refType: "deliveryNote", refNumber: d.number, counterparty: { kind: "customer", id: d.customerId, name: customers.find(d.customerId)?.name ?? "" }, lines: partLines },
+          { type: "SALES_OUT", branchId: d.branchId, store, number: d.number, refType: "deliveryNote", refNumber: d.number, counterparty: { kind: "customer", id: d.customerId, name: customers.find(d.customerId)?.name ?? "" }, projectNumber: parentSO?.quotationNumber, lines: partLines },
           { id: guard.user.id, name: nameOf(guard.user) },
           s,
         );
@@ -260,11 +263,23 @@ export function deliveryHandlers(base: string) {
       if (!body.receiverName?.trim()) errors.receiverName = [s("Nama penerima wajib diisi.", "Receiver name is required.")];
       if (!body.photo?.name) errors.photo = [s("Foto bukti terima wajib dilampirkan.", "A proof-of-delivery photo is required.")];
       if (Object.keys(errors).length) return invalid(errors);
-      return update(d, {
+      const receivedAt = body.receivedAt || new Date().toISOString();
+      const updated = deliveries.update(d.id, {
         status: "received",
-        pod: { receiverName: body.receiverName!.trim(), receivedAt: body.receivedAt || new Date().toISOString(), photo: body.photo!, note: body.note || undefined },
+        pod: { receiverName: body.receiverName!.trim(), receivedAt, photo: body.photo!, note: body.note || undefined },
         activity: [...d.activity, act(guard.user, "received", body.receiverName)],
+      })!;
+      // Surat jalan diterima → draft invoice (AR) di Accounting (010).
+      const parentSO = orders.find(d.soId);
+      createInvoiceForDelivery({
+        soNumber: d.soNumber,
+        customerName: customers.find(d.customerId)?.name ?? "Customer",
+        branchId: d.branchId,
+        branchName: branches.find(d.branchId)?.name ?? d.branchId,
+        total: parentSO?.totals.total ?? "0",
+        receivedAt,
       });
+      return ok(updated);
     }),
 
     http.post(`${url}/:id/cancel`, async ({ request, params }) => {

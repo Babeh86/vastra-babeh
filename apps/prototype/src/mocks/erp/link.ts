@@ -10,7 +10,7 @@ import { customers } from "../master/partners.mock";
 import { machines } from "../master/machines.mock";
 import { parts } from "../master/parts.mock";
 import { categories } from "../master/references.mock";
-import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan } from "./state";
+import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan, invoices } from "./state";
 import { buildBom, buildRouting, PRODUCTS } from "./ppic";
 import type { BomLine, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
 import type { ProductionOperation, ProductionWorkOrder } from "@/features/production/production.api";
@@ -152,5 +152,37 @@ export function createBonSimpanFor(wo: ProductionWorkOrder): void {
     status: "submitted",
     lines: [{ partCode: part.code, partName: part.name, qty: wo.qtyGood || wo.qtyTarget, unitCost }],
     createdAt: new Date().toISOString(),
+  });
+}
+
+/**
+ * Surat Jalan diterima → draft invoice (AR) di Accounting (010). Satu SJ diterima = satu draft.
+ * Idempotent per `soNumber` + tanggal kirim (draft yang belum Void/Paid tidak dibuat ulang).
+ */
+export function createInvoiceForDelivery(input: {
+  soNumber: string;
+  customerName: string;
+  branchId: string;
+  branchName: string;
+  total: string;
+  receivedAt: string;
+}): void {
+  if (invoices.all().some((i) => i.soNumber === input.soNumber && i.status === "draft")) return;
+  const due = new Date(input.receivedAt);
+  due.setDate(due.getDate() + 30);
+  invoices.insert({
+    number: `INV/2026/${String(new Date(input.receivedAt).getMonth() + 1).padStart(2, "0")}/${String(invoices.all().length + 121).padStart(4, "0")}`,
+    customerName: input.customerName,
+    soNumber: input.soNumber,
+    branchId: input.branchId,
+    branchName: input.branchName,
+    issueDate: input.receivedAt.slice(0, 10),
+    dueDate: due.toISOString().slice(0, 10),
+    total: input.total,
+    paid: "0",
+    outstanding: input.total,
+    agingBucket: "current",
+    status: "draft",
+    kind: "regular",
   });
 }
