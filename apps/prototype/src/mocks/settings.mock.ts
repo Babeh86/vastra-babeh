@@ -3,10 +3,21 @@
  * Satu koleksi, satu baris per bagian. Penomoran memakai `formatDocNumber` yang sama
  * dengan pratinjau di UI.
  */
-import { createCollection, http, invalid, notFound, ok, requireAuth, say } from "@ozwals/mock-server";
+import { createCollection, http, invalid, notFound, ok, readListQuery, requireAuth, say, type DemoUser } from "@ozwals/mock-server";
 import { formatDocNumber, periodKey, type ResetPeriod } from "@ozwals/utils";
 
 type Row = { id: string; value: unknown };
+
+/** Satu entri audit perubahan pengaturan (append-only). */
+export type SettingsAuditRow = {
+  id: string;
+  at: string;
+  userId: string;
+  userName: string;
+  section: string;
+  /** Perubahan field: nama → { before, after }. */
+  changes: { field: string; before: string; after: string }[];
+};
 
 const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
   quotation: ["QT/{YYYY}/{MM}/{SEQ:4}", "month"],
@@ -74,6 +85,49 @@ function seed(): Row[] {
 const settings = createCollection<Row>("settings", seed);
 const SECTIONS = new Set(seed().map((r) => r.id));
 
+/** Riwayat perubahan pengaturan — append-only (tidak ada endpoint edit/hapus). */
+export const settingsAudit = createCollection<SettingsAuditRow>("settings-audit", () => [], { searchFields: ["userName", "section"], idPrefix: "setaudit" });
+
+/** Ubah nilai apa pun jadi string pendek untuk ditampilkan di diff. */
+const asText = (v: unknown): string => {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  return JSON.stringify(v);
+};
+
+/** Bandingkan dua nilai section (objek/array) → daftar field yang berubah. */
+function diffValues(before: unknown, after: unknown, prefix = ""): { field: string; before: string; after: string }[] {
+  const out: { field: string; before: string; after: string }[] = [];
+  const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  // Array (mis. numbering, targets, overheadComponents) — bandingkan per elemen.
+  if (Array.isArray(before) || Array.isArray(after)) {
+    const a = Array.isArray(before) ? before : [];
+    const b = Array.isArray(after) ? after : [];
+    const len = Math.max(a.length, b.length);
+    for (let i = 0; i < len; i += 1) {
+      const key = (a[i] && (a[i] as { docType?: string; code?: string; userId?: string })) || (b[i] as { docType?: string; code?: string; userId?: string });
+      const label = `${prefix}[${key?.docType ?? key?.code ?? key?.userId ?? i}]`;
+      if (isObj(a[i]) || isObj(b[i])) out.push(...diffValues(a[i], b[i], label));
+      else if (asText(a[i]) !== asText(b[i])) out.push({ field: label, before: asText(a[i]), after: asText(b[i]) });
+    }
+    return out;
+  }
+  if (isObj(before) || isObj(after)) {
+    const a = isObj(before) ? before : {};
+    const b = isObj(after) ? after : {};
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of keys) {
+      const path = prefix ? `${prefix}.${k}` : k;
+      if (isObj(a[k]) || isObj(b[k]) || Array.isArray(a[k]) || Array.isArray(b[k])) out.push(...diffValues(a[k], b[k], path));
+      else if (asText(a[k]) !== asText(b[k])) out.push({ field: path, before: asText(a[k]), after: asText(b[k]) });
+    }
+    return out;
+  }
+  if (asText(before) !== asText(after)) out.push({ field: prefix || "value", before: asText(before), after: asText(after) });
+  return out;
+}
+
 /** Nilai satu bagian pengaturan untuk mock modul lain (batas diskon, termin, …). */
 export function getSetting<T>(section: string): T {
   return settings.find(section)?.value as T;
@@ -121,6 +175,18 @@ export function settingsHandlers(base: string) {
       return number ? ok({ number }) : notFound(s("Jenis dokumen tidak dikenal.", "Unknown document type."));
     }),
 
+    /** Riwayat perubahan pengaturan (didaftarkan sebelum `/:section` agar tidak tertangkap pola itu). */
+    http.get(`${url}/_audit`, ({ request }) => {
+      const guard = requireAuth(request, "settings.config.manage");
+      if (guard.response) return guard.response;
+      const q = readListQuery(request);
+      const rows = settingsAudit
+        .all()
+        .filter((r) => !q.filter?.section || r.section === q.filter.section)
+        .sort((a, b) => b.at.localeCompare(a.at));
+      return ok(rows);
+    }),
+
     http.get(`${url}/:section`, ({ request, params }) => {
       const guard = requireAuth(request);
       if (guard.response) return guard.response;
@@ -134,10 +200,12 @@ export function settingsHandlers(base: string) {
       if (!SECTIONS.has(id)) return notFound(s("Bagian pengaturan tidak ditemukan.", "Settings section not found."));
       // Superadmin boleh semua bagian; PPIC hanya boleh menyimpan `production` (overhead pabrik).
       const guard = requireAuth(request, "settings.config.manage");
+      let actor = guard.user;
       if (guard.response) {
         if (id !== "production") return guard.response;
         const ppic = requireAuth(request, "settings.overhead.manage");
         if (ppic.response) return guard.response;
+        actor = ppic.user;
       }
       const body = (await request.json()) as unknown;
       if (id === "numbering") {
@@ -148,7 +216,23 @@ export function settingsHandlers(base: string) {
         if (Object.keys(errors).length) return invalid(errors);
       }
       if (id === "company" && !(body as { name?: string }).name?.trim()) return invalid({ name: [s("Nama perusahaan wajib diisi.", "Company name is required.")] });
-      return ok(settings.update(id, { value: body })!.value);
+      // Catat perubahan (siapa, kapan, nilai lama → baru) bila ada yang berubah.
+      const before = settings.find(id)?.value;
+      const changes = diffValues(before, body);
+      const updated = settings.update(id, { value: body })!.value;
+      if (changes.length) recordAudit(actor, id, changes);
+      return ok(updated);
     }),
   ];
+}
+
+/** Tambahkan entri audit. Append-only; tidak ada endpoint edit/hapus. */
+function recordAudit(user: DemoUser | undefined, section: string, changes: SettingsAuditRow["changes"]): void {
+  settingsAudit.insert({
+    at: new Date().toISOString(),
+    userId: user?.id ?? "?",
+    userName: user?.name ?? "?",
+    section,
+    changes,
+  });
 }

@@ -8,6 +8,12 @@
     "description": "Settings are managed by the Superadmin; the factory overhead is filled in by PPIC.",
     "back": "Back to dashboard"
   },
+  "audit": {
+    "title": "Change history",
+    "showAll": "Show all {{count}}",
+    "empty": "No changes yet",
+    "emptyHint": "Every saved change is recorded here: who, when, old → new."
+  },
   "sections": {
     "company": "Company profile",
     "numbering": "Numbering",

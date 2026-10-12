@@ -93,6 +93,13 @@ export const getSettings = <K extends SettingsSection>(section: K) => client.get
 export const putSettings = <K extends SettingsSection>(section: K, body: SettingsMap[K]) => client.put<SettingsMap[K]>(`/settings/${section}`, body);
 export const nextDocNumber = (docType: DocType) => client.post<{ number: string }>(`/settings/numbering/${docType}/next`, {});
 
+// ── Riwayat perubahan (audit) ───────────────────────────────────────────────
+export type SettingsChange = { field: string; before: string; after: string };
+export type SettingsAuditEntry = { id: string; at: string; userId: string; userName: string; section: string; changes: SettingsChange[] };
+export const getSettingsAudit = (section?: string) => client.get<SettingsAuditEntry[]>(`/settings/_audit${section ? `?section=${section}` : ""}`);
+export const useSettingsAudit = (section?: string) =>
+  useQuery({ queryKey: ["settings", "audit", section ?? ""], queryFn: () => getSettingsAudit(section), staleTime: 30_000 });
+
 export const settingsKey = (section: SettingsSection) => ["settings", section] as const;
 
 export function useSettings<K extends SettingsSection>(section: K) {
@@ -103,6 +110,10 @@ export function useSaveSettings<K extends SettingsSection>(section: K) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: SettingsMap[K]) => putSettings(section, body),
-    onSuccess: (data) => qc.setQueryData(settingsKey(section), data),
+    onSuccess: (data) => {
+      qc.setQueryData(settingsKey(section), data);
+      // Segarkan riwayat perubahan (audit) setelah menyimpan.
+      void qc.invalidateQueries({ queryKey: ["settings", "audit"] });
+    },
   });
 }

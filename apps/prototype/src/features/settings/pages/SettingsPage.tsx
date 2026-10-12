@@ -20,6 +20,7 @@ import { formatDocNumber } from "@ozwals/utils";
 import { toast } from "sonner";
 import { DOC_TYPES, useSaveSettings, useSettings, type SettingsMap, type SettingsSection } from "../settings.api";
 import { branchQueries, roleQueries, userQueries } from "@/features/master/master.api";
+import { SettingsAuditPanel } from "../components/SettingsAuditPanel";
 
 const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "purchase", "production", "accounting"];
 const zDec = z.string().regex(/^\d+(\.\d+)?$/, "settings:errors.numberInvalid");
@@ -44,6 +45,7 @@ export function SettingsPage() {
       {tab === "purchase" ? <PurchaseForm /> : null}
       {tab === "production" ? <ProductionForm /> : null}
       {tab === "accounting" ? <AccountingForm /> : null}
+      {canManage ? <SettingsAuditPanel section={tab} /> : null}
     </PageLayout>
   );
 }

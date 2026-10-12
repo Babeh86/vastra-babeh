@@ -8,6 +8,12 @@
     "description": "Pengaturan dikelola Superadmin; overhead pabrik diisi PPIC.",
     "back": "Kembali ke dashboard"
   },
+  "audit": {
+    "title": "Riwayat perubahan",
+    "showAll": "Lihat semua {{count}}",
+    "empty": "Belum ada perubahan",
+    "emptyHint": "Setiap perubahan tersimpan dicatat di sini: siapa, kapan, lama → baru."
+  },
   "sections": {
     "company": "Profil perusahaan",
     "numbering": "Penomoran",
