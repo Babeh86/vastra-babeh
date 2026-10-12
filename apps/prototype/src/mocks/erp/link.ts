@@ -7,9 +7,13 @@
  */
 import { faker } from "@faker-js/faker/locale/id_ID";
 import { customers } from "../master/partners.mock";
-import { orderRequests, ppicWorkOrders } from "./state";
+import { machines } from "../master/machines.mock";
+import { parts } from "../master/parts.mock";
+import { categories } from "../master/references.mock";
+import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan } from "./state";
 import { buildBom, buildRouting, PRODUCTS } from "./ppic";
 import type { BomLine, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
+import type { ProductionOperation, ProductionWorkOrder } from "@/features/production/production.api";
 import type { SalesOrderRow } from "../sales/orders";
 
 /** Nama produk untuk SO engineering: pakai nama baris pertama SO, atau produk contoh. */
@@ -78,4 +82,75 @@ export function releaseWorkOrdersFor(request: OrderRequest): WorkOrder[] {
     });
   });
   return created;
+}
+
+/**
+ * WO PPIC dirilis → WO muncul di Production (008). Operasi diambil dari routing Order Request.
+ * Idempotent: satu WO PPIC ↔ satu Production WO (dicek lewat nomor + orderRequestId).
+ */
+export function startProductionFor(wo: WorkOrder): ProductionWorkOrder {
+  const existing = productionWorkOrders.all().find((p) => p.number === wo.number);
+  if (existing) return existing;
+
+  const request = orderRequests.find(wo.orderRequestId);
+  const routing = request?.routing ?? [];
+  const machinesList = machines.all();
+  const operations: ProductionOperation[] = routing.map((op, i) => {
+    const machine = machinesList.find((m) => m.name === op.machineName) ?? machinesList[i % machinesList.length]!;
+    return {
+      id: `${wo.id}-op-${i + 1}`,
+      seq: op.seq,
+      name: op.name,
+      machineId: machine.id,
+      machineName: machine.name,
+      status: i === 0 ? "running" : "pending",
+      qtyIn: wo.qty,
+      qtyGood: "0",
+      qtyReject: "0",
+      operators: op.operators,
+    };
+  });
+
+  return productionWorkOrders.insert({
+    number: wo.number,
+    orderNumber: request?.number ?? wo.orderRequestId,
+    customerName: request?.customerName ?? "Customer",
+    subAssembly: wo.subAssembly,
+    qtyTarget: wo.qty,
+    qtyGood: "0",
+    qtyReject: "0",
+    status: "in_progress",
+    dueDate: wo.planFinish,
+    operations,
+  });
+}
+
+/**
+ * WO Production selesai (semua operasi Done) → Bon Simpan menunggu PPIC (008).
+ * Nilai unitCost memakai harga Inventory part FG (di prototipe: biaya aktual lengkap dihitung 008;
+ * di sini disederhanakan = avgPrice × faktor, cukup untuk alur).
+ * Idempotent: satu WO Production = satu Bon Simpan.
+ */
+export function createBonSimpanFor(wo: ProductionWorkOrder): void {
+  if (bonSimpan.all().some((b) => b.woNumber === wo.number)) return;
+  const request = orderRequests.all().find((r) => r.number === wo.orderNumber);
+  const projectNumber = request?.soNumber ?? `SO/${wo.number}`;
+  // Part FG dari master (kategori "FG"); bila tak ada, fallback ke part apa pun.
+  const fgCatId = categories.all().find((c) => c.code === "FG")?.id;
+  const fgParts = parts.all().filter((p) => p.categoryId === fgCatId);
+  const part = fgParts.find((p) => p.name === wo.subAssembly)
+    ?? fgParts.find((p) => request?.productName === p.name)
+    ?? fgParts[0]
+    ?? parts.all()[0]!;
+  const unitCost = String(Math.round(Number(part.avgPrice || part.lastBuyPrice || "0") * 3));
+  bonSimpan.insert({
+    number: `BSB/2026/${String(new Date().getMonth() + 1).padStart(2, "0")}/${String(bonSimpan.all().length + 1).padStart(4, "0")}`,
+    woNumber: wo.number,
+    projectNumber,
+    branchId: "br-jkt",
+    store: "fg",
+    status: "submitted",
+    lines: [{ partCode: part.code, partName: part.name, qty: wo.qtyGood || wo.qtyTarget, unitCost }],
+    createdAt: new Date().toISOString(),
+  });
 }

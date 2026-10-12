@@ -6,7 +6,7 @@
 import { http, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
 import { pageOf } from "./inventory/inventory.mock";
 import { orderRequests, machineLoad, ppicWorkOrders } from "./erp/state";
-import { releaseWorkOrdersFor } from "./erp/link";
+import { releaseWorkOrdersFor, startProductionFor } from "./erp/link";
 
 export function ppicHandlers(base: string) {
   const url = `${base}/ppic`;
@@ -114,6 +114,8 @@ export function ppicHandlers(base: string) {
       if (!w) return notFound(s("Work Order tidak ditemukan.", "Work order not found."));
       const next = { ...w, status: "released" as const };
       ppicWorkOrders.update(w.id, next);
+      // Dirilis → muncul di lantai pabrik (Production, 008).
+      startProductionFor(next);
       return ok(next);
     }),
 

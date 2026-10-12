@@ -21,6 +21,32 @@ import type { Invoice, Payable, Reimbursement } from "@/features/accounting/acco
 import type { Approval, AuditEntry, Notification } from "@/features/dashboard/dashboard.api";
 import type { MachineLoad, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
 
+/** Baris bon (pengambilan / simpan FG). */
+export type BonLine = { partCode: string; partName: string; qty: string; unitCost?: string };
+export type BonPengambilan = {
+  id: string;
+  number: string;
+  woNumber: string;
+  projectNumber: string;
+  branchId: string;
+  status: "submitted" | "approved" | "rejected";
+  lines: BonLine[];
+  requestedBy: string;
+  rejectedReason?: string;
+  createdAt: string;
+};
+export type BonSimpan = {
+  id: string;
+  number: string;
+  woNumber: string;
+  projectNumber: string;
+  branchId: string;
+  store: "wip" | "fg";
+  status: "submitted" | "approved" | "received";
+  lines: BonLine[];
+  createdAt: string;
+};
+
 type Bundle = {
   ppic: ErpPpicSeed;
   production: ErpProductionSeed;
@@ -80,6 +106,51 @@ export const machineStates = createCollection<MachineStatus>(
   "erp-machine-states",
   () => take().production.machines,
   { searchFields: ["name"], idPrefix: "ms" },
+);
+
+// Bon pabrik (007/008): pengambilan bahan (PPIC→Warehouse) & simpan FG (Production→PPIC→Warehouse).
+function seedBonPengambilan(): BonPengambilan[] {
+  const mk = (i: number, partCode: string, partName: string, qty: string): BonLine => ({ partCode, partName, qty });
+  return [
+    {
+      id: "bp-1", number: "BPB/2026/10/0001", woNumber: "WO-2610-001", projectNumber: "SO/2026/10/0012",
+      branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
+      lines: [mk(0, "PLA-0004", "Besi Siku 50x50x5", "12"), mk(1, "CON-0001", "Kawat Las ER70S 1.2", "8")],
+      createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+    },
+    {
+      id: "bp-2", number: "BPB/2026/10/0002", woNumber: "WO-2610-003", projectNumber: "SO/2026/10/0011",
+      branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
+      lines: [mk(0, "PLA-0006", "Pipa Ø60 x 6000", "6")],
+      createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
+    },
+  ];
+}
+function seedBonSimpan(): BonSimpan[] {
+  return [
+    {
+      id: "bs-1", number: "BSB/2026/10/0001", woNumber: "WO-2610-004", projectNumber: "SO/2026/10/0014",
+      branchId: "br-jkt", store: "fg", status: "submitted",
+      lines: [{ partCode: "FG-0001", partName: "Belt Conveyor Unit 800 x 6 m", qty: "2", unitCost: "12500000" }],
+      createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
+    },
+    {
+      id: "bs-2", number: "BSB/2026/10/0002", woNumber: "WO-2610-001", projectNumber: "SO/2026/10/0012",
+      branchId: "br-jkt", store: "wip", status: "approved",
+      lines: [{ partCode: "FG-0003", partName: "Rangka Conveyor 6 m (sub-assy)", qty: "1", unitCost: "4200000" }],
+      createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    },
+  ];
+}
+export const bonPengambilan = createCollection<BonPengambilan>(
+  "erp-bon-pengambilan",
+  seedBonPengambilan,
+  { searchFields: ["number", "woNumber", "projectNumber"], idPrefix: "bp" },
+);
+export const bonSimpan = createCollection<BonSimpan>(
+  "erp-bon-simpan",
+  seedBonSimpan,
+  { searchFields: ["number", "woNumber", "projectNumber"], idPrefix: "bs" },
 );
 
 // Purchase

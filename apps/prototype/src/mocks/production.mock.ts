@@ -15,6 +15,7 @@ import {
 } from "@ozwals/mock-server";
 import { pageOf } from "./inventory/inventory.mock";
 import { machineStates, productionWorkOrders } from "./erp/state";
+import { createBonSimpanFor } from "./erp/link";
 import type { ProductionWorkOrder } from "@/features/production/production.api";
 
 export function productionHandlers(base: string) {
@@ -175,6 +176,8 @@ export function productionHandlers(base: string) {
         qtyGood: allDone ? String(Math.min(...nextOps.map((x) => Number(x.qtyGood)))) : wo.qtyGood,
       };
       saveWo(next);
+      // Semua operasi selesai → Production buat Bon Simpan (menunggu PPIC, 008).
+      if (allDone) createBonSimpanFor(next);
       const mc = machineStates.all().find((m) => m.id === o.machineId);
       if (mc)
         machineStates.update(mc.id, {
