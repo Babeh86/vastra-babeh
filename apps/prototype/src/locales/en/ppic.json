@@ -41,30 +41,70 @@
   "detail": {
     "notFound": "Order request not found",
     "back": "Back",
-    "plan": "Prepare BOM",
-    "planned": "BOM prepared from library",
+    "runMrp": "Run MRP",
+    "release": "Release work orders",
+    "planned": "Work orders released to Production",
+    "mrpReady": "MRP done — materials available, ready to release",
+    "mrpShort": "MRP done — {{count}} materials still short",
     "customer": "Customer",
     "product": "Product",
     "qty": "Quantity",
     "due": "Due date",
-    "so": "Sales order",
-    "fromLibrary": "From product library",
-    "fromEstimate": "From engineering estimate"
+    "so": "Sales order"
   },
   "tabs": {
+    "all": "All",
     "bom": "BOM",
     "routing": "Routing",
-    "mrp": "MRP"
+    "mrp": "MRP",
+    "revisions": "Revisions"
   },
   "bom": {
     "name": "Item",
     "code": "Code",
     "type": "Type",
     "qtyPer": "Qty per",
-    "scrap": "Scrap",
+    "scrap": "Scrap %",
     "onHand": "On hand",
+    "reserved": "Reserved",
+    "safetyStock": "Safety",
+    "net": "Net",
+    "orderQty": "Order",
+    "daysToOrder": "in {{days}} days",
+    "moq": "MOQ {{qty}}",
     "shortage": "Shortage",
-    "poLatest": "PO by"
+    "poLatest": "PO by",
+    "useUom": "Use UoM",
+    "factor": "Factor",
+    "leadTime": "Lead time (days)",
+    "actions": "Actions"
+  },
+  "bomEditor": {
+    "hint": "Active BOM revision: R{{revision}}. Each save creates a new revision.",
+    "addSub": "Add sub-assy",
+    "addPart": "Add part",
+    "addChild": "Add component",
+    "remove": "Remove line",
+    "save": "Save BOM",
+    "saved": "BOM saved (new revision)",
+    "subName": "Sub-assembly name",
+    "pickPart": "Choose a part…",
+    "search": "Search parts…",
+    "noResult": "Nothing found"
+  },
+  "routingEditor": {
+    "hint": "Active routing revision: R{{revision}}. Load & bottleneck are calculated automatically.",
+    "add": "Add operation",
+    "remove": "Remove operation",
+    "save": "Save routing",
+    "saved": "Routing saved (new revision)"
+  },
+  "revisions": {
+    "empty": "No revisions yet. Save the BOM or routing to create the first one.",
+    "kind": {
+      "bom": "BOM",
+      "routing": "Routing"
+    }
   },
   "bomType": {
     "make": "Make",
@@ -78,6 +118,8 @@
     "setup": "Setup",
     "run": "Run",
     "operators": "Operators",
+    "queue": "Queue",
+    "wait": "Wait",
     "load": "Load",
     "minBatch": "min/batch",
     "minUnit": "min/unit",
@@ -128,7 +170,273 @@
     "cards": {
       "machines": "Machines loaded",
       "overloaded": "Overloaded",
-      "target": "Target range"
+      "target": "Target range",
+      "operations": "Scheduled operations",
+      "running": "Running now",
+      "woPlanned": "Scheduled work orders",
+      "done": "Operations done"
+    },
+    "tabs": {
+      "calendar": "Calendar",
+      "flow": "Flow diagram",
+      "load": "Machine load"
+    },
+    "calendarHint": "Click an operation to open its work order tracking.",
+    "machineHint": "Click a machine card to review the work flowing through it.",
+    "calendarInfo": {
+      "effective": "Effective hours / day",
+      "workDays": "Working days this month",
+      "shift": "Shift",
+      "break": "Break / shift"
+    },
+    "minutes": "min",
+    "openTracking": "Open tracking",
+    "legend": {
+      "running": "Running",
+      "done": "Done",
+      "paused": "Paused",
+      "pending": "Not started"
+    },
+    "flowHint": "One row per work order; click to open tracking.",
+    "flow": {
+      "wo": "Work order"
+    },
+    "cal": {
+      "today": "Today",
+      "previous": "Previous",
+      "next": "Next",
+      "week": "Week",
+      "day": "Day",
+      "month": "Month",
+      "agenda": "Agenda",
+      "empty": "Nothing scheduled in this range.",
+      "more": "+{{count}} more"
+    }
+  },
+  "aside": {
+    "activity": "Production activity",
+    "noActivity": "No operation has started yet."
+  },
+  "reschedule": {
+    "button": "Reschedule",
+    "title": "Reschedule work order",
+    "description": "Change the planned dates of {{number}}. Operations follow the routing sequence.",
+    "start": "Start date",
+    "finish": "Finish date",
+    "hint": "Machine load is recalculated automatically. Overload is only a warning and can still be saved.",
+    "notWorkingDay": "This date is not a working day — it will be moved to the nearest working day.",
+    "save": "Save schedule",
+    "saved": "{{number}} rescheduled"
+  },
+  "tracking": {
+    "notFound": "Work order not found",
+    "summary": "Summary",
+    "wo": "Work order",
+    "order": "Order request",
+    "customer": "Customer",
+    "product": "Product",
+    "subAssembly": "Sub-assembly",
+    "qtyTarget": "Target qty",
+    "qtyGood": "Good qty",
+    "qtyReject": "Reject qty",
+    "qtyIn": "In",
+    "operationsDone": "Operations done",
+    "operations": "Operation progress",
+    "due": "Due",
+    "materials": "Materials issued",
+    "required": "Required",
+    "issued": "Issued",
+    "footer": "Last updated {{date}}.",
+    "opStatus": {
+      "pending": "Pending",
+      "running": "Running",
+      "paused": "Paused",
+      "done": "Done"
+    }
+  },
+  "goods": {
+    "title": "Inventory Control",
+    "name": "Part",
+    "onHand": "On hand",
+    "reserved": "Reserved",
+    "available": "Available",
+    "min": "Minimum",
+    "value": "Average price",
+    "state": "State",
+    "ok": "Healthy",
+    "belowMin": "Below minimum",
+    "tabs": {
+      "raw": "Raw materials",
+      "finished": "Finished goods"
+    },
+    "showAll": "Show all",
+    "showBelow": "Below minimum only",
+    "empty": "No data yet",
+    "emptyHint": "Raw material and finished goods stock appear here.",
+    "cards": {
+      "raw": "Raw material types",
+      "finished": "Finished goods types",
+      "belowMin": "Raw below minimum",
+      "openPo": "Open POs"
+    }
+  },
+  "needs": {
+    "title": "Purchase needs",
+    "reason": "Reason",
+    "fromWo": "WO shortage {{qty}}",
+    "belowMin": "Below min {{qty}}",
+    "suggested": "Suggested order",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "create": "Raise PR ({{count}})",
+    "review": "Review request ({{count}})",
+    "toast": "Purchase request {{number}} sent to Purchasing",
+    "empty": "Nothing needed",
+    "emptyHint": "Work order shortages and stock below minimum appear here.",
+    "cards": {
+      "total": "Total materials",
+      "fromWo": "Short for WOs",
+      "belowMin": "Below minimum",
+      "value": "Estimated value"
+    }
+  },
+  "prPreview": {
+    "title": "Review purchase request",
+    "description": "{{count}} materials will be sent to Purchasing. Check the qty and urgency before submitting.",
+    "submit": "Send to Purchasing",
+    "estimate": "Estimated value",
+    "qty": "Order qty",
+    "price": "Buy price",
+    "urgencyTitle": "Requirement estimate",
+    "days": "{{count}} days",
+    "urgency": {
+      "urgent": "Urgent",
+      "medium": "Soon",
+      "standard": "Standard"
+    },
+    "urgencyHint": {
+      "urgent": "Out of stock / production stopped — order today.",
+      "medium": "Needed this week, limited stock remains.",
+      "standard": "Replenishing minimum stock, not urgent."
+    },
+    "alreadyRequested": "Already requested · {{number}}",
+    "hint": "Once sent, the request appears under Purchase Request in the Purchasing module for processing."
+  },  "bonDetail": {
+    "notFound": "Picking slip not found",
+    "print": "Print",
+    "rejected": "Rejected by warehouse: {{reason}}",
+    "cancelled": "Cancelled: {{reason}} — {{by}}",
+    "approvedInfo": "Approved by the warehouse ({{by}}) on {{at}}.",
+    "cancel": "Cancel slip",
+    "cancelReason": "Cancellation reason",
+    "cancelledToast": "Slip cancelled",
+    "createReturn": "Return leftover material",
+    "summary": "Summary",
+    "branch": "Warehouse",
+    "requestedBy": "Requested by",
+    "createdAt": "Created",
+    "project": "Project / SO",
+    "lines": "Materials",
+    "requested": "Requested",
+    "issued": "Issued",
+    "diff": "Difference",
+    "returns": "Material returns",
+    "noReturns": "No leftover material returned yet.",
+    "returnNumber": "Return number",
+    "returnLines": "Materials",
+    "returnDate": "Date",
+    "returnStatus": {
+      "submitted": "Awaiting warehouse",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "cancelReturn": "Cancel",
+    "cancelReturnReason": "Cancelled by PPIC",
+    "returnCancelled": "Return cancelled",
+    "returnCreated": "Return sent to the warehouse",
+    "trail": {
+      "created": "Slip created",
+      "approved": "Approved by warehouse (partial/full)",
+      "rejected": "Rejected by warehouse",
+      "cancelled": "Slip cancelled"
+    }
+  },
+  "bonPrint": {
+    "for": "To warehouse",
+    "wo": "WO {{number}}",
+    "project": "Project {{number}}",
+    "title": "MATERIAL PICKING SLIP",
+    "by": "Requested by {{name}}",
+    "code": "Code",
+    "material": "Material",
+    "requested": "Requested",
+    "issued": "Issued",
+    "diff": "Difference",
+    "rejected": "Rejection reason: {{reason}}",
+    "sign": {
+      "requested": "Requested by PPIC",
+      "warehouse": "Warehouse",
+      "received": "Received by production"
+    },
+    "nameDate": "Name & date"
+  },
+  "returnDialog": {
+    "title": "Return leftover material",
+    "description": "Return leftover material from {{number}} to the warehouse. Stock increases after the warehouse receives it.",
+    "submit": "Send return",
+    "qty": "Return qty",
+    "note": "Note",
+    "hint": "Qty cannot exceed what the warehouse issued and has not been returned yet."
+  },  "bon": {
+    "title": "Material picking slip",
+    "loading": "Checking requirements & warehouse stock…",
+    "close": "Close",
+    "submit": "Send slip to warehouse",
+    "sent": "Picking slip sent to the warehouse",
+    "exists": "Slip {{number}} already exists for this work order.",
+    "allReady": "All materials are available — review the qty then send the slip.",
+    "shortHint": "{{count}} materials are not available in the warehouse. Raise a purchase request.",
+    "requestPurchase": "Request purchase ({{count}})",
+    "purchaseCreated": "Purchase request {{number}} sent to Purchasing",
+    "summary": {
+      "total": "Total materials",
+      "ready": "Ready to pick",
+      "partial": "Partial",
+      "short": "Unavailable"
+    },
+    "columns": {
+      "part": "Material",
+      "needed": "Needed",
+      "available": "Warehouse stock",
+      "shortage": "Shortage",
+      "state": "State",
+      "pick": "Pick"
+    },
+    "state": {
+      "ready": "Ready",
+      "partial": "Partial",
+      "short": "Empty"
+    }
+  },  "bons": {
+    "title": "Material picking slips",
+    "number": "Slip number",
+    "wo": "Work order",
+    "lines": "Items",
+    "search": "Search slip number or WO…",
+    "newFromWo": "Create from work order",
+    "empty": "No slips yet",
+    "emptyHint": "Slips are created from the work order page, then approved by the warehouse.",
+    "cards": {
+      "total": "Total slips",
+      "submitted": "Awaiting warehouse",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "status": {
+      "submitted": "Awaiting warehouse",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     }
   }
 }

@@ -15,8 +15,10 @@ export function Letterhead() {
   const company = useSettings("company").data;
   if (!company) return null;
   return (
-    <div className="flex items-start gap-4">
-      {company.logoUrl ? <img src={company.logoUrl} alt="" className="h-14 w-auto" /> : null}
+    <div className="space-y-2">
+      {company.logoUrl ? (
+        <img src={company.logoUrl} alt="" className="h-16 w-auto max-w-[200px] object-contain object-left" />
+      ) : null}
       <div className="text-sm">
         <div className="text-base font-semibold">{company.name}</div>
         <div className="text-muted-foreground">{company.address}</div>

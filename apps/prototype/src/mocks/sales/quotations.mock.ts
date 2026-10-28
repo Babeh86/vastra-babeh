@@ -7,6 +7,7 @@
 import { conflict, created, fail, http, invalid, noContent, notFound, ok, readListQuery, requireAuth, say, type DemoUser, type Say } from "@ozwals/mock-server";
 import { compareDecimal, sumDecimals } from "@ozwals/utils";
 import { customers } from "../master/partners.mock";
+import { branches } from "../master/branches.mock";
 import { users } from "../master/users.mock";
 import { issueNumber } from "../settings.mock";
 import { pageOf } from "../inventory/inventory.mock";
@@ -37,6 +38,7 @@ const isExpired = (q: QuotationRow) => (q.status === "created" || q.status === "
 
 /** Baris part diberi ketersediaan per cabang saat dibaca (stok saat ini). */
 function present(q: QuotationRow) {
+  const pr = q.priceRequestId ? priceRequests.find(q.priceRequestId) : undefined;
   return {
     ...q,
     displayNumber: q.revision ? `${q.number}-R${q.revision}` : q.number,
@@ -45,6 +47,8 @@ function present(q: QuotationRow) {
       const so = orders.all().find((o) => o.quotationId === q.id && o.status !== "cancelled");
       return so ? { id: so.id, number: so.number } : undefined;
     })(),
+    priceRequestNumber: pr?.number,
+    estimate: pr?.estimate,
     lines: q.lines.map((l) => (l.type === "part" && l.refId ? { ...l, availability: availabilityOf(l.refId) } : l)),
   };
 }
@@ -132,16 +136,17 @@ export function quotationHandlers(base: string) {
       const me = users.find(guard.user.id);
       const salesId = canApprove(guard.user) && body.salesId ? body.salesId : guard.user.id;
       const seller = users.find(salesId);
+      const branchId = seller?.branchId ?? me?.branchId ?? "br-jkt";
       const date = body.date ?? new Date().toISOString().slice(0, 10);
       const calc = withTotals(lines, body.discountPct, body.ppn);
       const now = new Date().toISOString();
       const row = quotations.insert({
-        number: issueNumber("quotation") ?? "QT",
+        number: issueNumber("quotation", branches.find(branchId)?.code ?? "") ?? "QT",
         revision: 0,
         kind: body.kind === "engineering" ? "engineering" : "customer",
         status: "draft",
         customerId: body.customerId,
-        branchId: seller?.branchId ?? me?.branchId ?? "br-jkt",
+        branchId,
         salesId,
         salesName: seller?.name ?? nameOf(guard.user),
         date,
@@ -158,7 +163,7 @@ export function quotationHandlers(base: string) {
         createdAt: now,
         updatedAt: now,
       } as Omit<QuotationRow, "id">);
-      if (pr) priceRequests.update(pr.id, { status: "quoted", quotationId: row.id });
+      if (pr) priceRequests.update(pr.id, { quotationId: row.id });
       return created(present(row));
     }),
 
@@ -221,15 +226,21 @@ export function quotationHandlers(base: string) {
       if (q instanceof Response) return q;
       if (q.status !== "draft") return conflict("invalid_status", s("Hanya Draft yang bisa difinalkan.", "Only a Draft can be finalised."));
       const { own } = maxDiscountFor(guard.user);
-      if (own !== null && compareDecimal(q.discountPct, own) === 1) {
-        return ok(present(quotations.update(q.id, {
-          status: "waiting_approval",
-          approval: { requestedAt: new Date().toISOString(), requestedBy: nameOf(guard.user) },
-          activity: [...q.activity, act(guard.user, "approvalRequested", `${Number(q.discountPct)}%`)],
-          updatedAt: new Date().toISOString(),
-        })!));
-      }
-      return ok(present(quotations.update(q.id, { status: "created", activity: [...q.activity, act(guard.user, "finalized")], updatedAt: new Date().toISOString() })!));
+      const now = new Date().toISOString();
+      const overLimit = own !== null && compareDecimal(q.discountPct, own) === 1;
+      const updated = quotations.update(q.id, overLimit ? {
+        status: "waiting_approval",
+        approval: { requestedAt: now, requestedBy: nameOf(guard.user) },
+        activity: [...q.activity, act(guard.user, "approvalRequested", `${Number(q.discountPct)}%`)],
+        updatedAt: now,
+      } : {
+        status: "created",
+        activity: [...q.activity, act(guard.user, "finalized")],
+        updatedAt: now,
+      })!;
+      // Quotation dianggap selesai dibuat → price request pindah dari Estimated ke Quoted.
+      if (q.priceRequestId) priceRequests.update(q.priceRequestId, { status: "quoted" });
+      return ok(present(updated));
     }),
 
     http.post(`${url}/:id/approve`, async ({ request, params }) => {
@@ -259,12 +270,15 @@ export function quotationHandlers(base: string) {
       if (q.status !== "waiting_approval") return conflict("invalid_status", s("Quotation tidak sedang menunggu approval.", "The quotation is not waiting for approval."));
       const { note } = (await request.json().catch(() => ({}))) as { note?: string };
       if (!note?.trim()) return invalid({ note: [s("Alasan penolakan wajib diisi.", "A rejection reason is required.")] });
-      return ok(present(quotations.update(q.id, {
+      const updated = quotations.update(q.id, {
         status: "draft",
         approval: { ...q.approval!, decidedAt: new Date().toISOString(), decidedBy: nameOf(guard.user), approved: false, note },
         activity: [...q.activity, act(guard.user, "rejected", note)],
         updatedAt: new Date().toISOString(),
-      })!));
+      })!;
+      // Kembali dikerjakan → estimasi tampil lagi di bagian Estimated.
+      if (q.priceRequestId) priceRequests.update(q.priceRequestId, { status: "estimated" });
+      return ok(present(updated));
     }),
 
     http.post(`${url}/:id/send`, ({ request, params }) => {
@@ -345,11 +359,12 @@ export function quotationHandlers(base: string) {
       const row = quotations.insert({
         ...q,
         id: undefined,
-        number: issueNumber("quotation") ?? "QT",
+        number: issueNumber("quotation", branches.find(branchOfUser(guard.user.id) ?? "")?.code ?? "") ?? "QT",
         revision: 0,
         status: "draft",
         salesId: guard.user.id,
         salesName: nameOf(guard.user),
+        branchId: branchOfUser(guard.user.id) ?? q.branchId,
         date,
         validUntil: addDays(date, q.terms.validityDays),
         lines: calc.lines,
@@ -405,7 +420,7 @@ export function priceRequestHandlers(base: string) {
       if ((body.files?.length ?? 0) > 5) errors.files = [s("Maksimal 5 file.", "At most 5 files.")];
       if (Object.keys(errors).length) return invalid(errors);
       const row = priceRequests.insert({
-        number: issueNumber("priceRequest") ?? "PRQ",
+        number: issueNumber("priceRequest", branches.find(branchOfUser(guard.user.id) ?? "")?.code ?? "") ?? "PRQ",
         customerId: body.customerId,
         title: body.title.trim(),
         qty: body.qty,
@@ -438,7 +453,7 @@ export function priceRequestHandlers(base: string) {
       const seller = users.find(pr.salesId);
       const terms: Terms = { paymentDays: cust?.paymentTermDays || 30, validityDays: 30, minOrder: "", deliveryTime: "" };
       const row = quotations.insert({
-        number: issueNumber("quotation") ?? "QT",
+        number: issueNumber("quotation", branches.find(seller?.branchId ?? "")?.code ?? "") ?? "QT",
         revision: 0,
         kind: "engineering",
         status: "draft",
@@ -459,7 +474,8 @@ export function priceRequestHandlers(base: string) {
         createdAt: now,
         updatedAt: now,
       } as Omit<QuotationRow, "id">);
-      priceRequests.update(pr.id, { status: "quoted", quotationId: row.id });
+      // Tetap `estimated` sampai quotation difinalkan — Sales masih mengerjakan harga.
+      priceRequests.update(pr.id, { quotationId: row.id });
       return created(present(row));
     }),
   ];

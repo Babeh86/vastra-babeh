@@ -26,21 +26,22 @@ import {
 } from "../ppic.api";
 import { usePpicLabels } from "../lib";
 
-const selectClass =
-  "h-[var(--control-h-sm)] rounded-[var(--radius-input)] border border-border bg-surface px-2 text-sm";
+type Tab = "all" | OrderRequestStatus;
 
 export function PpicOrderRequestsPage() {
   const { t } = useTranslation("ppic");
   const navigate = useNavigate();
   const labels = usePpicLabels();
-  const [status, setStatus] = useState<"" | OrderRequestStatus>("");
+  const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
+  const [overdue, setOverdue] = useState(false);
   const summary = usePpicSummary().data;
   const query = useOrderRequests({
     q: search,
-    filter: { status },
+    filter: { status: tab === "all" ? "" : tab, overdue: overdue ? "1" : "" },
     sort: [{ field: "number", direction: "asc" }],
   });
+  const totalCount = summary ? Object.values(summary.requestStatusCounts).reduce((a, b) => a + b, 0) : undefined;
 
   const columns = useMemo<DataTableColumn<OrderRequest>[]>(
     () => [
@@ -99,47 +100,39 @@ export function PpicOrderRequestsPage() {
           label: t("cards.open"),
           value: summary?.openRequests ?? "—",
           icon: ClipboardText,
-          onClick: () => setStatus(""),
-          active: status === "",
+          onClick: () => setTab("all"),
+          active: tab === "all",
         },
         {
           label: t("cards.bomPending"),
           value: summary?.bomPending ?? "—",
           icon: Hourglass,
           tone: "warning",
-          onClick: () => setStatus("new"),
+          onClick: () => setTab("bom"),
+          active: tab === "bom",
         },
         {
           label: t("cards.shortages"),
           value: summary?.mrpShortages ?? "—",
           icon: WarningCircle,
           tone: "danger",
+          onClick: () => navigate("/ppic/purchase-needs"),
         },
         {
           label: t("cards.overdue"),
           value: summary?.overdue ?? "—",
           icon: Factory,
           tone: summary?.overdue ? "danger" : "neutral",
+          onClick: () => setOverdue((v) => !v),
+          active: overdue,
         },
       ]}
+      tabs={[{ id: "all", label: t("tabs.all"), count: totalCount }, ...ORDER_REQUEST_STATUSES.map((s) => ({ id: s, label: t(`requestStatus.${s}`), count: summary?.requestStatusCounts[s] }))]}
+      activeTab={tab}
+      onTabChange={(id) => setTab(id as Tab)}
       searchValue={search}
       onSearchChange={setSearch}
       searchPlaceholder={t("requests.search")}
-      filterBar={
-        <select
-          aria-label={t("columns.status")}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as "" | OrderRequestStatus)}
-          className={selectClass}
-        >
-          <option value="">{t("filter.allStatuses")}</option>
-          {ORDER_REQUEST_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`requestStatus.${s}`)}
-            </option>
-          ))}
-        </select>
-      }
     >
       <DataTable
         columns={columns}

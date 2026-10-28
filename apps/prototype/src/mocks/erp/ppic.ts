@@ -12,13 +12,15 @@ import { faker } from "@faker-js/faker/locale/id_ID";
 import { branches, BRANCH_JAKARTA } from "../master/branches.mock";
 import { parts, type PartRow } from "../master/parts.mock";
 import { machines } from "../master/machines.mock";
-import { categories } from "../master/references.mock";
+import { categories, uoms } from "../master/references.mock";
 import { customers, suppliers } from "../master/partners.mock";
 import { users } from "../master/users.mock";
 import { orders } from "../sales/state";
+import { qtyOf, reservedQty } from "../inventory/state";
+import { issueNumber } from "../settings.mock";
+import { applyMrp } from "./mrp";
 import type {
   BomLine,
-  MachineLoad,
   OrderRequest,
   RoutingOp,
   WorkOrder,
@@ -31,7 +33,7 @@ const catCode = (partId: string) =>
 const partName = (id: string) => parts.find(id)?.name ?? id;
 const partCode = (id: string) => parts.find(id)?.code ?? id;
 const partUom = (id: string) => parts.find(id)?.uomId ?? "";
-const uomName = (uomId: string) => uomId;
+const uomCode = (uomId: string) => uoms.find(uomId)?.code ?? uomId;
 
 /** Produk yang diproduksi — nama cocok dengan part kategori FG di master. */
 export const PRODUCTS = [
@@ -85,29 +87,40 @@ export function buildBom(productName: string, qty: number, seed: number): BomLin
     scrap: string,
     lead: number,
     supplierId?: string,
+    parentId?: string,
   ): void => {
-    const onHand = type === "make" ? "0" : String(faker.number.int({ min: 0, max: 200 }));
-    const gross =
-      type === "make" ? qtyPer : String(Math.ceil(Number(qtyPer) * (1 + Number(scrap) / 100)));
+    const onHand = type === "make" ? "0" : qtyOf(p?.id ?? "", BRANCH_JAKARTA, "stock");
+    const gross = type === "make" ? qtyPer : String(Math.ceil(Number(qtyPer) * (1 + Number(scrap) / 100)));
     const shortage = type === "buy" ? String(Math.max(0, Number(gross) - Number(onHand))) : "0";
     lines.push({
       id: `bom-${seed}-${n++}`,
       level,
+      parentId,
+      partId: p?.id,
       code: p?.code ?? code,
       name: p?.name ?? name,
-      uom: p?.uomId ? uomName(p.uomId) : uom,
+      uom: p?.uomId ? uomCode(p.uomId) : uom,
+      useUomId: p?.useUomId ?? p?.uomId,
+      useFactor: p?.useFactor ?? "1",
       qtyPer,
       type,
       scrapPct: scrap,
       leadTimeDays: lead,
       supplierName: supplierId ? suppliers.find(supplierId)?.name : undefined,
       onHand,
-      reserved: "0",
+      reserved: String(reservedQty(p?.id ?? "", BRANCH_JAKARTA)),
       shortage,
-      poLatest: Number(shortage) > 0 ? "2026-10-18" : null,
+      poLatest: Number(shortage) > 0 ? poLatestOf(lead) : null,
+      gross,
+      net: shortage,
+      safetyStock: "0",
+      minOrderQty: p?.moq ?? "1",
+      orderQty: shortage,
+      daysToOrder: 0,
     });
   };
 
+  const fgId = `bom-${seed}-0`;
   line(0, fg, "FG-000", productName, "SET", String(qty), "make", "0", 0);
 
   // Sub-assy + part beli (2 level di bawah FG).
@@ -115,7 +128,8 @@ export function buildBom(productName: string, qty: number, seed: number): BomLin
   const rawCats = ["PLAT", "ROLLER", "MOTOR", "BEARING", "ELECTRIC", "CONSUMABLE", "FASTENER"];
   for (let s = 0; s < subCount; s += 1) {
     const subName = `${faker.helpers.arrayElement(["Rangka", "Rangkaian", "Modul", "Unit"])} ${productName.split(" ")[0]} ${s + 1}`;
-    line(1, undefined, `SUB-${seed}-${s}`, subName, "SET", String(qty), "make", "0", 0);
+    const subId = `bom-${seed}-${n}`;
+    line(1, undefined, `SUB-${seed}-${s}`, subName, "SET", String(qty), "make", "0", 0, undefined, fgId);
     const picks = pickFrom(
       RAW_BY_CAT[faker.helpers.arrayElement(rawCats)] ?? [],
       faker.number.int({ min: 2, max: 4 }),
@@ -134,6 +148,7 @@ export function buildBom(productName: string, qty: number, seed: number): BomLin
         faker.helpers.arrayElement(["0", "2", "5"]),
         p.leadTimeDays,
         p.mainSupplierId,
+        subId,
       );
     }
   }
@@ -152,13 +167,14 @@ export function buildBom(productName: string, qty: number, seed: number): BomLin
       "8",
       p.leadTimeDays,
       p.mainSupplierId,
+      fgId,
     );
   }
   return lines;
 }
 
-/** Routing dari mesin master nyata. */
-export function buildRouting(seed: number): RoutingOp[] {
+/** Routing dari mesin master nyata. Beban & bottleneck dihitung, bukan ditulis tangan. */
+export function buildRouting(seed: number, qty = 1): RoutingOp[] {
   faker.seed(seed);
   const pool = machines.all();
   const ops = [
@@ -169,28 +185,51 @@ export function buildRouting(seed: number): RoutingOp[] {
     "Finishing / Coating",
     "Assembly & Packing",
   ];
-  return ops.map((name, i) => {
+  const rows = ops.map((name, i) => {
     const m = pool[(seed + i) % pool.length]!;
+    const setup = faker.helpers.arrayElement([15, 20, 25, 30, 40]);
     const run = faker.number.int({ min: 3, max: 14 });
-    const load = ((run * 4 + 20) / 60).toFixed(1);
     return {
       id: `op-${seed}-${i}`,
       seq: (i + 1) * 10,
       name,
+      machineId: m.id,
       machineName: m.name,
-      setupMin: String(faker.helpers.arrayElement([15, 20, 25, 30, 40])),
+      setupMin: String(setup),
       runMinPerUnit: String(run),
       operators: faker.number.int({ min: 1, max: 3 }),
-      loadHours: load,
-      bottleneck: name === "Welding",
+      queueMin: String(faker.helpers.arrayElement([30, 60, 90, 120])),
+      waitMin: String(faker.helpers.arrayElement([15, 30, 45])),
+      loadHours: "0",
+      bottleneck: false,
     };
   });
+  return withLoads(rows, qty);
+}
+
+/** Hitung beban per operasi (jam) & tandai bottleneck; qty = qty order, OEE dari mesin. */
+export function withLoads(rows: RoutingOp[], qty: number): RoutingOp[] {
+  const loads = rows.map((r) => {
+    const oee = machines.find(r.machineId ?? "")?.oeePct ?? 85;
+    const minutes = Number(r.setupMin || 0) + Number(r.runMinPerUnit || 0) * qty;
+    return minutes / 60 / (Math.max(1, oee) / 100);
+  });
+  const max = Math.max(0, ...loads);
+  return rows.map((r, i) => ({
+    ...r,
+    loadHours: loads[i]!.toFixed(2),
+    bottleneck: loads[i] === max && max > 0,
+  }));
+}
+
+/** Tanggal PO paling lambat = hari ini + lead time (format ISO date). */
+function poLatestOf(leadDays: number): string {
+  return new Date(Date.now() + leadDays * 86_400_000).toISOString().slice(0, 10);
 }
 
 export type ErpPpicSeed = {
   requests: OrderRequest[];
   workOrders: WorkOrder[];
-  machineLoad: MachineLoad[];
 };
 
 export function buildPpicSeed(): ErpPpicSeed {
@@ -216,20 +255,23 @@ export function buildPpicSeed(): ErpPpicSeed {
     const so = engOrders[i];
     const cust = so ? customers.find(so.customerId) : custList[i % custList.length];
     const status = statuses[i % statuses.length]!;
-    const bom = buildBom(productName, Number(qty), seed);
+    const dueDate = new Date(Date.now() + (10 + i * 2) * 86_400_000).toISOString().slice(0, 10);
+    // Angka MRP dihitung dari stok & reservasi nyata; penerimaan PO belum ada saat seed.
+    const bom = applyMrp(buildBom(productName, Number(qty), seed), { branchId: BRANCH_JAKARTA, needDate: dueDate, incoming: () => "0" });
     requests.push({
       id: `or-${i + 1}`,
-      number: `OR-${String(i + 1).padStart(3, "0")}`,
+      number: issueNumber("workOrder", "JKT", new Date(Date.now() - (count - i) * 86_400_000))?.replace(/^WO/, "OR") ?? `OR-${String(i + 1).padStart(3, "0")}`,
       soNumber: so?.number ?? `SO/2026/10/${String(100 + i).padStart(4, "0")}`,
       customerName: cust?.name ?? "Customer",
       productName,
       qty,
       status,
-      dueDate: new Date(Date.now() + (10 + i * 2) * 86_400_000).toISOString().slice(0, 10),
-      fromLibrary: i % 3 !== 0,
+      dueDate,
       bom,
-      routing: buildRouting(seed),
+      routing: buildRouting(seed, Number(qty)),
       shortageCount: bom.filter((l) => Number(l.shortage) > 0).length,
+      bomRevision: 0,
+      routingRevision: 0,
     });
   }
 
@@ -256,7 +298,7 @@ export function buildPpicSeed(): ErpPpicSeed {
             : woStatuses[idx % 3]!;
       workOrders.push({
         id: `wo-${idx + 1}`,
-        number: `WO-2610-${String(idx + 1).padStart(3, "0")}`,
+        number: issueNumber("workOrder", "JKT", new Date(Date.now() - (count - ri) * 86_400_000)) ?? `WO-${String(idx + 1).padStart(3, "0")}`,
         orderRequestId: r.id,
         subAssembly: sub.name,
         qty: r.qty,
@@ -275,30 +317,8 @@ export function buildPpicSeed(): ErpPpicSeed {
     });
   });
 
-  // Beban mesin dari routing semua WO aktif.
-  const load: Record<string, number> = {};
-  for (const r of requests.filter((x) => x.status !== "done")) {
-    for (const op of r.routing)
-      load[op.machineName] = (load[op.machineName] ?? 0) + Number(op.loadHours);
-  }
-  const machineLoad: MachineLoad[] = machines
-    .all()
-    .filter((m) => load[m.name])
-    .map((m) => {
-      const capacity = (m.hoursPerDay * m.workDaysPerMonth * (m.oeePct / 100)).toFixed(1);
-      const l = (load[m.name] ?? 0).toFixed(1);
-      const pct = ((Number(l) / Number(capacity)) * 100).toFixed(1);
-      return {
-        id: m.id,
-        name: m.name,
-        loadHours: l,
-        capacityHours: capacity,
-        loadPct: pct,
-        overload: Number(pct) > 100,
-      };
-    });
-
-  return { requests, workOrders, machineLoad };
+  // Beban mesin TIDAK di-seed: dihitung live dari routing di handler `/ppic/schedule`.
+  return { requests, workOrders };
 }
 
 /** Ekspor kecil untuk dipakai modul lain (production/purchase/dashboard). */

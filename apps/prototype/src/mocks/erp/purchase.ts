@@ -69,15 +69,9 @@ export function buildPurchaseSeed(ppic: ErpPpicSeed = buildPpicSeed()): ErpPurch
       cheapest.isCheapest = true;
       fastest.isFastest = true;
     }
+    // Sebaran status sengaja dibuat kaya: cukup banyak `done` agar PO & Goods Receipt terisi.
     const status: PurchaseRequest["status"] =
-      ri % 4 === 0
-        ? "waiting"
-        : ri % 4 === 1
-          ? "on_process"
-          : ri % 4 === 2
-            ? "negotiation"
-            : "done";
-    requests.push({
+      ri % 5 === 0 ? "waiting" : ri % 5 === 1 ? "on_process" : ri % 5 === 2 ? "negotiation" : "done";    requests.push({
       id: `pr-${ri + 1}`,
       number: `PR/2026/10/${String(12 + ri).padStart(4, "0")}`,
       origin: "ppic",
@@ -133,6 +127,57 @@ export function buildPurchaseSeed(ppic: ErpPpicSeed = buildPpicSeed()): ErpPurch
     });
   });
 
+  // Request manual (dibuat Purchasing): menambah variasi data pembelian & PO.
+  const manualSeeds: { title: string; qty: string; status: PurchaseRequest["status"]; seller?: string }[] = [
+    { title: "Baut & mur HTB batch perawatan", qty: "200", status: "done" },
+    { title: "Belt PVC hijau 2 mm (stok cabang)", qty: "60", status: "done" },
+    { title: "Bearing UCP 205 restock gudang pusat", qty: "24", status: "done" },
+    { title: "Cat powder RAL 7035 untuk finishing", qty: "80", status: "on_process" },
+    { title: "Motor 3 phase 5.5 kW proyek Surabaya", qty: "6", status: "negotiation" },
+  ];
+  manualSeeds.forEach((seedItem, mi) => {
+    const active = parts.all().filter((p) => p.status === "aktif");
+    // Ambil 2 part berbeda per request manual (indeks aman untuk jumlah part yang ada).
+    const picks = [active[(mi * 3) % active.length]!, active[(mi * 3 + 1) % active.length]!];
+    const lines: PurchaseLine[] = picks.map((p) => ({
+      id: `plm-${mi}-${p.id}`,
+      partCode: p.code,
+      partName: p.name,
+      uom: p.uomId,
+      qty: seedItem.qty,
+      unitPrice: p.lastBuyPrice,
+      total: money(Number(p.lastBuyPrice) * Number(seedItem.qty)),
+    }));
+    if (!lines.length) return;
+    const vendors = faker.helpers.arrayElements(supList, 3);
+    const quotes: VendorQuote[] = vendors.map((v, vi) => {
+      const factor = 1 + vi * 0.04;
+      return {
+        vendorId: v.id,
+        vendorName: v.name,
+        unitPrice: money(Number(lines[0]!.unitPrice) * factor),
+        totalPrice: money(lines.reduce((n, l) => n + Number(l.qty) * Number(l.unitPrice) * factor, 0)),
+        leadTimeDays: v.leadTimeDays,
+        paymentTermDays: v.paymentTermDays,
+        isCheapest: vi === 0,
+        isFastest: vi === vendors.length - 1,
+      };
+    });
+    requests.push({
+      id: `pr-manual-${mi + 1}`,
+      number: `PR/2026/10/${String(60 + mi).padStart(4, "0")}`,
+      origin: "manual",
+      originLabel: seedItem.title,
+      destinationLabel: branchName(BRANCH_JAKARTA),
+      destinationBranchId: BRANCH_JAKARTA,
+      neededBy: new Date(Date.now() + (9 + mi) * 86_400_000).toISOString().slice(0, 10),
+      status: seedItem.status,
+      lines,
+      quotes,
+      priceHistory: buildHistory(lines[0]!.partCode),
+      recommendedVendorId: vendors[0]?.id,
+    });
+  });
   // PO dari request berstatus done.
   const orders: PurchaseOrder[] = [];
   const receipts: GoodsReceipt[] = [];
@@ -140,9 +185,10 @@ export function buildPurchaseSeed(ppic: ErpPpicSeed = buildPpicSeed()): ErpPurch
     .filter((r) => r.status === "done" && r.quotes.length)
     .forEach((r, i) => {
       const vendor = r.quotes.find((q) => q.vendorId === r.recommendedVendorId) ?? r.quotes[0]!;
+      // Sebaran status PO: draft, menunggu approval, terkirim, diterima sebagian, dan ditutup.
       const status: PurchaseOrder["status"] = (
-        ["waiting_approval", "sent", "partial", "closed"] as const
-      )[i % 4]!;
+        ["waiting_approval", "sent", "partial", "received", "approved", "closed", "sent", "partial"] as const
+      )[i % 8]!;
       const po: PurchaseOrder = {
         id: `po-${i + 1}`,
         number: `PO/2026/10/${String(88 + i).padStart(4, "0")}`,
@@ -154,8 +200,35 @@ export function buildPurchaseSeed(ppic: ErpPpicSeed = buildPpicSeed()): ErpPurch
         destinationBranchId: r.destinationBranchId,
         total: money(r.lines.reduce((n, l) => n + Number(l.total), 0)),
         lines: r.lines,
+        vendor: (() => {
+          const sup = suppliers.all().find((x) => x.name === vendor.vendorName);
+          return sup
+            ? { address: sup.address, city: sup.city, phone: sup.phone, email: sup.email, contactName: sup.contactName, npwp: sup.npwp, paymentTermDays: sup.paymentTermDays }
+            : undefined;
+        })(),
+        dueDate: new Date(Date.now() - (20 - i) * 86_400_000 + 30 * 86_400_000).toISOString().slice(0, 10),
       };
       orders.push(po);
+      // Seed selalu menyediakan PO yang bisa dikirim & ditutup untuk menguji siklus PO.
+      if (status === "partial" || status === "received" || status === "closed") {
+        receipts.push({
+          id: `gr-seed-${i + 1}`,
+          number: `GR/2026/09/${String(50 + i).padStart(4, "0")}`,
+          poNumber: po.number,
+          vendorName: po.vendorName,
+          destinationBranchId: po.destinationBranchId,
+          receivedAt: new Date(Date.now() - (3 + i) * 86_400_000).toISOString().slice(0, 10),
+          status: "all",
+          lines: po.lines.map((l, li) => ({
+            id: `grl-seed-${i}-${li}`,
+            partCode: l.partCode,
+            partName: l.partName,
+            ordered: l.qty,
+            received: l.qty,
+            reject: "0",
+          })),
+        });
+      }
       if (status === "partial" || status === "closed") {
         receipts.push({
           id: `gr-${i + 1}`,
@@ -171,12 +244,36 @@ export function buildPurchaseSeed(ppic: ErpPpicSeed = buildPpicSeed()): ErpPurch
             partName: l.partName,
             ordered: l.qty,
             received: status === "closed" ? l.qty : String(Math.floor(Number(l.qty) / 2)),
-            reject: status === "closed" && li === 0 ? "1" : "0",
+            // Barang reject nyata: baris pertama pada penerimaan sebagian/penuh.
+            reject: li === 0 ? (status === "closed" ? "2" : "1") : "0",
           })),
         });
       }
     });
 
+  // Contoh Goods Receipt yang selalu ada: supaya alur retur reject ke vendor punya data.
+  if (!receipts.length) {
+    const po = orders[0];
+    if (po) {
+      receipts.push({
+        id: "gr-1",
+        number: "GR/2026/10/0001",
+        poNumber: po.number,
+        vendorName: po.vendorName,
+        destinationBranchId: po.destinationBranchId,
+        receivedAt: new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10),
+        status: "partial",
+        lines: po.lines.map((l, li) => ({
+          id: `grl-0-${li}`,
+          partCode: l.partCode,
+          partName: l.partName,
+          ordered: l.qty,
+          received: String(Math.max(0, Math.floor(Number(l.qty) / 2))),
+          reject: li === 0 ? "2" : "0",
+        })),
+      });
+    }
+  }
   return { requests, orders, receipts };
 }
 

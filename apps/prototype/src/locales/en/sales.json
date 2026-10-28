@@ -115,6 +115,25 @@
     "overLimit": "The discount exceeds your limit ({{max}}%). The quotation will wait for Sales Manager approval.",
     "hppRef": "COGS/unit: Rp {{value}}"
   },
+  "hpp": {
+    "title": "COGS estimate from Engineering",
+    "hint": "COGS is the cost base. Set the sell price in the unit price column.",
+    "material": "Material",
+    "labor": "Labor",
+    "consumable": "Consumable",
+    "total1": "Total 1 (direct)",
+    "total2": "Total 2 (indirect)",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depreciation",
+    "safetyPct": "Safety",
+    "maintenancePct": "Maintenance",
+    "hpp": "COGS",
+    "hppPerUnit": "COGS / unit",
+    "request": "Request {{number}}",
+    "by": "Estimated by {{name}} · {{date}}",
+    "note": "Engineering note: {{note}}"
+  },
   "lineType": {
     "part": "Part",
     "service": "Service",
@@ -180,6 +199,7 @@
     "reopened": "Reopened",
     "duplicated": "Duplicated from",
     "confirmed": "Confirmed",
+    "ready": "Goods ready for pickup",
     "sentToPpic": "Sent to PPIC",
     "notMatching": "PO does not match — order cancelled",
     "cancelled": "Cancelled",
@@ -287,6 +307,11 @@
     "leadTime": "{{days}} days",
     "proceed": "Proceed to Quotation",
     "openQuotation": "Open quotation",
+    "continueQuotation": "Continue quotation",
+    "detail": "Request detail",
+    "requestedBy": "Requested by",
+    "note": "Note",
+    "filesEmpty": "No attachments",
     "empty": "No requests yet",
     "emptyHint": "Price requests for custom work appear here.",
     "status": {
@@ -315,6 +340,7 @@
     "related": "Related documents",
     "fromQuotation": "From quotation",
     "confirmButton": "Confirm order",
+    "readyButton": "Goods ready for pickup",
     "cancel": "Cancel order",
     "cancelReason": "Reason",
     "stockShort": "Branch stock {{qty}} — short",
@@ -329,7 +355,7 @@
     },
     "cards": {
       "open": "Awaiting confirmation",
-      "toDeliver": "Ready to ship",
+      "toDeliver": "Ready for pickup",
       "partial": "Partially delivered",
       "monthValue": "Order value this month"
     },
@@ -337,6 +363,7 @@
       "open": "Open",
       "confirmed": "Confirmed",
       "in_ppic": "With PPIC",
+      "ready": "Ready for pickup",
       "partially_delivered": "Partially delivered",
       "delivered": "Delivered",
       "cancelled": "Cancelled"
@@ -344,6 +371,7 @@
     "banner": {
       "open": "New order from a Won quotation. Check the customer PO, then confirm.",
       "ppic": "Sent to PPIC (Order Request). Delivery notes follow once finished goods are ready.",
+      "ready": "Branch {{branch}} warehouse marked the goods ready for pickup. Sales can now create the delivery note.",
       "cancelled": "Cancelled: {{reason}} — {{by}}"
     },
     "confirm": {
@@ -368,6 +396,7 @@
     },
     "toast": {
       "confirmed": "{{number}} confirmed",
+      "ready": "{{number}} — goods ready for pickup",
       "ppic": "{{number}} sent to PPIC",
       "notMatching": "{{number}} cancelled — revise the quotation",
       "cancelled": "{{number}} cancelled"
@@ -403,6 +432,7 @@
     },
     "banner": {
       "waiting": "Check the goods & address, then confirm so the warehouse can prepare them.",
+      "waitingWarehouse": "Goods ready for pickup. After the physical pickup, press \"Goods picked\" — stock and value are reduced.",
       "picking": "Waiting for the {{branch}} warehouse to pick the goods.",
       "pickingYou": "Warehouse task: pick the listed goods, then press \"Goods picked\" — stock is reduced.",
       "transit": "In transit. On arrival, attach a proof-of-delivery photo and the receiver's name.",

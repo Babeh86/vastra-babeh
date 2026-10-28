@@ -140,6 +140,27 @@ export const navGroups: NavigationGroup[] = [
         icon: "Gauge",
         permission: "ppic.schedule.read",
       },
+      {
+        id: "ppic-bons",
+        label: "app:nav.ppicBons",
+        path: "/ppic/bons",
+        icon: "Package",
+        permission: "ppic.control.read",
+      },
+      {
+        id: "ppic-needs",
+        label: "app:nav.ppicNeeds",
+        path: "/ppic/purchase-needs",
+        icon: "ShoppingCart",
+        permission: "ppic.mrp.read",
+      },
+      {
+        id: "ppic-goods",
+        label: "app:nav.ppicGoods",
+        path: "/ppic/inventory",
+        icon: "Boxes",
+        permission: "ppic.control.read",
+      },
     ],
   },
   {
@@ -172,6 +193,13 @@ export const navGroups: NavigationGroup[] = [
     id: "purchase",
     label: "app:nav.purchaseGroup",
     sections: [
+      {
+        id: "purchase-quotes",
+        label: "app:nav.purchaseQuotes",
+        path: "/purchase/quotes",
+        icon: "FileMagnifyingGlass",
+        permission: "purchase.request.read",
+      },
       {
         id: "purchase-requests",
         label: "app:nav.purchaseRequests",
@@ -287,6 +315,13 @@ export const navGroups: NavigationGroup[] = [
         label: "app:nav.tasks",
         path: "/warehouse/tasks",
         icon: "ClipboardText",
+        permission: "warehouse.movement.read",
+      },
+      {
+        id: "warehouse-returns",
+        label: "app:nav.warehouseReturns",
+        path: "/warehouse/returns",
+        icon: "ArrowUUpLeft",
         permission: "warehouse.movement.read",
       },
       {

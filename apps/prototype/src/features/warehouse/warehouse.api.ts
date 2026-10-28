@@ -154,19 +154,76 @@ export type WarehouseTask = { id: string; kind: "picking" | "receipt" | "picking
 export const getWarehouseTasks = () => client.get<WarehouseTask[]>("/warehouse/tasks");
 export const useWarehouseTasks = () => useQuery({ queryKey: ["warehouse", "tasks"], queryFn: getWarehouseTasks });
 
-export type BonPengambilan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "approved" | "rejected"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; requestedBy: string; createdAt: string };
+export type BonPengambilanLine = { partCode: string; partName: string; qty: string; issuedQty?: string; uom?: string; unitCost?: string };
+export type BonPengambilan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "approved" | "rejected" | "cancelled"; lines: BonPengambilanLine[]; requestedBy: string; createdAt: string; rejectedReason?: string; issuedAt?: string; issuedBy?: string; cancel?: { reason: string; by: string; at: string }; returns?: MaterialReturn[] };
+
+export type MaterialReturnLine = { partCode: string; partName: string; qty: string; uom?: string };
+export type MaterialReturn = { id: string; number: string; bonId: string; bonNumber: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "received" | "cancelled"; lines: MaterialReturnLine[]; note?: string; requestedBy: string; receivedAt?: string; receivedBy?: string; cancel?: { reason: string; by: string; at: string }; createdAt: string };
 export type BonSimpan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; store: "wip" | "fg"; status: "submitted" | "approved" | "received"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; createdAt: string };
 
 export const listBonPengambilan = (status?: string) => client.get<BonPengambilan[]>(`/warehouse/bon-pengambilan${status ? `?status=${status}` : ""}`);
 export const listBonSimpan = (status?: string) => client.get<BonSimpan[]>(`/warehouse/bon-simpan${status ? `?status=${status}` : ""}`);
-export const bonPengambilanAction = (id: string, action: "approve" | "reject") => client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/${action}`, {});
+export const getBonPengambilan = (id: string) => client.get<BonPengambilan>(`/warehouse/bon-pengambilan/${id}`);
+export const bonPengambilanAction = (id: string, action: "approve" | "reject", payload: object = {}) => client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/${action}`, payload);
+export const receiveMaterialReturn = (id: string) => client.post<MaterialReturn>(`/ppic/returns/${id}/receive`, {});
 export const bonSimpanReceive = (id: string) => client.post<BonSimpan>(`/warehouse/bon-simpan/${id}/receive`, {});
 
 export const useBonPengambilan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-pengambilan", status ?? ""], queryFn: () => listBonPengambilan(status) });
 export const useBonSimpan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-simpan", status ?? ""], queryFn: () => listBonSimpan(status) });
 export function useBonPengambilanAction() {
   const refresh = useInvalidateStock();
-  return useMutation({ mutationFn: ({ id, action }: { id: string; action: "approve" | "reject" }) => bonPengambilanAction(id, action), onSuccess: refresh });
+  return useMutation({
+    mutationFn: ({ id, action, payload }: { id: string; action: "approve" | "reject"; payload?: object }) => bonPengambilanAction(id, action, payload),
+    onSuccess: refresh,
+  });
+}
+export const useBonPengambilanDetail = (id: string | undefined) =>
+  useQuery({ queryKey: ["warehouse", "bon-pengambilan", "detail", id], queryFn: () => getBonPengambilan(id!), enabled: !!id });
+export function useReceiveMaterialReturn() {
+  const refresh = useInvalidateStock();
+  return useMutation({ mutationFn: receiveMaterialReturn, onSuccess: refresh });
+}// ── Retur reject ke vendor (003 revisi) ─────────────────────────────────────
+export type VendorReturnLine = { partCode: string; partName: string; uom?: string; qtyRejected: string; qty: string };
+export type VendorReturn = {
+  id: string;
+  number: string;
+  grId: string;
+  grNumber: string;
+  poNumber: string;
+  vendorName: string;
+  branchId: string;
+  status: "draft" | "sent";
+  lines: VendorReturnLine[];
+  note?: string;
+  createdBy: string;
+  createdAt: string;
+  sentAt?: string;
+  sentBy?: string;
+};
+export type VendorReturnBody = { grId?: string; lines?: { partCode: string; qty: string }[]; note?: string };
+
+export const listVendorReturns = (query: ListQuery & { q?: string } = {}) =>
+  getPage<VendorReturn, VendorReturn>("/warehouse/vendor-returns", query, (r) => r);
+export const getVendorReturn = (id: string) => client.get<VendorReturn>(`/warehouse/vendor-returns/${id}`);
+export const createVendorReturn = (body: VendorReturnBody) => client.post<VendorReturn>("/warehouse/vendor-returns", body);
+export const updateVendorReturn = (id: string, body: VendorReturnBody) => client.put<VendorReturn>(`/warehouse/vendor-returns/${id}`, body);
+export const sendVendorReturn = (id: string) => client.post<VendorReturn>(`/warehouse/vendor-returns/${id}/send`, {});
+export const deleteVendorReturn = (id: string) => client.delete<void>(`/warehouse/vendor-returns/${id}`);
+
+export const useVendorReturns = (query: ListQuery & { q?: string } = {}) =>
+  useQuery({ queryKey: ["warehouse", "vendor-returns", query], queryFn: () => listVendorReturns(query), placeholderData: keepPreviousData });
+export const useVendorReturn = (id: string | undefined) =>
+  useQuery({ queryKey: ["warehouse", "vendor-returns", "detail", id], queryFn: () => getVendorReturn(id!), enabled: !!id });
+export function useVendorReturnMutation() {
+  const refresh = useInvalidateStock();
+  return useMutation<VendorReturn | void, Error, { id?: string; body?: VendorReturnBody; action?: "send" | "delete" }>({
+    mutationFn: (input) => {
+      if (input.action === "send") return sendVendorReturn(input.id!);
+      if (input.action === "delete") return deleteVendorReturn(input.id!);
+      return input.id ? updateVendorReturn(input.id, input.body!) : createVendorReturn(input.body!);
+    },
+    onSuccess: refresh,
+  });
 }
 export function useBonSimpanReceive() {
   const refresh = useInvalidateStock();

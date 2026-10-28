@@ -6,10 +6,12 @@
  * membungkus + menyimpan ke koleksi (idempotent per soNumber).
  */
 import { faker } from "@faker-js/faker/locale/id_ID";
+import { branches } from "../master/branches.mock";
 import { customers } from "../master/partners.mock";
 import { machines } from "../master/machines.mock";
 import { parts } from "../master/parts.mock";
 import { categories } from "../master/references.mock";
+import { issueNumber } from "../settings.mock";
 import { orderRequests, ppicWorkOrders, productionWorkOrders, bonSimpan, bonPengambilan, invoices } from "./state";
 import { buildBom, buildRouting, PRODUCTS } from "./ppic";
 import type { BomLine, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
@@ -40,10 +42,11 @@ export function orderRequestFromOrder(so: SalesOrderRow, index = 1): OrderReques
     qty: String(qty),
     status: "new",
     dueDate: so.date,
-    fromLibrary: false,
     bom,
-    routing: buildRouting(seed),
+    routing: buildRouting(seed, qty),
     shortageCount: bom.filter((l) => Number(l.shortage) > 0).length,
+    bomRevision: 0,
+    routingRevision: 0,
   };
 }
 
@@ -156,22 +159,29 @@ export function createBonSimpanFor(wo: ProductionWorkOrder): void {
 }
 
 /**
- * PPIC membuat Bon Pengambilan dari kebutuhan material WO (007): ambil komponen beli (buy)
- * dari BOM Order Request. Warehouse menyetujui → stok keluar ke produksi.
- * Idempotent: satu WO = satu bon pengambilan aktif.
+ * PPIC membuat Bon Pengambilan dari kebutuhan material WO (007). Baris boleh ditentukan PPIC
+ * (qty yang disetujui setelah memeriksa stok); tanpa `chosen`, diambil dari komponen beli BOM.
+ * Warehouse menyetujui → stok keluar ke produksi. Idempotent: satu WO = satu bon aktif.
  */
-export function createBonPengambilanFor(wo: WorkOrder, requestedBy: string): { id: string } | null {
+export function createBonPengambilanFor(
+  wo: WorkOrder,
+  requestedBy: string,
+  chosen?: { partCode: string; partName: string; qty: string; uom?: string }[],
+): { id: string } | null {
   if (bonPengambilan.all().some((b) => b.woNumber === wo.number && b.status !== "rejected")) return null;
   const request = orderRequests.find(wo.orderRequestId);
   const materials = (request?.bom ?? []).filter((l) => l.type === "buy").slice(0, 6);
-  const lines = (materials.length ? materials : request?.bom.slice(0, 3) ?? []).map((l) => ({
-    partCode: l.code,
-    partName: l.name,
-    qty: l.qtyPer,
-  }));
+  const lines =
+    chosen?.length
+      ? chosen
+      : (materials.length ? materials : request?.bom.slice(0, 3) ?? []).map((l) => ({
+          partCode: l.code,
+          partName: l.name,
+          qty: l.qtyPer,
+        }));
   if (!lines.length) return null;
   return bonPengambilan.insert({
-    number: `BPB/2026/${String(new Date().getMonth() + 1).padStart(2, "0")}/${String(bonPengambilan.all().length + 1).padStart(4, "0")}`,
+    number: issueNumber("pickingSlip", "JKT") ?? `BPB/2026/${String(new Date().getMonth() + 1).padStart(2, "0")}/${String(bonPengambilan.all().length + 1).padStart(4, "0")}`,
     woNumber: wo.number,
     projectNumber: request?.soNumber ?? wo.orderRequestId,
     branchId: "br-jkt",
@@ -183,8 +193,9 @@ export function createBonPengambilanFor(wo: WorkOrder, requestedBy: string): { i
 }
 
 /**
- * Surat Jalan diterima → draft invoice (AR) di Accounting (010). Satu SJ diterima = satu draft.
- * Idempotent per `soNumber` + tanggal kirim (draft yang belum Void/Paid tidak dibuat ulang).
+ * Barang diambil gudang (surat jalan) → **draft** invoice (AR) di Accounting (010) sebagai
+ * persiapan. AR belum diakui sebelum customer menerima barang; draft tidak dihitung di total AR.
+ * Idempotent per `soNumber` (satu SO = satu invoice).
  */
 export function createInvoiceForDelivery(input: {
   soNumber: string;
@@ -193,12 +204,13 @@ export function createInvoiceForDelivery(input: {
   branchName: string;
   total: string;
   receivedAt: string;
+  status?: "draft" | "sent";
 }): void {
-  if (invoices.all().some((i) => i.soNumber === input.soNumber && i.status === "draft")) return;
+  if (invoices.all().some((i) => i.soNumber === input.soNumber && i.status !== "void")) return;
   const due = new Date(input.receivedAt);
   due.setDate(due.getDate() + 30);
   invoices.insert({
-    number: `INV/2026/${String(new Date(input.receivedAt).getMonth() + 1).padStart(2, "0")}/${String(invoices.all().length + 121).padStart(4, "0")}`,
+    number: issueNumber("invoice", branches.find(input.branchId)?.code ?? "") ?? `INV/${new Date(input.receivedAt).toISOString().slice(0, 7).replace("-", "/")}/${String(invoices.all().length + 121).padStart(4, "0")}`,
     customerName: input.customerName,
     soNumber: input.soNumber,
     branchId: input.branchId,
@@ -209,7 +221,29 @@ export function createInvoiceForDelivery(input: {
     paid: "0",
     outstanding: input.total,
     agingBucket: "current",
-    status: "draft",
+    status: input.status ?? "draft",
     kind: "regular",
   });
+}
+
+/**
+ * Customer menerima barang (POD) → draft invoice menjadi AR resmi (`sent`). AR baru diakui
+ * setelah barang diterima customer.
+ */
+export function activateInvoiceForDelivery(input: {
+  soNumber: string;
+  customerName: string;
+  branchId: string;
+  branchName: string;
+  total: string;
+  receivedAt: string;
+}): void {
+  const draft = invoices.all().find((i) => i.soNumber === input.soNumber && i.status === "draft");
+  if (!draft) {
+    createInvoiceForDelivery({ ...input, status: "sent" });
+    return;
+  }
+  const due = new Date(input.receivedAt);
+  due.setDate(due.getDate() + 30);
+  invoices.update(draft.id, { status: "sent", issueDate: input.receivedAt.slice(0, 10), dueDate: due.toISOString().slice(0, 10) });
 }

@@ -167,7 +167,115 @@
       "cancel": "{{number}} cancelled"
     }
   },
-  "tasks": {
+  "bonDetail": {
+    "notFound": "Picking slip not found",
+    "back": "Back",
+    "checkFields": "Check the highlighted qty.",
+    "rejected": "This slip was rejected: {{reason}}",
+    "approvedInfo": "Approved by {{by}}.",
+    "pendingHint": "Check the qty actually issued. Partial is allowed when stock is short.",
+    "reject": "Reject slip",
+    "rejectReason": "Rejection reason",
+    "rejectedToast": "Slip rejected",
+    "approve": "Approve & issue",
+    "approvedToast": "Slip approved, stock reduced",
+    "summary": "Summary",
+    "wo": "Work order",
+    "project": "Project / SO",
+    "branch": "Warehouse",
+    "requestedBy": "Requested by",
+    "createdAt": "Created",
+    "lines": "Materials",
+    "material": "Material",
+    "requested": "Requested",
+    "stock": "Stock",
+    "issued": "Issued",
+    "diff": "Difference",
+    "partialHint": "Approved qty cannot exceed the request or the available stock.",
+    "returns": "Material returns",
+    "noReturns": "No pending returns.",
+    "returnNumber": "Return number",
+    "returnLines": "Materials",
+    "statusLabel": "Status",
+    "returnStatus": {
+      "submitted": "Awaiting receipt",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "receiveReturn": "Receive return",
+    "returnReceived": "Return received, stock increased",
+    "status": {
+      "submitted": "Awaiting warehouse",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    }
+  },  "vret": {
+    "title": "Rejected goods to vendor",
+    "number": "Number",
+    "vendor": "Vendor",
+    "po": "PO {{number}}",
+    "poLabel": "Purchase order",
+    "gr": "Goods receipt",
+    "items": "Items",
+    "date": "Date",
+    "statusLabel": "Status",
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent"
+    },
+    "tabs": {
+      "all": "All"
+    },
+    "cards": {
+      "total": "Total returns",
+      "draft": "Awaiting dispatch",
+      "fromGr": "Create from goods receipt",
+      "fromGrHint": "Pick a GR"
+    },
+    "search": "Search number, PO, vendor…",
+    "empty": "No vendor returns yet",
+    "emptyHint": "Returns are created from a goods receipt that has rejected items.",
+    "notFound": "Return not found",
+    "summary": "Summary",
+    "branch": "Warehouse",
+    "createdBy": "Created by",
+    "createdAt": "Created",
+    "lines": "Returned items",
+    "rejected": "Rejected qty",
+    "returned": "Return qty",
+    "note": "Note",
+    "hint": "When sent, reject stock is reduced and the goods are recorded as leaving to the vendor.",
+    "sourceGr": "From {{number}}",
+    "send": "Send to vendor",
+    "sentToast": "Return sent to vendor, reject stock reduced",
+    "delete": "Delete draft",
+    "deleteTitle": "Delete return?",
+    "deleteDescription": "Return {{number}} will be deleted.",
+    "deleted": "Return deleted",
+    "banner": {
+      "draft": "Draft — check the goods then send to the vendor.",
+      "sent": "Sent by {{by}} on {{at}}."
+    },
+    "print": {
+      "button": "Print",
+      "to": "To vendor",
+      "po": "PO {{number}}",
+      "gr": "GR {{number}}",
+      "title": "GOODS RETURN NOTE",
+      "from": "From {{branch}}",
+      "code": "Code",
+      "material": "Item",
+      "rejected": "Rejected qty",
+      "returned": "Return qty",
+      "sign": {
+        "warehouse": "Warehouse",
+        "driver": "Carrier",
+        "vendor": "Vendor"
+      },
+      "nameDate": "Name & date"
+    }
+  },  "tasks": {
     "title": "Warehouse Tasks",
     "kind": "Task",
     "number": "Document",
@@ -188,6 +296,15 @@
     "received": "Storage slip received — goods entered FG",
     "empty": "No tasks",
     "emptyHint": "Picking, goods receipt, picking and storage slips waiting for the warehouse appear here.",
+    "review": "Review slip",
+    "storageOf": "Storage slip · {{wo}} · {{project}}",
+    "storageHead": "Storage slip information",
+    "storageLines": "Finished / semi-finished goods",
+    "storageDone": "This storage slip has already been received.",
+    "created": "Created",
+    "partCode": "Code",
+    "partName": "Name",
+    "qty": "Qty",
     "tabs": {
       "all": "All tasks",
       "pickingSlip": "Picking slips",

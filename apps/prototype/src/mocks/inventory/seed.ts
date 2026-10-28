@@ -188,6 +188,16 @@ export function buildSeed(): SeedResult {
         refType: "salesReturn", refNumber: number, counterparty: { kind: "customer", id: cust.id, name: cust.name }, note: "Reject — rusak saat pemakaian",
       });
     }
+    // Stok gudang reject untuk barang yang reject pada Goods Receipt (dasar retur ke vendor).
+    if (d === -6) {
+      const date = at(d, 11);
+      flush(date);
+      const number = issueNumber("goodsReceipt", "", date)!;
+      // Semua part punya stok reject awal, supaya retur reject ke vendor selalu punya barang.
+      run("MANUAL_IN", BRANCH_JAKARTA, "reject", date, number, goods.map((p) => ({ partId: p.id, qty: "2" })), "wh-jakarta", {
+        refType: "goodsReceipt", refNumber: number, counterparty: { kind: "supplier", name: "PT Baja Nusantara" }, note: "Reject pembelian",
+      });
+    }
     // Opname Surabaya (selesai) hari −20.
     if (d === -20) {
       const date = at(d, 16);

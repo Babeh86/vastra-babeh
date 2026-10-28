@@ -14,7 +14,7 @@ export const PERMISSION_CATALOG: Record<string, string[]> = {
   sales: [...rw("sales", ["quotation", "order", "delivery", "return"]), "sales.quotation.approve"],
   purchase: [...rw("purchase", ["request", "order", "receipt"]), "purchase.order.approve"],
   engineering: [...rw("engineering", ["request", "estimate"]), "engineering.estimate.approve"],
-  ppic: rw("ppic", ["order", "bom", "routing", "mrp", "schedule", "workorder", "control"]),
+  ppic: [...rw("ppic", ["order", "bom", "routing", "mrp", "schedule", "workorder", "control"]), "ppic.calendar.manage"],
   production: rw("production", ["progress", "issue", "storage"]),
   warehouse: rw("warehouse", ["movement", "transfer", "opname", "receipt"]),
   inventory: ["inventory.stock.read"],
@@ -44,7 +44,7 @@ export const BUILT_IN_ROLES: { code: string; name: string; permissions: string[]
   // PPIC juga mengisi overhead pabrik (`settings.overhead.manage`, PRD §4.2/008).
   { code: "ppic", name: "PPIC", permissions: [...common, "settings.overhead.manage", ...domainCodes("ppic"), ...domainCodes("warehouse", "read"), ...domainCodes("inventory"), ...domainCodes("purchase", "read"), "production.progress.read"] },
   { code: "production", name: "Production", permissions: [...common, ...domainCodes("production"), "ppic.workorder.read"] },
-  { code: "warehouse", name: "Warehouse", permissions: [...common, "finance.value.read", ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.delivery.read", "sales.return.read"] },
+  { code: "warehouse", name: "Warehouse", permissions: [...common, "finance.value.read", ...domainCodes("warehouse"), "purchase.receipt.read", "purchase.receipt.write", "sales.order.read", "sales.delivery.read", "sales.delivery.write", "sales.return.read"] },
   // Accounting per cabang: AR cabangnya + AP (AP dikelola pusat, tapi perannya sama).
   { code: "accounting", name: "Accounting", permissions: [...common, "finance.value.read", ...domainCodes("accounting").filter((c) => c !== "accounting.invoice.read_all"), "sales.order.read", "sales.delivery.read", "sales.return.read"] },
   // Accounting pusat (Jakarta): = Accounting cabang + AR semua cabang + AP seluruh perusahaan.

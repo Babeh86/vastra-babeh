@@ -34,18 +34,18 @@ export type CompanyProfile = {
 export const DOC_TYPES = [
   "quotation", "priceRequest", "salesOrder", "purchaseRequest", "purchaseOrder", "deliveryNote", "salesReturn", "workOrder",
   "batch", "pickingSlip", "storageSlip", "stockTransfer", "stockOpname", "stockMovement", "invoice",
-  "goodsReceipt", "vendorBill", "downPaymentInvoice", "creditNote", "reimbursement", "dailyReport",
+  "goodsReceipt", "vendorBill", "downPaymentInvoice", "creditNote", "reimbursement", "dailyReport", "rejectReturn",
 ] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
-export type NumberingRule = { docType: DocType; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string };
+export type NumberingRule = { docType: DocType; pattern: string; resetPeriod: ResetPeriod; nextSeq: number; periodKey: string; counters?: Record<string, number> };
 
 /** Prefiks default tiap jenis dokumen — dipakai token `{PREFIX}` di pola. */
 export const DOC_PREFIX: Record<DocType, string> = {
   quotation: "QT", priceRequest: "PRQ", salesOrder: "SO", purchaseRequest: "PR", purchaseOrder: "PO",
   deliveryNote: "SJ", salesReturn: "RTN", workOrder: "WO", batch: "BT", pickingSlip: "BPB", storageSlip: "BSB",
   stockTransfer: "TRF", stockOpname: "OPN", stockMovement: "MV", invoice: "INV", goodsReceipt: "GR",
-  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP",
+  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP", rejectReturn: "RRV",
 };
 
 export type SalesSettings = {
@@ -85,6 +85,21 @@ export type ProductionSettings = {
   basis: "per_machine_hour" | "per_labor_hour" | "pct_direct";
 };
 
+/** Kalender kerja pabrik — dasar kapasitas mesin PPIC. */
+export type WorkCalendar = {
+  shiftsPerDay: number;
+  shiftHours: number;
+  breakMinutesPerShift: number;
+  /** Hari kerja: 0 = Minggu … 6 = Sabtu. */
+  workDays: number[];
+  /** Libur nasional / hari libur tambahan — tidak dihitung hari kerja. */
+  holidays: { date: string; name: string }[];
+  /** Hari masuk tambahan (mis. Sabtu/Minggu lembur) — dihitung hari kerja. */
+  extraWorkDays: { date: string; name: string }[];
+  /** Jam maintenance per mesin per bulan, `machineId → jam`. */
+  machineMaintenance: Record<string, number>;
+};
+
 export type SettingsMap = {
   company: CompanyProfile;
   numbering: NumberingRule[];
@@ -94,6 +109,7 @@ export type SettingsMap = {
   accounting: AccountingSettings;
   purchase: PurchaseSettings;
   production: ProductionSettings;
+  calendar: WorkCalendar;
 };
 export type SettingsSection = keyof SettingsMap;
 

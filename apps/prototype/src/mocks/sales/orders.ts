@@ -4,11 +4,12 @@
  * disimpan, supaya tidak pernah tidak sinkron.
  */
 import { compareDecimal, roundDecimal, subtractDecimal, sumDecimals } from "@ozwals/utils";
+import { branches } from "../master/branches.mock";
 import { issueNumber } from "../settings.mock";
 import type { Activity, QuotationKind, QuotationLine, QuotationRow, Terms } from "./core";
 import type { QuotationTotals } from "@ozwals/utils";
 
-export type OrderStatus = "open" | "confirmed" | "in_ppic" | "cancelled";
+export type OrderStatus = "open" | "confirmed" | "in_ppic" | "ready" | "cancelled";
 export type OrderDisplayStatus = OrderStatus | "partially_delivered" | "delivered";
 export type SalesOrderRow = {
   id: string;
@@ -30,6 +31,8 @@ export type SalesOrderRow = {
   totals: QuotationTotals;
   terms: Terms;
   cancel?: { reason: string; by: string; at: string };
+  /** Waktu gudang cabang menyatakan barang siap diambil (SD: siap gudang). */
+  readyAt?: string;
   activity: Activity[];
   createdAt: string;
 };
@@ -82,7 +85,7 @@ export const isPhysical = (l: { type: QuotationLine["type"] }) => l.type !== "se
 /** SO baru dari quotation Won — baris, harga, dan PO disalin. */
 export function orderFromQuotation(q: QuotationRow, actor: Activity, date = new Date()): Omit<SalesOrderRow, "id"> {
   return {
-    number: issueNumber("salesOrder", "", date) ?? "SO",
+    number: issueNumber("salesOrder", branches.find(q.branchId)?.code ?? "", date) ?? "SO",
     quotationId: q.id,
     quotationNumber: q.revision ? `${q.number}-R${q.revision}` : q.number,
     kind: q.kind,

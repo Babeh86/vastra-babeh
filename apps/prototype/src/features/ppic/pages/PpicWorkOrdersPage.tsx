@@ -7,7 +7,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Factory, Package, Play } from "@phosphor-icons/react";
+import { useNavigate } from "react-router-dom";
+import { CalendarCheck, Factory, Package, Play } from "@phosphor-icons/react";
 import {
   Button,
   Code,
@@ -21,30 +22,39 @@ import {
 import { useHasPermission } from "@ozwals/auth";
 import {
   WORK_ORDER_STATUSES,
+  usePpicSummary,
   useReleaseWorkOrder,
-  useRequestWorkOrderMaterials,
+  useRescheduleWorkOrder,
   useWorkOrders,
   type WorkOrder,
   type WorkOrderStatus,
 } from "../ppic.api";
 import { usePpicLabels } from "../lib";
+import { RescheduleDialog } from "../components/RescheduleDialog";
+import { BonDialog } from "../components/BonDialog";
+import { useSchedule } from "../ppic.api";
 
-const selectClass =
-  "h-[var(--control-h-sm)] rounded-[var(--radius-input)] border border-border bg-surface px-2 text-sm";
+type Tab = "all" | WorkOrderStatus;
 
 export function PpicWorkOrdersPage() {
   const { t } = useTranslation("ppic");
+  const navigate = useNavigate();
   const labels = usePpicLabels();
   const canWrite = useHasPermission("ppic.workorder.write");
-  const [status, setStatus] = useState<"" | WorkOrderStatus>("");
+  const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
   const query = useWorkOrders({
     q: search,
-    filter: { status },
+    filter: { status: tab === "all" ? "" : tab },
     sort: [{ field: "number", direction: "asc" }],
   });
+  const summary = usePpicSummary().data;
+  const totalCount = summary ? Object.values(summary.workOrderStatusCounts).reduce((a, b) => a + b, 0) : undefined;
   const release = useReleaseWorkOrder();
-  const requestMaterials = useRequestWorkOrderMaterials();
+  const reschedule = useRescheduleWorkOrder();
+  const calendar = useSchedule().data?.calendar;
+  const [rescheduling, setRescheduling] = useState<WorkOrder | null>(null);
+  const [bonWo, setBonWo] = useState<string | null>(null);
 
   const columns = useMemo<DataTableColumn<WorkOrder>[]>(
     () => [
@@ -107,16 +117,24 @@ export function PpicWorkOrdersPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  disabled={requestMaterials.isPending}
                   onClick={(e) => {
                     e.stopPropagation();
-                    requestMaterials.mutate(w.id, {
-                      onSuccess: () => toast.success(t("wo.materialsRequested")),
-                      onError: () => toast.error(t("wo.materialsExists")),
-                    });
+                    setBonWo(w.id);
                   }}
                 >
                   <Package /> {t("wo.requestMaterials")}
+                </Button>
+              ) : null}
+              {canWrite && w.status !== "closed" && w.status !== "done" ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRescheduling(w);
+                  }}
+                >
+                  <CalendarCheck /> {t("reschedule.button")}
                 </Button>
               ) : null}
             </div>
@@ -124,7 +142,7 @@ export function PpicWorkOrdersPage() {
         },
       },
     ],
-    [t, labels, canWrite, release, requestMaterials],
+    [t, labels, canWrite, release],
   );
 
   return (
@@ -133,49 +151,41 @@ export function PpicWorkOrdersPage() {
       cards={[
         {
           label: t("wo.cards.created"),
-          value: String(query.data?.rows.filter((w) => w.status === "created").length ?? "—"),
+          value: String(summary?.workOrderStatusCounts.created ?? "—"),
           icon: Factory,
-          onClick: () => setStatus("created"),
+          onClick: () => setTab(tab === "created" ? "all" : "created"),
+          active: tab === "created",
         },
         {
           label: t("wo.cards.released"),
-          value: String(query.data?.rows.filter((w) => w.status === "released").length ?? "—"),
+          value: String(summary?.workOrderStatusCounts.released ?? "—"),
           icon: Play,
           tone: "info",
-          onClick: () => setStatus("released"),
+          onClick: () => setTab(tab === "released" ? "all" : "released"),
+          active: tab === "released",
         },
         {
           label: t("wo.cards.running"),
-          value: String(query.data?.rows.filter((w) => w.status === "in_progress").length ?? "—"),
+          value: String(summary?.workOrderStatusCounts.in_progress ?? "—"),
           icon: Factory,
           tone: "warning",
-          onClick: () => setStatus("in_progress"),
+          onClick: () => setTab(tab === "in_progress" ? "all" : "in_progress"),
+          active: tab === "in_progress",
         },
         {
           label: t("wo.cards.done"),
-          value: String(query.data?.rows.filter((w) => w.status === "done").length ?? "—"),
+          value: String(summary?.workOrderStatusCounts.done ?? "—"),
           icon: Factory,
           tone: "success",
-          onClick: () => setStatus("done"),
+          onClick: () => setTab(tab === "done" ? "all" : "done"),
+          active: tab === "done",
         },
       ]}
+      tabs={[{ id: "all", label: t("tabs.all"), count: totalCount }, ...WORK_ORDER_STATUSES.map((s) => ({ id: s, label: t(`woStatus.${s}`), count: summary?.workOrderStatusCounts[s] }))]}
+      activeTab={tab}
+      onTabChange={(id) => setTab(id as Tab)}
       searchValue={search}
       onSearchChange={setSearch}
-      filterBar={
-        <select
-          aria-label={t("columns.status")}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as "" | WorkOrderStatus)}
-          className={selectClass}
-        >
-          <option value="">{t("filter.allStatuses")}</option>
-          {WORK_ORDER_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`woStatus.${s}`)}
-            </option>
-          ))}
-        </select>
-      }
     >
       <DataTable
         columns={columns}
@@ -183,9 +193,30 @@ export function PpicWorkOrdersPage() {
         isLoading={query.isPending}
         isError={query.isError}
         getRowId={(row) => row.id}
+        onRowClick={(row) => navigate(`/ppic/work-orders/${row.id}`)}
         enablePagination
         bordered={false}
         labels={{ noRecordsTitle: t("wo.empty"), noRecordsDescription: t("wo.emptyHint") }}
+      />
+      <BonDialog woId={bonWo} open={!!bonWo} onClose={() => setBonWo(null)} />
+      <RescheduleDialog
+        wo={rescheduling}
+        calendar={calendar}
+        open={!!rescheduling}
+        onClose={() => setRescheduling(null)}
+        pending={reschedule.isPending}
+        error={reschedule.error}
+        onSubmit={(body) =>
+          reschedule.mutate(
+            { id: rescheduling!.id, body },
+            {
+              onSuccess: (r) => {
+                toast.success(t("reschedule.saved", { number: r.number }));
+                setRescheduling(null);
+              },
+            },
+          )
+        }
       />
     </PageShell>
   );

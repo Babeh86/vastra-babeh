@@ -44,7 +44,7 @@ export function useCustomers() {
 }
 
 // ── 005: SO, surat jalan, retur ─────────────────────────────────────────────
-const ORDER_TONE: Record<OrderStatus, StatusDescriptor["tone"]> = { open: "warning", confirmed: "info", in_ppic: "info", partially_delivered: "info", delivered: "success", cancelled: "neutral" };
+const ORDER_TONE: Record<OrderStatus, StatusDescriptor["tone"]> = { open: "warning", confirmed: "info", in_ppic: "info", ready: "warning", partially_delivered: "info", delivered: "success", cancelled: "neutral" };
 const DELIVERY_TONE: Record<DeliveryStatus, StatusDescriptor["tone"]> = { waiting: "neutral", picking: "warning", in_transit: "info", received: "success", returned: "danger", cancelled: "neutral" };
 const RETURN_TONE: Record<ReturnStatus, StatusDescriptor["tone"]> = { submitted: "warning", received: "success", cancelled: "neutral" };
 

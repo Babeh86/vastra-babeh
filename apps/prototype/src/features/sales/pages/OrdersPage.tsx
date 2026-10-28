@@ -12,17 +12,19 @@ import type { QuotationKind } from "../sales.api";
 import { deliveryProgress, useCustomers, useOrderLabels } from "../lib";
 
 const selectClass = "h-[var(--control-h-sm)] rounded-[var(--radius-input)] border border-border bg-surface px-2 text-sm";
+type Tab = "all" | OrderStatus;
 
 export function OrdersPage() {
   const { t } = useTranslation("sales");
   const navigate = useNavigate();
   const labels = useOrderLabels();
   const customers = useCustomers();
-  const [kind, setKind] = useState<QuotationKind>("customer");
-  const [status, setStatus] = useState<"" | OrderStatus>("");
+  const [kind, setKind] = useState<"" | QuotationKind>("");
+  const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
-  const summary = useOrderSummary().data;
-  const query = useOrders({ q: search, filter: { kind, status }, sort: [{ field: "createdAt", direction: "desc" }] });
+  const summary = useOrderSummary(kind).data;
+  const query = useOrders({ q: search, filter: { kind, status: tab === "all" ? "" : tab }, sort: [{ field: "createdAt", direction: "desc" }] });
+  const totalCount = summary ? Object.values(summary.statusCounts).reduce((a, b) => a + b, 0) : undefined;
 
   const columns = useMemo<DataTableColumn<SalesOrder>[]>(
     () => [
@@ -62,28 +64,22 @@ export function OrdersPage() {
     <PageShell
       title={t("order.title")}
       cards={[
-        { label: t("order.cards.open"), value: String(summary?.open ?? "—"), icon: Hourglass, tone: "warning", onClick: () => setStatus(status === "open" ? "" : "open"), active: status === "open" },
-        { label: t("order.cards.toDeliver"), value: String(summary?.toDeliver ?? "—"), icon: Truck, tone: "info", onClick: () => setStatus(status === "confirmed" ? "" : "confirmed"), active: status === "confirmed" },
-        { label: t("order.cards.partial"), value: String(summary?.partial ?? "—"), icon: CheckCircle, tone: "info", onClick: () => setStatus(status === "partially_delivered" ? "" : "partially_delivered"), active: status === "partially_delivered" },
+        { label: t("order.cards.open"), value: String(summary?.open ?? "—"), icon: Hourglass, tone: "warning", onClick: () => setTab(tab === "open" ? "all" : "open"), active: tab === "open" },
+        { label: t("order.cards.toDeliver"), value: String(summary?.toDeliver ?? "—"), icon: Truck, tone: "info", onClick: () => setTab(tab === "ready" ? "all" : "ready"), active: tab === "ready" },
+        { label: t("order.cards.partial"), value: String(summary?.partial ?? "—"), icon: CheckCircle, tone: "info", onClick: () => setTab(tab === "partially_delivered" ? "all" : "partially_delivered"), active: tab === "partially_delivered" },
         { label: t("order.cards.monthValue"), value: summary ? <Money value={summary.monthValue} /> : "—", icon: Coins, tone: "success" },
       ]}
-      tabs={[
-        { id: "customer", label: t("kind.customer") },
-        { id: "engineering", label: t("kind.engineering") },
-      ]}
-      activeTab={kind}
-      onTabChange={(id) => setKind(id as QuotationKind)}
+      tabs={[{ id: "all", label: t("tabs.all"), count: totalCount }, ...ORDER_STATUSES.map((s) => ({ id: s, label: t(`order.status.${s}`), count: summary?.statusCounts[s] }))]}
+      activeTab={tab}
+      onTabChange={(id) => setTab(id as Tab)}
       searchValue={search}
       onSearchChange={setSearch}
       searchPlaceholder={t("order.search")}
       filterBar={
-        <select aria-label={t("columns.status")} value={status} onChange={(e) => setStatus(e.target.value as "" | OrderStatus)} className={selectClass}>
-          <option value="">{t("filter.allStatuses")}</option>
-          {ORDER_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`order.status.${s}`)}
-            </option>
-          ))}
+        <select aria-label={t("columns.kind")} value={kind} onChange={(e) => setKind(e.target.value as "" | QuotationKind)} className={selectClass}>
+          <option value="">{t("filter.allKinds")}</option>
+          <option value="customer">{t("kind.customer")}</option>
+          <option value="engineering">{t("kind.engineering")}</option>
         </select>
       }
     >

@@ -5,14 +5,19 @@
  * Purchase — Goods Receipt: Warehouse gudang tujuan mencatat terima per PO.
  */
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Package } from "@phosphor-icons/react";
-import { Code, DataTable, DateValue, PageShell, Status, type DataTableColumn } from "@ozwals/ui";
+import { ArrowUUpLeft, Package } from "@phosphor-icons/react";
+import { Button, Code, DataTable, DateValue, PageShell, Status, type DataTableColumn } from "@ozwals/ui";
 import { useGoodsReceipts, type GoodsReceipt } from "../purchase.api";
+import { useVendorReturnMutation } from "@/features/warehouse/warehouse.api";
+import { toast } from "sonner";
 
 export function GoodsReceiptsPage() {
   const { t } = useTranslation("purchase");
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const createReturn = useVendorReturnMutation();
   const query = useGoodsReceipts({ q: search, sort: [{ field: "number", direction: "desc" }] });
 
   const columns = useMemo<DataTableColumn<GoodsReceipt>[]>(
@@ -40,6 +45,47 @@ export function GoodsReceiptsPage() {
         cell: ({ row }) => String(row.original.lines.length),
       },
       {
+        id: "reject",
+        header: t("receipts.reject"),
+        meta: { align: "end" },
+        cell: ({ row }) => {
+          const rejected = row.original.lines.reduce((n, l) => n + Number(l.reject || 0), 0);
+          return rejected > 0 ? <span className="font-medium text-danger">{rejected}</span> : <span className="text-muted-foreground">—</span>;
+        },
+      },
+      {
+        id: "action",
+        header: "",
+        cell: ({ row }) => {
+          const rejected = row.original.lines.reduce((n, l) => n + Number(l.reject || 0), 0);
+          if (rejected <= 0) return null;
+          return (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={createReturn.isPending}
+              onClick={(e) => {
+                e.stopPropagation();
+                createReturn.mutate(
+                  { body: { grId: row.original.id } },
+                  {
+                    onSuccess: (r) => {
+                      if (r && "id" in r) {
+                        toast.success(t("receipts.returnCreated", { number: r.number }));
+                        navigate(`/warehouse/returns/${r.id}`);
+                      }
+                    },
+                    onError: (err) => toast.error(err.message),
+                  },
+                );
+              }}
+            >
+              <ArrowUUpLeft /> {t("receipts.createReturn")}
+            </Button>
+          );
+        },
+      },
+      {
         id: "status",
         header: t("columns.status"),
         cell: ({ row }) => (
@@ -53,7 +99,7 @@ export function GoodsReceiptsPage() {
         ),
       },
     ],
-    [t],
+    [t, createReturn, navigate],
   );
 
   return (

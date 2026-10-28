@@ -77,6 +77,9 @@ const TransfersPage = page(
 const OpnamesPage = page(() => import("../features/warehouse/pages/OpnamesPage"), "OpnamesPage");
 const OpnamePage = page(() => import("../features/warehouse/pages/OpnamePage"), "OpnamePage");
 const WarehouseTasksPage = page(() => import("../features/warehouse/pages/WarehouseTasksPage"), "WarehouseTasksPage");
+const WarehouseBonPage = page(() => import("../features/warehouse/pages/WarehouseBonPage"), "WarehouseBonPage");
+const VendorReturnsPage = page(() => import("../features/warehouse/pages/VendorReturnsPage"), "VendorReturnsPage");
+const VendorReturnPage = page(() => import("../features/warehouse/pages/VendorReturnPage"), "VendorReturnPage");
 // PPIC
 const PpicOrderRequestsPage = page(
   () => import("../features/ppic/pages/PpicOrderRequestsPage"),
@@ -93,6 +96,20 @@ const PpicWorkOrdersPage = page(
 const PpicSchedulePage = page(
   () => import("../features/ppic/pages/PpicSchedulePage"),
   "PpicSchedulePage",
+);
+const PpicTrackingPage = page(
+  () => import("../features/ppic/pages/PpicTrackingPage"),
+  "PpicTrackingPage",
+);
+const PpicBonsPage = page(() => import("../features/ppic/pages/PpicBonsPage"), "PpicBonsPage");
+const PpicBonPage = page(() => import("../features/ppic/pages/PpicBonPage"), "PpicBonPage");
+const PpicPurchaseNeedsPage = page(
+  () => import("../features/ppic/pages/PpicPurchaseNeedsPage"),
+  "PpicPurchaseNeedsPage",
+);
+const PpicInventoryPage = page(
+  () => import("../features/ppic/pages/PpicInventoryPage"),
+  "PpicInventoryPage",
 );
 // Production
 const ProductionWorkOrdersPage = page(
@@ -120,6 +137,10 @@ const PurchaseRequestPage = page(
   () => import("../features/purchase/pages/PurchaseRequestPage"),
   "PurchaseRequestPage",
 );
+const QuoteTerminalPage = page(() => import("../features/purchase/pages/QuoteTerminalPage"), "QuoteTerminalPage");
+const QuoteTerminalDetailPage = page(() => import("../features/purchase/pages/QuoteTerminalDetailPage"), "QuoteTerminalDetailPage");
+const PublicQuotePage = page(() => import("../features/purchase/pages/PublicQuotePage"), "PublicQuotePage");
+const PurchaseOrderPage = page(() => import("../features/purchase/pages/PurchaseOrderPage"), "PurchaseOrderPage");
 const PurchaseOrdersPage = page(
   () => import("../features/purchase/pages/PurchaseOrdersPage"),
   "PurchaseOrdersPage",
@@ -185,6 +206,14 @@ export function AppRouter() {
           </Suspense>
         }
       />
+      <Route
+        path="/vendor/quote/:token"
+        element={
+          <Suspense fallback={null}>
+            <PublicQuotePage />
+          </Suspense>
+        }
+      />
       <Route element={<AppFrame />}>
         <Route index element={<DashboardPage />} />
         <Route path="home" element={<HomePage />} />
@@ -229,12 +258,20 @@ export function AppRouter() {
           <Route path="opname" element={<OpnamesPage />} />
           <Route path="opname/:id" element={<OpnamePage />} />
           <Route path="tasks" element={<WarehouseTasksPage />} />
+          <Route path="bon-pengambilan/:id" element={<WarehouseBonPage />} />
+          <Route path="returns" element={<VendorReturnsPage />} />
+          <Route path="returns/:id" element={<VendorReturnPage />} />
         </Route>
         <Route path="ppic">
           <Route path="order-requests" element={<PpicOrderRequestsPage />} />
           <Route path="order-requests/:id" element={<PpicOrderRequestPage />} />
           <Route path="work-orders" element={<PpicWorkOrdersPage />} />
+          <Route path="work-orders/:id" element={<PpicTrackingPage />} />
           <Route path="schedule" element={<PpicSchedulePage />} />
+          <Route path="bons" element={<PpicBonsPage />} />
+          <Route path="bons/:id" element={<PpicBonPage />} />
+          <Route path="purchase-needs" element={<PpicPurchaseNeedsPage />} />
+          <Route path="inventory" element={<PpicInventoryPage />} />
         </Route>
         <Route path="production">
           <Route path="work-orders" element={<ProductionWorkOrdersPage />} />
@@ -245,7 +282,10 @@ export function AppRouter() {
         <Route path="purchase">
           <Route path="requests" element={<PurchaseRequestsPage />} />
           <Route path="requests/:id" element={<PurchaseRequestPage />} />
+          <Route path="quotes" element={<QuoteTerminalPage />} />
+          <Route path="quotes/:id" element={<QuoteTerminalDetailPage />} />
           <Route path="orders" element={<PurchaseOrdersPage />} />
+          <Route path="orders/:id" element={<PurchaseOrderPage />} />
           <Route path="receipts" element={<GoodsReceiptsPage />} />
         </Route>
         <Route path="accounting">

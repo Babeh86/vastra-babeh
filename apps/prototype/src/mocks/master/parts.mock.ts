@@ -12,7 +12,14 @@ export type PartRow = {
   name: string;
   categoryId: string;
   uomId: string;
+  /** Multi-UoM: UoM beli & pakai + faktor ke UoM dasar (1 UoM = N dasar). */
+  buyUomId?: string;
+  buyFactor?: string;
+  useUomId?: string;
+  useFactor?: string;
   materialId?: string;
+  /** Kelipatan pembelian minimum (lot sizing MRP). */
+  moq?: string;
   lastBuyPrice: string;
   avgPrice: string;
   sellPrice?: string;
@@ -53,13 +60,23 @@ export const parts = createCollection<PartRow>(
         n += 1;
         const buy = faker.number.int({ min: 15, max: 4500 }) * 1000;
         const uom = cat.code === "FG" ? "SET" : cat.code === "PLAT" ? (name.startsWith("Pipa") || name.startsWith("Besi") || name.startsWith("Hollow") ? "BTG" : "LBR") : cat.code === "CONSUMABLE" ? faker.helpers.arrayElement(["KG", "PCS", "LTR"]) : "PCS";
+        const uomId = uomBy(uom);
+        // Multi-UoM: barang lembaran/batang dibeli per LBR/BTG tetapi dipakai per M²/M; sisanya 1:1.
+        const perLength = name.startsWith("Pipa") || name.startsWith("Besi") || name.startsWith("Hollow");
+        const multi = cat.code === "PLAT";
+        const factor = multi ? (perLength ? "6" : "2.972") : "1";
         return {
           id: `part-${n}`,
           code: `${cat.code.slice(0, 3)}-${String(n).padStart(4, "0")}`,
           name,
           categoryId: cat.id,
-          uomId: uomBy(uom),
+          uomId,
+          buyUomId: uomId,
+          buyFactor: "1",
+          useUomId: uomBy(multi ? (perLength ? "M" : "M2") : uom),
+          useFactor: factor,
           materialId: cat.code === "PLAT" ? faker.helpers.arrayElement(mats.filter((m) => m.code !== "NA")).id : mats.find((m) => m.code === "NA")!.id,
+          moq: String(faker.helpers.arrayElement([1, 1, 1, 5, 10, 25])),
           lastBuyPrice: String(buy),
           avgPrice: String(Math.round(buy * faker.number.float({ min: 0.95, max: 1.02 }))),
           sellPrice: String(Math.round((buy * faker.number.float({ min: 1.2, max: 1.45 })) / 1000) * 1000),

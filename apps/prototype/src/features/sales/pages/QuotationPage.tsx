@@ -24,6 +24,7 @@ import { useSettings } from "@/features/settings/settings.api";
 import { useDeleteQuotation, useQuotation, useQuotationAction, useSaveQuotation, type LineType, type Quotation, type QuotationBody, type QuotationKind, type QuotationLine, type Terms } from "../sales.api";
 import { useCustomers, useSalesLabels, useSalesRole } from "../lib";
 import { AddLineDialog, type PickedLine } from "../components/AddLineDialog";
+import { HppReference } from "../components/HppReference";
 import { LoseDialog, NoteDialog, WinDialog } from "../components/QuotationDialogs";
 import { QuotationPrint } from "../components/QuotationPrint";
 
@@ -438,6 +439,8 @@ export function QuotationPage() {
             />
           )}
         </Section>
+
+        {q?.estimate ? <HppReference estimate={q.estimate} requestNumber={q.priceRequestNumber} /> : null}
 
         <Section
           id="lines"

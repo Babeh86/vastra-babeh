@@ -1,33 +1,27 @@
-# Todo — 003 Warehouse
+# Todo — 003 Warehouse · Rilis Retur Reject ke Vendor
 
-Status: **Selesai**
+## Model & backend
+- [x] Tipe `VendorReturn` + koleksi `vendorReturns` (status draft/sent)
+- [x] `rejectReturn` di `DOC_PREFIX` + `DOC_PATTERNS` Settings (pola `RRV/{BRANCH}/{YYYY}/{MM}/{SEQ:4}`)
+- [x] Seed 2 contoh: satu draft, satu sudah dikirim (dari GR seed yang punya reject)
+- [x] `GET /warehouse/vendor-returns?status=&q=`
+- [x] `GET /warehouse/vendor-returns/{id}`
+- [x] `POST /warehouse/vendor-returns` (dari `grId`, validasi qty ≤ sisa reject) → draft
+- [x] `PUT /warehouse/vendor-returns/{id}` (draft saja) → 409 bila sudah dikirim
+- [x] `POST /warehouse/vendor-returns/{id}/send` → stok reject berkurang (`MANUAL_OUT`, store reject)
+- [x] `DELETE /warehouse/vendor-returns/{id}` (draft saja)
+- [x] Tugas `vendor_return` di `/warehouse/tasks` untuk retur draft
 
-## Inti
-- [x] Penomoran `stockMovement` di Settings
-
-## Seed
-- [x] Transfer contoh (8 selesai, 1 In Transit, 1 Diminta) + opname contoh (Posted Surabaya, Counting Medan)
-
-## Warehouse
-- [x] Barang masuk/keluar: endpoint, `PartLinesEditor`, form (stok tersedia tampil untuk keluar), daftar mutasi
-- [x] Transfer: endpoint + aksi approve/terima/batal (403 lintas cabang), form, tab masuk/keluar dengan angka
-- [x] Opname: endpoint, daftar, lembar hitung (mode hitung buta), review selisih + peringatan, posting, cetak lembar & berita acara
+## UI
+- [x] `VendorReturnsPage` — daftar + tab Semua/Draft/Dikirim + pencarian
+- [x] `VendorReturnPage` — detail: baris material, vendor/PO/GR, riwayat, tombol Kirim/Hapus/Cetak
+- [x] `VendorReturnPrint` — surat pengantar ke vendor (PrintPreview)
+- [x] Tombol "Retur ke vendor" di daftar Goods Receipt (hanya GR dengan reject)
+- [x] Rute `/warehouse/returns` & `/warehouse/returns/:id` + menu navigasi
 
 ## Penutup
-- [x] Nav grup "Gudang" + route + i18n en/id
+- [x] i18n en + id
 - [x] `pnpm check` lolos
-- [x] Cek: wh-surabaya (terima transfer, 403 approve milik Jakarta, 422 supplier di cabang),
-      wh-jakarta (approve permintaan Medan), wh-medan (opname → ADJUST, cetak berita acara)
-- [x] Update `docs/README.md`, merge `dev/003-inventory-warehouse` → `main`
-
-## Catatan implementasi
-- Kop surat & pratinjau cetak dibuat sekali di `features/settings/components/DocumentPrint.tsx`
-  (dipakai lagi untuk quotation, surat jalan, PO, invoice).
-- Di cabang selain pusat, form barang masuk tidak menawarkan "Supplier".
-
-## Revisi dari keputusan 007–011 (GitHub epic #10, issues #15–#17) — Selesai
-- [x] **Penerimaan PO di gudang cabang peminta** (#15) — `destinationBranchId` pada PO/GR, `POST /purchase/receipts`, hanya qty baik masuk stok (harga PO), reject tanpa nilai, 403/409 lintas cabang
-- [x] **Layar tugas gudang** (#16) — `GET /warehouse/tasks` (picking SJ, goods receipt, bon pengambilan, bon simpan) + `WarehouseTasksPage` + menu
-- [x] **Bon pengambilan & bon simpan FG per project** (#17) — setujui bon pengambilan → `PROD_ISSUE`; terima bon simpan → `PROD_RECEIPT` FG per project biaya aktual
-
-> Catatan: baris lama "Di cabang selain pusat, form barang masuk tidak menawarkan Supplier" **tidak berlaku lagi** (revisi 009) — Supplier kini ditawarkan di semua cabang.
+- [x] E2E: buat retur dari GR → draft, qty = sisa reject
+- [x] E2E: kirim → stok reject berkurang sesuai qty
+- [x] E2E: kirim ulang / hapus setelah dikirim → 409

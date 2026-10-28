@@ -4,13 +4,14 @@
  *  - Bon Simpan: Production buat → PPIC setujui → Warehouse terima → masuk FG/WIP per project.
  *  - Layar tugas: agregat picking SJ (005), goods receipt (009), bon pengambilan, bon simpan.
  */
-import { conflict, http, notFound, ok, readListQuery, requireAuth, say, type DemoUser } from "@ozwals/mock-server";
+import { conflict, http, invalid, notFound, ok, readListQuery, requireAuth, say, type DemoUser } from "@ozwals/mock-server";
 import { parts } from "./master/parts.mock";
 import { users } from "./master/users.mock";
 import { deliveries } from "./sales/state";
 import { branchOf, pageOf } from "./inventory/inventory.mock";
-import { post } from "./inventory/state";
-import { bonPengambilan as bpCol, bonSimpan as bsCol, purchaseOrders, type BonPengambilan, type BonSimpan } from "./erp/state";
+import { post, qtyOf } from "./inventory/state";
+import { compareDecimal } from "@ozwals/utils";
+import { bonPengambilan as bpCol, bonSimpan as bsCol, materialReturns, purchaseOrders, vendorReturns, type BonPengambilan, type BonSimpan } from "./erp/state";
 
 export type { BonLine, BonPengambilan, BonSimpan } from "./erp/state";
 
@@ -34,8 +35,20 @@ export function warehouseTaskHandlers(base: string) {
       const { rows: page, pagination } = pageOf(rows, { ...q, sort: q.sort ?? "number:desc" }, { number: (b) => b.number });
       return ok(page, { pagination });
     }),
+    http.get(`${bpUrl}/:id`, ({ request, params }) => {
+      const s = say(request);
+      const g = requireAuth(request, "warehouse.movement.read");
+      if (g.response) return g.response;
+      const b = bpCol.find(String(params.id));
+      if (!b) return notFound(s("Bon pengambilan tidak ditemukan.", "Picking slip not found."));
+      return ok({ ...b, returns: materialReturns.where((r) => r.bonId === b.id) });
+    }),
 
-    http.post(`${bpUrl}/:id/approve`, ({ request, params }) => {
+    /**
+     * Setujui bon — boleh sebagian. `lines` opsional: qty yang benar-benar dikeluarkan gudang
+     * (default = qty diminta, dibatasi stok tersedia). Stok keluar sebesar qty itu saja.
+     */
+    http.post(`${bpUrl}/:id/approve`, async ({ request, params }) => {
       const s = say(request);
       const g = requireAuth(request, "warehouse.movement.write");
       if (g.response) return g.response;
@@ -43,25 +56,45 @@ export function warehouseTaskHandlers(base: string) {
       if (!b) return notFound(s("Bon pengambilan tidak ditemukan.", "Picking slip not found."));
       if (!canAct(g.user, b.branchId)) return conflict("forbidden_branch", s("Hanya gudang cabang ini yang boleh menyetujui.", "Only this branch's warehouse may approve."));
       if (b.status !== "submitted") return conflict("invalid_status", s("Bon ini sudah diproses.", "This slip is already processed."));
-      // Setujui → stok keluar ke produksi (harga Inventory).
-      const lines = b.lines.map((l) => {
+      const body = (await request.json().catch(() => ({}))) as { lines?: { partCode: string; qty: string }[] };
+      const wanted = new Map((body.lines ?? []).map((l) => [l.partCode, l.qty]));
+      const errors: Record<string, string[]> = {};
+      const issued = b.lines.map((l, i) => {
         const part = parts.all().find((p) => p.code === l.partCode);
-        return { partId: part?.id ?? "", qty: l.qty };
+        const stock = part ? qtyOf(part.id, b.branchId, "stock") : "0";
+        const asked = wanted.has(l.partCode) ? wanted.get(l.partCode)! : l.qty;
+        if (!/^\d+(\.\d+)?$/.test(asked)) errors[`lines.${i}.qty`] = [s("Qty tidak valid.", "Invalid qty.")];
+        else if (compareDecimal(asked, l.qty) === 1) errors[`lines.${i}.qty`] = [s(`Maksimal ${Number(l.qty)}.`, `At most ${Number(l.qty)}.`)];
+        else if (compareDecimal(asked, stock) === 1) errors[`lines.${i}.qty`] = [s(`Stok hanya ${Number(stock)}.`, `Only ${Number(stock)} in stock.`)];
+        return { part, partCode: l.partCode, partName: l.partName, qty: l.qty, issuedQty: asked, uom: l.uom };
       });
-      const r = post({ type: "PROD_ISSUE", branchId: b.branchId, store: "stock", number: b.number, refType: "pickingSlip", refNumber: b.number, counterparty: { kind: "production", name: "Produksi" }, projectNumber: b.projectNumber, lines }, { id: g.user.id, name: nameOf(g.user) }, s);
-      if (!Array.isArray(r)) return conflict(r.code, r.message);
-      const next: BonPengambilan = { ...b, status: "approved" };
+      if (Object.keys(errors).length) return invalid(errors);
+      const stockLines = issued.filter((l) => Number(l.issuedQty) > 0).map((l) => ({ partId: l.part?.id ?? "", qty: l.issuedQty }));
+      if (stockLines.length) {
+        const r = post({ type: "PROD_ISSUE", branchId: b.branchId, store: "stock", number: b.number, refType: "pickingSlip", refNumber: b.number, counterparty: { kind: "production", name: "Produksi" }, projectNumber: b.projectNumber, lines: stockLines }, { id: g.user.id, name: nameOf(g.user) }, s);
+        if (!Array.isArray(r)) return conflict(r.code, r.message);
+      }
+      const next: BonPengambilan = {
+        ...b,
+        status: "approved",
+        issuedAt: new Date().toISOString(),
+        issuedBy: nameOf(g.user),
+        lines: issued.map((l) => ({ partCode: l.partCode, partName: l.partName, qty: l.qty, issuedQty: l.issuedQty, uom: l.uom })),
+      };
       bpCol.update(b.id, next);
       return ok(next);
     }),
 
-    http.post(`${bpUrl}/:id/reject`, ({ request, params }) => {
+    http.post(`${bpUrl}/:id/reject`, async ({ request, params }) => {
       const s = say(request);
       const g = requireAuth(request, "warehouse.movement.write");
       if (g.response) return g.response;
       const b = bpCol.find(String(params.id));
       if (!b) return notFound(s("Bon pengambilan tidak ditemukan.", "Picking slip not found."));
-      const next: BonPengambilan = { ...b, status: "rejected", rejectedReason: "Ditolak gudang" };
+      if (b.status !== "submitted") return conflict("invalid_status", s("Bon ini sudah diproses.", "This slip is already processed."));
+      const body = (await request.json().catch(() => ({}))) as { reason?: string };
+      if (!body.reason?.trim()) return invalid({ reason: [s("Alasan penolakan wajib diisi.", "A rejection reason is required.")] });
+      const next: BonPengambilan = { ...b, status: "rejected", rejectedReason: body.reason.trim() };
       bpCol.update(b.id, next);
       return ok(next);
     }),
@@ -119,13 +152,19 @@ export function warehouseTaskHandlers(base: string) {
       for (const b of bpCol.all()) {
         if (b.status !== "submitted") continue;
         if (own && b.branchId !== own) continue;
-        tasks.push({ id: `bp-${b.id}`, kind: "picking_slip", number: b.number, label: `Bon pengambilan · ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
+        tasks.push({ id: `bp-${b.id}`, kind: "picking_slip", number: b.number, label: `Bon pengambilan · ${b.woNumber}`, branchId: b.branchId, href: `/warehouse/bon-pengambilan/${b.id}`, count: 1 });
       }
       // Bon simpan (008): menunggu penerimaan Warehouse (sudah disetujui PPIC).
       for (const b of bsCol.all()) {
         if (b.status !== "approved") continue;
         if (own && b.branchId !== own) continue;
         tasks.push({ id: `bs-${b.id}`, kind: "storage_slip", number: b.number, label: `Bon simpan · ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
+      }
+      // Retur reject ke vendor: draft menunggu dikirim.
+      for (const r of vendorReturns.all()) {
+        if (r.status !== "draft") continue;
+        if (own && r.branchId !== own) continue;
+        tasks.push({ id: `vret-${r.id}`, kind: "vendor_return", number: r.number, label: `Retur reject ${r.vendorName}`, branchId: r.branchId, href: `/warehouse/returns/${r.id}`, count: 1 });
       }
       return ok(tasks);
     }),

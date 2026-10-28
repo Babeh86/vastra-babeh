@@ -37,11 +37,12 @@ export type Terms = { paymentDays: number; validityDays: number; indent?: string
 export type Activity = { at: string; userId: string; userName: string; action: string; note?: string };
 export type Snapshot = { revision: number; savedAt: string; userName: string; lines: QuotationLine[]; discountPct: Decimal; ppn: boolean; totals: QuotationTotals; terms: Terms };
 
-type Raw = Omit<Quotation, "lines" | "discountPct" | "totals" | "revisions"> & {
+type Raw = Omit<Quotation, "lines" | "discountPct" | "totals" | "revisions" | "estimate"> & {
   lines: (Omit<QuotationLine, "qty" | "unitPrice" | "amount" | "availability" | "costPerUnit"> & { qty: string; unitPrice: string; amount: string; availability?: { branchId: string; code: string; qty: string }[]; costPerUnit?: string })[];
   discountPct: string;
   totals: Record<keyof QuotationTotals, string>;
   revisions: (Omit<Snapshot, "lines" | "discountPct" | "totals"> & { lines: Raw["lines"]; discountPct: string; totals: Record<keyof QuotationTotals, string> })[];
+  estimate?: RawEstimate;
 };
 
 export type Quotation = {
@@ -67,6 +68,10 @@ export type Quotation = {
   terms: Terms;
   notes?: string;
   priceRequestId?: string;
+  /** Nomor price request asal — jalur Engineering. */
+  priceRequestNumber?: string;
+  /** Rincian HPP dari Engineering: acuan Sales menentukan harga jual. */
+  estimate?: Estimate;
   po?: { number: string; date: string; fileName: string };
   lost?: { reason: string; note?: string };
   approval?: { requestedAt: string; requestedBy: string; decidedAt?: string; decidedBy?: string; approved?: boolean; note?: string };
@@ -139,14 +144,15 @@ const mapLine = (l: Raw["lines"][number]): QuotationLine => ({
   availability: l.availability?.map((a) => ({ ...a, qty: toDecimal(a.qty) })),
   costPerUnit: l.costPerUnit ? toDecimal(l.costPerUnit) : undefined,
 });
+export const mapEstimate = (e: RawEstimate): Estimate => ({ ...e, total1: toDecimal(e.total1), total2: toDecimal(e.total2), hpp: toDecimal(e.hpp), hppPerUnit: toDecimal(e.hppPerUnit) });
 const mapQuotation = (r: Raw): Quotation => ({
   ...r,
   lines: r.lines.map(mapLine),
   discountPct: toDecimal(r.discountPct),
   totals: mapTotals(r.totals),
   revisions: r.revisions.map((v) => ({ ...v, lines: v.lines.map(mapLine), discountPct: toDecimal(v.discountPct), totals: mapTotals(v.totals) })),
+  estimate: r.estimate ? mapEstimate(r.estimate) : undefined,
 });
-export const mapEstimate = (e: RawEstimate): Estimate => ({ ...e, total1: toDecimal(e.total1), total2: toDecimal(e.total2), hpp: toDecimal(e.hpp), hppPerUnit: toDecimal(e.hppPerUnit) });
 export const mapPriceRequest = (r: RawPriceRequest): PriceRequest => ({ ...r, qty: toDecimal(r.qty), estimate: r.estimate ? mapEstimate(r.estimate) : undefined });
 
 const Q = "/sales/quotations";
@@ -180,6 +186,7 @@ function useRefresh() {
   return (q?: Quotation) => {
     if (q) qc.setQueryData([...salesKeys.quotations, "detail", q.id], q);
     void qc.invalidateQueries({ queryKey: ["sales"] });
+    void qc.invalidateQueries({ queryKey: ["engineering"] }); // status price request ikut berubah
   };
 }
 export function useSaveQuotation() {

@@ -76,8 +76,20 @@ export type PurchaseRequest = {
 
 export type PurchaseOrder = {
   id: string;
+  /** Permintaan asal bila PO dibuat dari terminal penawaran. */
+  requestId?: string;
+  requestNumber?: string;
   number: string;
   vendorName: string;
+  /** Data vendor yang disalin dari master saat PO dibuat (agar surat tidak berubah diam-diam). */
+  vendor?: { address?: string; city?: string; phone?: string; email?: string; contactName?: string; npwp?: string; paymentTermDays?: number };
+  /** Jatuh tempo pembayaran = tanggal PO + termin vendor. */
+  dueDate?: string;
+  sentAt?: string;
+  sentBy?: string;
+  closedAt?: string;
+  closedBy?: string;
+  closeReason?: string;
   status: PoStatus;
   orderDate: string;
   expectedDate: string;
@@ -129,6 +141,10 @@ export const usePurchaseRequest = (id: string | undefined) =>
     enabled: !!id,
   });
 
+export const getPurchaseOrder = (id: string) => client.get<PurchaseOrder>(`/purchase/orders/${id}`);
+export const usePurchaseOrder = (id: string | undefined) =>
+  useQuery({ queryKey: ["purchase", "orders", "detail", id], queryFn: () => getPurchaseOrder(id!), enabled: !!id });
+
 export async function listPurchaseOrders(query: ListQuery & { q?: string } = {}) {
   return getPage<PurchaseOrder, PurchaseOrder>("/purchase/orders", query, (r) => r);
 }
@@ -138,6 +154,30 @@ export const usePurchaseOrders = (query: ListQuery & { q?: string } = {}) =>
     queryFn: () => listPurchaseOrders(query),
     placeholderData: keepPreviousData,
   });
+
+export const sendPurchaseOrder = (id: string) => client.post<PurchaseOrder>(`/purchase/orders/${id}/send`, {});
+export const closePurchaseOrder = (id: string, reason?: string) => client.post<PurchaseOrder>(`/purchase/orders/${id}/close`, { reason });
+export function useSendPurchaseOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: sendPurchaseOrder,
+    onSuccess: (po) => {
+      qc.setQueryData(["purchase", "orders", "detail", po.id], po);
+      void qc.invalidateQueries({ queryKey: ["purchase"] });
+    },
+  });
+}
+export function useClosePurchaseOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) => closePurchaseOrder(id, reason),
+    onSuccess: (po) => {
+      qc.setQueryData(["purchase", "orders", "detail", po.id], po);
+      void qc.invalidateQueries({ queryKey: ["purchase"] });
+      void qc.invalidateQueries({ queryKey: ["accounting"] });
+    },
+  });
+}
 
 export const approvePurchaseOrder = (id: string) =>
   client.post<PurchaseOrder>(`/purchase/orders/${id}/approve`, {});
