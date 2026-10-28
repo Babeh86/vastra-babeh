@@ -191,7 +191,8 @@
     "tabs": {
       "all": "Semua tugas",
       "pickingSlip": "Bon pengambilan",
-      "storageSlip": "Bon simpan"
+      "storageSlip": "Bon simpan",
+      "done": "Selesai"
     },
     "cards": {
       "picking": "Picking SJ",
@@ -226,7 +227,79 @@
       "poLines": "Item PO yang akan diterima",
       "price": "Harga satuan",
       "total": "Total",
-      "openPage": "Buka halaman terkait"
+      "openPage": "Buka halaman terkait",
+      "summary": "Ringkasan",
+      "items": "Item",
+      "receiver": "Penerima",
+      "receivedBy": "Diterima oleh {{name}}",
+      "notReceived": "Belum diterima gudang.",
+      "readOnly": "Anda hanya dapat melihat bon simpan ini.",
+      "notFound": "Bon simpan tidak ditemukan"
+    },
+    "search": "Cari nomor dokumen / WO…",
+    "priority": {
+      "normal": "Normal",
+      "high": "Tinggi",
+      "urgent": "Urgent"
+    },
+    "filter": {
+      "kind": "Jenis tugas",
+      "allKinds": "Semua jenis",
+      "branch": "Cabang",
+      "from": "Dari",
+      "to": "Sampai"
+    },
+    "history": {
+      "result": "Hasil",
+      "actor": "Pelaku",
+      "at": "Waktu",
+      "empty": "Belum ada tugas selesai",
+      "emptyHint": "Tugas yang sudah diproses muncul di sini beserta pelaku dan waktunya."
+    },
+    "historyResult": {
+      "picked": "Selesai picking",
+      "received": "Diterima",
+      "returned": "Diretur",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "gr_approved": "Penerimaan disetujui",
+      "gr_replacement": "Minta ganti"
+    },
+    "meta": {
+      "title": "Penugasan {{number}}",
+      "saveLabel": "Simpan penugasan",
+      "assignee": "Dikerjakan oleh",
+      "unassigned": "Belum ditugaskan",
+      "priority": "Prioritas",
+      "note": "Catatan",
+      "saved": "Penugasan tersimpan",
+      "dialogTitle": "Penugasan tugas {{number}}"
+    },
+    "partial": {
+      "title": "Setujui {{number}}",
+      "hint": "Qty boleh dikurangi (setujui sebagian) dengan alasan. Stok keluar sebesar qty yang disetujui.",
+      "requested": "Diminta",
+      "approvedQty": "Disetujui",
+      "reason": "Alasan kekurangan",
+      "rejectReason": "Alasan penolakan",
+      "proofTitle": "Bukti terima",
+      "receiverName": "Nama penerima",
+      "note": "Catatan",
+      "addProof": "Tambah foto / bukti",
+      "removeProof": "Hapus bukti",
+      "total": "Total qty disetujui: {{qty}}",
+      "approved": "Bon pengambilan disetujui"
+    },
+    "pick": {
+      "title": "Picking {{number}}",
+      "hint": "Ceklis setiap item yang sudah diambil. Setelah selesai, stok keluar dan surat jalan siap dikirim.",
+      "check": "Sudah diambil",
+      "checked": "{{done}} dari {{total}} item diceklis",
+      "ready": "Siap diselesaikan",
+      "notReady": "Masih ada item belum diceklis",
+      "note": "Stok berkurang saat picking diselesaikan.",
+      "submit": "Selesai picking",
+      "done": "Picking selesai — surat jalan dalam pengiriman"
     }
   },
   "receipts": {

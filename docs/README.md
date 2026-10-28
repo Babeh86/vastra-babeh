@@ -50,6 +50,7 @@ docs/
 | 012 | [Penerimaan Barang (Gudang)](PRD/04-warehouse/012-penerimaan-gudang/prd.md) | **selesai** |
 | 012 | [Persetujuan Penerimaan (Purchasing)](PRD/09-purchase/012-persetujuan-penerimaan/prd.md) | **selesai** |
 | 012 | [AP: Menunggu Invoice → Posted](PRD/10-accounting/012-ap-invoice/prd.md) | **selesai** |
+| 013 | [Tugas Gudang (revisi Warehouse)](PRD/04-warehouse/013-tugas-gudang/spec.md) | **selesai** |
 
 ### Rencana revisi & lanjutan
 

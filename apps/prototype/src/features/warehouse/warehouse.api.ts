@@ -149,24 +149,127 @@ export function useOpnameAction() {
   return useMutation({ mutationFn: ({ id, action }: { id: string; action: Parameters<typeof opnameAction>[1] }) => opnameAction(id, action), onSuccess: refresh });
 }
 
-// ── Tugas gudang & bon (003 revisi) ─────────────────────────────────────────
-export type WarehouseTask = { id: string; kind: "picking" | "receipt" | "picking_slip" | "storage_slip"; number: string; label: string; branchId: string; href: string; count: number };
-export const getWarehouseTasks = () => client.get<WarehouseTask[]>("/warehouse/tasks");
-export const useWarehouseTasks = () => useQuery({ queryKey: ["warehouse", "tasks"], queryFn: getWarehouseTasks });
+// ── Tugas gudang & bon (003 revisi, 013) ────────────────────────────────────
+export type TaskPriority = "normal" | "high" | "urgent";
+export type WarehouseTask = {
+  id: string;
+  kind: "picking" | "receipt" | "picking_slip" | "storage_slip";
+  number: string;
+  label: string;
+  branchId: string;
+  href: string;
+  count: number;
+  /** Tanggal acuan filter rentang. */
+  at: string;
+  assignee?: string;
+  priority: TaskPriority;
+  note?: string;
+};
+export type TaskSummary = { picking: number; receipt: number; picking_slip: number; storage_slip: number };
+export type TaskHistoryRow = {
+  id: string;
+  refId: string;
+  kind: WarehouseTask["kind"];
+  number: string;
+  label: string;
+  branchId: string;
+  result: "picked" | "received" | "returned" | "approved" | "rejected" | "gr_approved" | "gr_replacement";
+  actor: string;
+  at: string;
+  href: string;
+};
+export type TaskQuery = { q?: string; kind?: string; branchId?: string; from?: string; to?: string };
 
-export type BonPengambilan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "approved" | "rejected"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; requestedBy: string; createdAt: string };
-export type BonSimpan = { id: string; number: string; woNumber: string; projectNumber: string; branchId: string; store: "wip" | "fg"; status: "submitted" | "approved" | "received"; lines: { partCode: string; partName: string; qty: string; unitCost?: string }[]; createdAt: string };
+const taskQuery = (query: TaskQuery = {}) => {
+  const params = new URLSearchParams();
+  if (query.q) params.set("q", query.q);
+  if (query.kind) params.set("filter[kind]", query.kind);
+  if (query.branchId) params.set("filter[branchId]", query.branchId);
+  if (query.from) params.set("filter[from]", query.from);
+  if (query.to) params.set("filter[to]", query.to);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+};
+
+export const getWarehouseTasks = (query: TaskQuery = {}) => client.get<WarehouseTask[]>(`/warehouse/tasks${taskQuery(query)}`);
+export const useWarehouseTasks = (query: TaskQuery = {}) =>
+  useQuery({ queryKey: ["warehouse", "tasks", query], queryFn: () => getWarehouseTasks(query), placeholderData: keepPreviousData });
+export const getTaskSummary = () => client.get<TaskSummary>("/warehouse/tasks/summary");
+export const useTaskSummary = () => useQuery({ queryKey: ["warehouse", "tasks", "summary"], queryFn: getTaskSummary });
+export const getTaskHistory = (from?: string, to?: string) => {
+  const params = new URLSearchParams();
+  if (from) params.set("filter[from]", from);
+  if (to) params.set("filter[to]", to);
+  const qs = params.toString();
+  return client.get<TaskHistoryRow[]>(`/warehouse/tasks/history${qs ? `?${qs}` : ""}`);
+};
+export const useTaskHistory = (from?: string, to?: string) =>
+  useQuery({ queryKey: ["warehouse", "tasks", "history", from ?? "", to ?? ""], queryFn: () => getTaskHistory(from, to) });
+export const saveTaskMeta = (taskId: string, body: { assignee?: string; priority: TaskPriority; note?: string }) =>
+  client.put<{ id: string; taskId: string; assignee?: string; priority: TaskPriority; note?: string }>(`/warehouse/tasks/${taskId}/meta`, body);
+export function useSaveTaskMeta() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: ({ taskId, body }: { taskId: string; body: { assignee?: string; priority: TaskPriority; note?: string } }) => saveTaskMeta(taskId, body), onSuccess: () => void qc.invalidateQueries({ queryKey: ["warehouse", "tasks"] }) });
+}
+
+export type BonProof = { name: string; size: number; type: string };
+export type BonLine = { partCode: string; partName: string; qty: string; approvedQty?: string; unitCost?: string };
+export type BonPengambilan = {
+  id: string;
+  number: string;
+  woNumber: string;
+  projectNumber: string;
+  branchId: string;
+  status: "submitted" | "approved" | "rejected";
+  lines: BonLine[];
+  requestedBy: string;
+  rejectedReason?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  partialReason?: string;
+  receiverName?: string;
+  proof?: BonProof[];
+  note?: string;
+  createdAt: string;
+};
+export type BonSimpan = {
+  id: string;
+  number: string;
+  woNumber: string;
+  projectNumber: string;
+  branchId: string;
+  store: "wip" | "fg";
+  status: "submitted" | "approved" | "received";
+  lines: BonLine[];
+  receivedBy?: string;
+  receivedAt?: string;
+  createdAt: string;
+};
 
 export const listBonPengambilan = (status?: string) => client.get<BonPengambilan[]>(`/warehouse/bon-pengambilan${status ? `?status=${status}` : ""}`);
 export const listBonSimpan = (status?: string) => client.get<BonSimpan[]>(`/warehouse/bon-simpan${status ? `?status=${status}` : ""}`);
-export const bonPengambilanAction = (id: string, action: "approve" | "reject") => client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/${action}`, {});
+export const getBonSimpan = (id: string) => client.get<BonSimpan>(`/warehouse/bon-simpan/${id}`);
+export const useBonSimpanDetail = (id: string | undefined) =>
+  useQuery({ queryKey: ["warehouse", "bon-simpan", "detail", id], queryFn: () => getBonSimpan(id!), enabled: !!id });
+
+export const approveBonPengambilan = (id: string, body: { lines: { partCode: string; qty: string }[]; reason?: string; receiverName: string; proof?: BonProof[]; note?: string }) =>
+  client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/approve`, body);
+export const rejectBonPengambilan = (id: string, reason: string) => client.post<BonPengambilan>(`/warehouse/bon-pengambilan/${id}/reject`, { reason });
 export const bonSimpanReceive = (id: string) => client.post<BonSimpan>(`/warehouse/bon-simpan/${id}/receive`, {});
 
 export const useBonPengambilan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-pengambilan", status ?? ""], queryFn: () => listBonPengambilan(status) });
 export const useBonSimpan = (status?: string) => useQuery({ queryKey: ["warehouse", "bon-simpan", status ?? ""], queryFn: () => listBonSimpan(status) });
 export function useBonPengambilanAction() {
   const refresh = useInvalidateStock();
-  return useMutation({ mutationFn: ({ id, action }: { id: string; action: "approve" | "reject" }) => bonPengambilanAction(id, action), onSuccess: refresh });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, body }: { id: string; action: "approve" | "reject"; body?: Parameters<typeof approveBonPengambilan>[1] | string }) =>
+      action === "approve" ? approveBonPengambilan(id, body as Parameters<typeof approveBonPengambilan>[1]) : rejectBonPengambilan(id, String(body ?? "")),
+    onSuccess: () => {
+      refresh();
+      void qc.invalidateQueries({ queryKey: ["warehouse", "tasks"] });
+    },
+  });
 }
 export function useBonSimpanReceive() {
   const refresh = useInvalidateStock();

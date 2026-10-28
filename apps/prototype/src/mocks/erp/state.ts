@@ -21,8 +21,9 @@ import type { Invoice, Payable, Reimbursement } from "@/features/accounting/acco
 import type { Approval, AuditEntry, Notification } from "@/features/dashboard/dashboard.api";
 import type { MachineLoad, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
 
-/** Baris bon (pengambilan / simpan FG). */
-export type BonLine = { partCode: string; partName: string; qty: string; unitCost?: string };
+/** Baris bon (pengambilan / simpan FG). `approvedQty` hanya terisi setelah gudang menyetujui/disetujui sebagian. */
+export type BonLine = { partCode: string; partName: string; qty: string; approvedQty?: string; unitCost?: string };
+export type BonProof = { name: string; size: number; type: string };
 export type BonPengambilan = {
   id: string;
   number: string;
@@ -33,6 +34,13 @@ export type BonPengambilan = {
   lines: BonLine[];
   requestedBy: string;
   rejectedReason?: string;
+  /** 013: keputusan gudang (boleh sebagian) + bukti terima. */
+  approvedBy?: string;
+  approvedAt?: string;
+  partialReason?: string;
+  receiverName?: string;
+  proof?: BonProof[];
+  note?: string;
   createdAt: string;
 };
 export type BonSimpan = {
@@ -44,7 +52,20 @@ export type BonSimpan = {
   store: "wip" | "fg";
   status: "submitted" | "approved" | "received";
   lines: BonLine[];
+  /** 013: penerima dicatat otomatis dari user yang menekan Terima. */
+  receivedBy?: string;
+  receivedAt?: string;
   createdAt: string;
+};
+
+/** 013: penugasan ringan per tugas di layar tugas (kunci = taskId). */
+export type TaskPriority = "normal" | "high" | "urgent";
+export type TaskMeta = {
+  id: string;
+  taskId: string;
+  assignee?: string;
+  priority: TaskPriority;
+  note?: string;
 };
 
 type Bundle = {
@@ -115,13 +136,13 @@ function seedBonPengambilan(): BonPengambilan[] {
     {
       id: "bp-1", number: "BPB/2026/10/0001", woNumber: "WO-2610-001", projectNumber: "SO/2026/10/0012",
       branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
-      lines: [mk(0, "PLA-0004", "Besi Siku 50x50x5", "12"), mk(1, "CON-0001", "Kawat Las ER70S 1.2", "8")],
+      lines: [mk(0, "BEA-0001", "Bearing UCP 205", "5"), mk(1, "BEA-0002", "Bearing UCF 206", "5")],
       createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
     },
     {
       id: "bp-2", number: "BPB/2026/10/0002", woNumber: "WO-2610-003", projectNumber: "SO/2026/10/0011",
       branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
-      lines: [mk(0, "PLA-0006", "Pipa Ø60 x 6000", "6")],
+      lines: [mk(0, "BEA-0005", "Pillow Block UCP 208", "5")],
       createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
     },
   ];
@@ -131,13 +152,13 @@ function seedBonSimpan(): BonSimpan[] {
     {
       id: "bs-1", number: "BSB/2026/10/0001", woNumber: "WO-2610-004", projectNumber: "SO/2026/10/0014",
       branchId: "br-jkt", store: "fg", status: "submitted",
-      lines: [{ partCode: "FG-0001", partName: "Belt Conveyor Unit 800 x 6 m", qty: "2", unitCost: "12500000" }],
+      lines: [{ partCode: "FG-0065", partName: "Belt Conveyor Unit 800 x 6 m", qty: "2", unitCost: "12500000" }],
       createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
     },
     {
       id: "bs-2", number: "BSB/2026/10/0002", woNumber: "WO-2610-001", projectNumber: "SO/2026/10/0012",
       branchId: "br-jkt", store: "wip", status: "approved",
-      lines: [{ partCode: "FG-0003", partName: "Rangka Conveyor 6 m (sub-assy)", qty: "1", unitCost: "4200000" }],
+      lines: [{ partCode: "FG-0067", partName: "Rangka Conveyor 6 m (sub-assy)", qty: "1", unitCost: "4200000" }],
       createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
     },
   ];
@@ -151,6 +172,14 @@ export const bonSimpan = createCollection<BonSimpan>(
   "erp-bon-simpan",
   seedBonSimpan,
   { searchFields: ["number", "woNumber", "projectNumber"], idPrefix: "bs" },
+);
+export const taskMeta = createCollection<TaskMeta>(
+  "erp-task-meta",
+  () => [
+    { id: "tm-1", taskId: "bp-1", assignee: "Agus Santoso", priority: "high", note: "Dibutuhkan lini perakitan pagi" },
+    { id: "tm-2", taskId: "bp-2", priority: "urgent" },
+  ],
+  { searchFields: ["taskId", "assignee"], idPrefix: "tm" },
 );
 
 // Purchase
