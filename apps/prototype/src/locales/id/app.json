@@ -46,6 +46,8 @@
     "purchaseRequests": "Purchase request",
     "purchaseOrders": "Purchase order",
     "goodsReceipts": "Goods receipt",
+    "purchaseReceiptApproval": "Persetujuan penerimaan",
+    "warehouseReceipts": "Penerimaan barang",
     "accountingGroup": "Akuntansi",
     "invoices": "Piutang (AR)",
     "payables": "Hutang (AP)",

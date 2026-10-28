@@ -84,20 +84,57 @@ export type PurchaseOrder = {
   destinationLabel: string;
   /** Cabang gudang tujuan (penerimaan di gudang peminta, 003/009). */
   destinationBranchId?: string;
+  /** Termin pembayaran (hari) dari penawaran terpilih; dipakai untuk jatuh tempo AP (012). */
+  paymentTermDays: number;
   total: string;
   lines: PurchaseLine[];
 };
 
+/** GR (012): pending = menunggu keputusan Purchasing; approved = stok masuk; replacement = minta ganti. */
+export type GoodsReceiptStatus = "pending" | "approved" | "replacement";
+/**
+ * Hasil penerimaan yang ditentukan Gudang saat mencatat (012):
+ * complete = diterima seluruhnya · reject = ada barang reject · shortage = ada kekurangan.
+ */
+export type GoodsReceiptCondition = "complete" | "reject" | "shortage";
+export type ReplacementAction = "ship_shortage" | "replace_reject";
+export type ReceiptDocument = { name: string; size: number; type: string };
 export type GoodsReceipt = {
   id: string;
   number: string;
+  poId: string;
   poNumber: string;
   vendorName: string;
   destinationBranchId?: string;
   receivedAt: string;
-  status: "all" | "partial";
-  lines: { id: string; partCode?: string; partName: string; ordered: string; received: string; reject: string }[];
+  status: GoodsReceiptStatus;
+  /** Ditentukan Gudang dari qty yang dicatat (lihat `conditionOf`). */
+  condition: GoodsReceiptCondition;
+  /** Pengirim / pengantar barang dari vendor (nama driver, ekspedisi, atau nomor kendaraan). */
+  sender?: string;
+  /** Dokumentasi: surat jalan, foto barang reject, bukti terima. Hanya metadata (demo tanpa backend). */
+  documents: ReceiptDocument[];
+  recordedBy: string;
+  decidedBy?: string;
+  replacement?: { actions: ReplacementAction[]; dueDate: string; reason: string };
+  lines: {
+    id: string;
+    partCode?: string;
+    partName: string;
+    ordered: string;
+    /** Qty baik (diterima). */
+    received: string;
+    reject: string;
+    rejectReason?: string;
+  }[];
 };
+
+/** Hasil penerimaan dari qty: ada kurang → shortage; ada reject → reject; selain itu complete. */
+export function conditionOf(lines: { ordered: string; received: string; reject: string }[]): GoodsReceiptCondition {
+  const shortage = lines.some((l) => Number(l.ordered) - Number(l.received) - Number(l.reject) > 0);
+  if (shortage) return "shortage";
+  return lines.some((l) => Number(l.reject) > 0) ? "reject" : "complete";
+}
 
 export type PurchaseSummary = {
   openRequests: number;
@@ -139,6 +176,14 @@ export const usePurchaseOrders = (query: ListQuery & { q?: string } = {}) =>
     placeholderData: keepPreviousData,
   });
 
+export const getPurchaseOrder = (id: string) => client.get<PurchaseOrder>(`/purchase/orders/${id}`);
+export const usePurchaseOrder = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["purchase", "orders", "detail", id],
+    queryFn: () => getPurchaseOrder(id!),
+    enabled: !!id,
+  });
+
 export const approvePurchaseOrder = (id: string) =>
   client.post<PurchaseOrder>(`/purchase/orders/${id}/approve`, {});
 export function useApprovePurchaseOrder() {
@@ -159,16 +204,44 @@ export const useGoodsReceipts = (query: ListQuery & { q?: string } = {}) =>
     placeholderData: keepPreviousData,
   });
 
-/** Goods Receipt: Warehouse gudang tujuan mencatat penerimaan per PO (003 revisi). */
-export type GoodsReceiptBody = { poId: string; receivedAt?: string; lines: { partCode?: string; qtyGood: string; qtyReject: string; rejectReason?: string }[] };
+export const getGoodsReceipt = (id: string) => client.get<GoodsReceipt>(`/purchase/receipts/${id}`);
+export const useGoodsReceipt = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["purchase", "receipts", "detail", id],
+    queryFn: () => getGoodsReceipt(id!),
+    enabled: !!id,
+  });
+
+/** Catat GR (012): Warehouse gudang tujuan. Belum mengubah stok; menunggu keputusan Purchasing. */
+export type GoodsReceiptBody = {
+  poId: string;
+  receivedAt?: string;
+  sender?: string;
+  documents?: ReceiptDocument[];
+  lines: { partCode?: string; qtyGood: string; qtyReject: string; rejectReason?: string }[];
+};
 export const createGoodsReceipt = (body: GoodsReceiptBody) => client.post<GoodsReceipt>("/purchase/receipts", body);
 export function useCreateGoodsReceipt() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createGoodsReceipt,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["purchase"] }),
+  });
+}
+
+/** Keputusan Purchasing atas GR (012): setujui → stok + draft AP; minta ganti → PO tetap terbuka. */
+export const approveGoodsReceipt = (id: string) => client.post<GoodsReceipt>(`/purchase/receipts/${id}/approve`, {});
+export const requestReplacement = (id: string, body: { actions: ReplacementAction[]; dueDate: string; reason: string }) =>
+  client.post<GoodsReceipt>(`/purchase/receipts/${id}/request-replacement`, body);
+export function useGoodsReceiptDecision() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, body }: { id: string; action: "approve" | "replacement"; body?: { actions: ReplacementAction[]; dueDate: string; reason: string } }) =>
+      action === "approve" ? approveGoodsReceipt(id) : requestReplacement(id, body!),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["purchase"] });
       void qc.invalidateQueries({ queryKey: ["inventory"] });
+      void qc.invalidateQueries({ queryKey: ["accounting"] });
     },
   });
 }

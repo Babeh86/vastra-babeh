@@ -47,6 +47,9 @@ docs/
 | 009 | [Purchase](PRD/09-purchase/009-purchase/prd.md) | PRD disetujui; belum spec/plan |
 | 010 | [Accounting](PRD/10-accounting/010-accounting/prd.md) | PRD disetujui; belum spec/plan |
 | 011 | [Dashboard, Notifikasi & Audit](PRD/11-dashboard/011-dashboard/prd.md) | PRD disetujui; belum spec/plan |
+| 012 | [Penerimaan Barang (Gudang)](PRD/04-warehouse/012-penerimaan-gudang/prd.md) | **selesai** |
+| 012 | [Persetujuan Penerimaan (Purchasing)](PRD/09-purchase/012-persetujuan-penerimaan/prd.md) | **selesai** |
+| 012 | [AP: Menunggu Invoice → Posted](PRD/10-accounting/012-ap-invoice/prd.md) | **selesai** |
 
 ### Rencana revisi & lanjutan
 

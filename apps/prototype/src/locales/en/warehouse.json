@@ -215,5 +215,72 @@
       "approved": "Approved by PPIC",
       "received": "Received"
     }
+  },
+  "receipts": {
+    "title": "Goods Receipt",
+    "search": "Search PO, GR, vendor…",
+    "tabs": {
+      "open": "Open POs",
+      "receipts": "Receipts"
+    },
+    "cards": {
+      "open": "POs awaiting receipt"
+    },
+    "colPo": "PO",
+    "colVendor": "Vendor",
+    "colExpected": "Expected",
+    "colStatus": "Status",
+    "colNumber": "GR number",
+    "colReceivedAt": "Received",
+    "poStatus": {
+      "sent": "Sent to vendor",
+      "partial": "Partially received"
+    },
+    "grStatus": {
+      "pending": "Awaiting decision",
+      "approved": "Approved",
+      "replacement": "Replacement requested"
+    },
+    "record": "Record receipt",
+    "emptyOpen": "No open POs",
+    "emptyOpenHint": "POs sent to this branch appear here.",
+    "emptyReceipts": "No receipts yet",
+    "emptyReceiptsHint": "Receipts you record appear here.",
+    "colCondition": "Result",
+    "condition": {
+      "complete": "Received in full",
+      "reject": "Has rejects",
+      "shortage": "Shortage"
+    },
+    "poTitle": "PO details (reference)",
+    "poNumber": "PO number",
+    "poOrderDate": "PO date",
+    "poExpected": "Expected",
+    "poDestination": "Ship to",
+    "poTerm": "Terms",
+    "poTotal": "PO total",
+    "poQty": "PO qty",
+    "days": "{{count}} days",
+    "colItem": "Item",
+    "unitPrice": "Price {{price}}",
+    "amount": "Amount",
+    "qtyShortage": "Shortage",
+    "result": "Receipt result",
+    "sender": "Sender",
+    "senderPlaceholder": "Driver / courier / vehicle number",
+    "receivedDate": "Received date",
+    "totals": "Total received",
+    "documentsHint": "Attach the vendor delivery note, photos of rejected goods, or proof of receipt.",
+    "addDocument": "Add document",
+    "removeDocument": "Remove document",
+    "titleModal": "Record receipt {{po}}",
+    "hint": "Only good qty enters stock after Purchasing approves. Reject goes to the reject store with no value. Shortages are not recorded as stock.",
+    "ordered": "Ordered {{qty}}",
+    "qtySummary": "{{good}} good · {{reject}} reject",
+    "qtyGood": "Good",
+    "qtyReject": "Reject",
+    "rejectReason": "Reject reason",
+    "submit": "Save receipt",
+    "saved": "Receipt recorded, awaiting Purchasing decision"
   }
 }

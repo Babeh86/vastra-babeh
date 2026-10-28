@@ -188,9 +188,9 @@ export const navGroups: NavigationGroup[] = [
       },
       {
         id: "goods-receipts",
-        label: "app:nav.goodsReceipts",
+        label: "app:nav.purchaseReceiptApproval",
         path: "/purchase/receipts",
-        icon: "Package",
+        icon: "CheckCircle",
         permission: "purchase.receipt.read",
       },
     ],
@@ -295,6 +295,13 @@ export const navGroups: NavigationGroup[] = [
         path: "/warehouse/movements",
         icon: "ArrowsDownUp",
         permission: "warehouse.movement.read",
+      },
+      {
+        id: "receipts",
+        label: "app:nav.warehouseReceipts",
+        path: "/warehouse/receipts",
+        icon: "Package",
+        permission: "warehouse.receipt.write",
       },
       {
         id: "transfers",

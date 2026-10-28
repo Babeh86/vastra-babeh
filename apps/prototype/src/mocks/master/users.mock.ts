@@ -24,6 +24,7 @@ export const DEMO_PASSWORD = "demo123";
 const T0 = "2026-01-01T00:00:00.000Z";
 
 export const roles = createCollection<RoleRow>(
+  // v2: izin peran Warehouse/Purchasing berubah (012). Versi baru agar peran lama di localStorage tidak dipakai.
   "master-roles",
   () => BUILT_IN_ROLES.map((r) => ({ id: `role-${r.code}`, ...r, builtIn: true, status: "aktif" as const, createdAt: T0 })),
   { searchFields: ["code", "name"], idPrefix: "role" },

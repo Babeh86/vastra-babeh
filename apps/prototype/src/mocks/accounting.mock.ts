@@ -3,9 +3,9 @@
  * Kontrak di features/accounting/accounting.api.ts. Data dari koleksi ERP (invoice ← surat jalan
  * diterima, AP ← PO ditutup, reimbursement ← karyawan). AR per cabang; AP milik pusat.
  */
-import { http, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
+import { conflict, http, invalid, notFound, ok, readListQuery, requireAuth, say } from "@ozwals/mock-server";
 import { pageOf } from "./inventory/inventory.mock";
-import { invoices, payables, reimbursements } from "./erp/state";
+import { goodsReceipts, invoices, payables, reimbursements } from "./erp/state";
 import { buildAccountingSummary, buildReport } from "./erp/accounting";
 
 export function accountingHandlers(base: string) {
@@ -57,9 +57,45 @@ export function accountingHandlers(base: string) {
       const { rows: page, pagination } = pageOf(
         rows,
         { ...q, sort: q.sort ?? "dueDate:asc" },
-        { number: (p) => p.number, dueDate: (p) => p.dueDate },
+        // Tagihan menunggu invoice belum punya jatuh tempo; urut paling akhir.
+        { number: (p) => p.number, dueDate: (p) => p.dueDate ?? "9999-12-31" },
       );
       return ok(page, { pagination });
+    }),
+
+    http.get(`${url}/payables/:id`, ({ request, params }) => {
+      const s = say(request);
+      const g = requireAuth(request, "accounting.payable.read");
+      if (g.response) return g.response;
+      const ap = payables.find(String(params.id));
+      return ap ? ok(ap) : notFound(s("Tagihan vendor tidak ditemukan.", "Payable not found."));
+    }),
+
+    /**
+     * Catat invoice supplier (012): nomor & tanggal wajib, tanggal tidak boleh sebelum tanggal GR.
+     * Jatuh tempo = tanggal invoice + termin PO. AP menjadi posted (diakui).
+     */
+    http.post(`${url}/payables/:id/post`, async ({ request, params }) => {
+      const s = say(request);
+      const g = requireAuth(request, "accounting.payable.write");
+      if (g.response) return g.response;
+      const ap = payables.find(String(params.id));
+      if (!ap) return notFound(s("Tagihan vendor tidak ditemukan.", "Payable not found."));
+      if (ap.status !== "awaiting_invoice") return conflict("invalid_status", s("Hanya tagihan menunggu invoice yang bisa dicatat.", "Only awaiting-invoice payables can be posted."));
+      const body = (await request.json()) as { invoiceNumber?: string; invoiceDate?: string };
+      const errors: Record<string, string[]> = {};
+      const number = body.invoiceNumber?.trim() ?? "";
+      const date = body.invoiceDate ?? "";
+      if (!number) errors.invoiceNumber = [s("Nomor invoice wajib.", "Invoice number is required.")];
+      if (!date || Number.isNaN(Date.parse(date))) errors.invoiceDate = [s("Tanggal invoice wajib.", "Invoice date is required.")];
+      const gr = ap.grNumber ? goodsReceipts.all().find((x) => x.number === ap.grNumber) : undefined;
+      if (!errors.invoiceDate && gr && date < gr.receivedAt) errors.invoiceDate = [s("Tanggal invoice tidak boleh sebelum tanggal terima.", "Invoice date cannot be before the receipt date.")];
+      if (Object.keys(errors).length) return invalid(errors);
+      const term = ap.paymentTermDays ?? 30;
+      const dueDate = new Date(new Date(date).getTime() + term * 86_400_000).toISOString().slice(0, 10);
+      const next = { ...ap, status: "posted" as const, invoiceNumber: number, invoiceDate: date, dueDate };
+      payables.update(ap.id, next);
+      return ok(next);
     }),
 
     http.get(`${url}/reimbursements`, ({ request }) => {

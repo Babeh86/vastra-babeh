@@ -18,6 +18,10 @@
   "filter": {
     "allStatuses": "All statuses"
   },
+  "errors": {
+    "required": "Required",
+    "chooseAction": "Choose at least one action"
+  },
   "origin": {
     "ppic": "PPIC (MRP)",
     "branch": "Branch request",
@@ -39,8 +43,9 @@
     "closed": "Closed"
   },
   "receiptStatus": {
-    "all": "All received",
-    "partial": "Partial"
+    "pending": "Awaiting decision",
+    "approved": "Approved",
+    "replacement": "Replacement requested"
   },
   "cards": {
     "openRequests": "Open requests",
@@ -92,27 +97,71 @@
     "empty": "No purchase orders",
     "emptyHint": "POs created from a request appear here."
   },
+  "receiptDetail": {
+    "ordered": "Ordered",
+    "good": "Good",
+    "reject": "Reject",
+    "shortage": "Shortage",
+    "rejectReason": "Reject reason",
+    "audit": "Decision history",
+    "recordedBy": "Recorded by {{name}}",
+    "decidedBy": "Decided by {{name}}",
+    "replacementRequest": "Replacement request",
+    "actionsLabel": "Actions: {{actions}}",
+    "dueDate": "Replacement due date: {{date}}",
+    "reason": "Reason: {{reason}}",
+    "action": {
+      "ship_shortage": "Ship the shortage",
+      "replace_reject": "Replace rejected goods"
+    },
+    "conditionLabel": "Receipt result",
+    "condition": {
+      "complete": "Received in full",
+      "reject": "Has rejects",
+      "shortage": "Shortage"
+    },
+    "sender": "Sender",
+    "match": "Matches PO",
+    "matchOk": "Matches",
+    "matchDiff": "Differs (PO {{po}})",
+    "poTitle": "PO details (reference)",
+    "poNumber": "PO number",
+    "poOrderDate": "PO date",
+    "poExpected": "Expected",
+    "poTerm": "Terms",
+    "poDestination": "Ship to",
+    "poTotal": "PO total",
+    "poQty": "PO qty",
+    "poPrice": "Unit price",
+    "days": "{{count}} days",
+    "poLoading": "Loading PO details…",
+    "documents": "Receiving documents",
+    "noDocuments": "No documents attached."
+  },
   "receipts": {
-    "title": "Goods Receipt",
+    "decisionTitle": "Receipt Approval",
+    "colCondition": "Result",
     "search": "Search GR, PO…",
     "po": "PO",
     "receivedAt": "Received",
-    "items": "Items",
-    "empty": "No goods receipts",
-    "emptyHint": "Warehouse records receipts here against each PO.",
-    "receive": "Receive",
-    "submit": "Save receipt",
-    "saved": "Goods receipt saved",
-    "titleModal": "Receive {{po}}",
-    "hint": "Goods go to {{destination}}. Only good qty enters stock (PO price); reject goes to the reject store with no value.",
-    "ordered": "Ordered {{qty}}",
-    "qtyGood": "Good",
-    "qtyReject": "Reject",
-    "rejectReason": "Reject reason",
+    "qty": "Good / reject",
+    "qtySummary": "{{good}} good · {{reject}} reject",
+    "empty": "No receipts",
+    "emptyHint": "Receipts recorded by Warehouse appear here for a decision.",
+    "approve": "Approve",
+    "approved": "Receipt approved — stock and draft AP created",
+    "requestReplacement": "Request replacement",
+    "replacementSaved": "Replacement request sent to vendor",
+    "replacementTitle": "Request replacement · {{number}}",
+    "replacementHint": "The PO stays open until the replacement is received. Stock is unchanged.",
+    "actionShortage": "Ship the shortage",
+    "actionReject": "Replace rejected goods",
+    "dueDate": "Replacement due date",
+    "reason": "Reason",
     "cards": {
-      "total": "Receipts",
-      "partial": "Partial",
-      "all": "Complete"
+      "waiting": "Awaiting decision",
+      "replacement": "Replacement requested",
+      "total": "All receipts"
     }
   }
 }

@@ -14,6 +14,9 @@
   "filter": {
     "allStatuses": "Semua status"
   },
+  "errors": {
+    "required": "Wajib diisi"
+  },
   "invoiceStatus": {
     "draft": "Draft",
     "sent": "Terkirim",
@@ -23,6 +26,7 @@
     "void": "Void"
   },
   "payableStatus": {
+    "awaiting_invoice": "Menunggu invoice",
     "draft": "Draft",
     "posted": "Diposting",
     "partial": "Dibayar sebagian",
@@ -60,11 +64,29 @@
     "empty": "Belum ada invoice",
     "emptyHint": "Invoice muncul otomatis saat surat jalan diterima."
   },
+  "apDetail": {
+    "notFound": "Tagihan vendor tidak ditemukan",
+    "back": "Kembali",
+    "summary": "Ringkasan tagihan",
+    "gr": "GR",
+    "paid": "Dibayar",
+    "term": "Termin",
+    "days": "{{count}} hari",
+    "cash": "Tunai (0 hari)",
+    "invoice": "Invoice supplier",
+    "noInvoice": "Invoice supplier belum dicatat — AP belum diakui."
+  },
   "ap": {
     "title": "Hutang (AP)",
     "search": "Cari tagihan, vendor…",
     "empty": "Belum ada tagihan vendor",
-    "emptyHint": "Tagihan vendor muncul saat PO ditutup."
+    "emptyHint": "Tagihan vendor muncul saat penerimaan barang disetujui.",
+    "postInvoice": "Catat invoice",
+    "postTitle": "Catat invoice · {{number}}",
+    "postHint": "Jatuh tempo dihitung dari tanggal invoice + termin PO ({{days}} hari). AP diakui setelah invoice dicatat.",
+    "invoiceNumber": "Nomor invoice supplier",
+    "invoiceDate": "Tanggal invoice",
+    "posted": "Invoice dicatat, AP diakui"
   },
   "reimb": {
     "title": "Reimbursement",

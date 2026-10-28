@@ -46,6 +46,8 @@
     "purchaseRequests": "Purchase requests",
     "purchaseOrders": "Purchase orders",
     "goodsReceipts": "Goods receipt",
+    "purchaseReceiptApproval": "Receipt approval",
+    "warehouseReceipts": "Goods receipts",
     "accountingGroup": "Accounting",
     "invoices": "Receivables (AR)",
     "payables": "Payables (AP)",

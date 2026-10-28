@@ -215,5 +215,72 @@
       "approved": "Disetujui PPIC",
       "received": "Diterima"
     }
+  },
+  "receipts": {
+    "title": "Penerimaan Barang",
+    "search": "Cari PO, GR, vendor…",
+    "tabs": {
+      "open": "PO terbuka",
+      "receipts": "Penerimaan"
+    },
+    "cards": {
+      "open": "PO menunggu diterima"
+    },
+    "colPo": "PO",
+    "colVendor": "Vendor",
+    "colExpected": "Perkiraan",
+    "colStatus": "Status",
+    "colNumber": "Nomor GR",
+    "colReceivedAt": "Diterima",
+    "poStatus": {
+      "sent": "Dikirim ke vendor",
+      "partial": "Terima sebagian"
+    },
+    "grStatus": {
+      "pending": "Menunggu keputusan",
+      "approved": "Disetujui",
+      "replacement": "Minta ganti"
+    },
+    "record": "Catat penerimaan",
+    "emptyOpen": "Tidak ada PO terbuka",
+    "emptyOpenHint": "PO yang dikirim ke cabang ini muncul di sini.",
+    "emptyReceipts": "Belum ada penerimaan",
+    "emptyReceiptsHint": "Penerimaan yang Anda catat muncul di sini.",
+    "colCondition": "Hasil",
+    "condition": {
+      "complete": "Diterima seluruhnya",
+      "reject": "Ada reject",
+      "shortage": "Kurang"
+    },
+    "poTitle": "Detail PO (pembanding)",
+    "poNumber": "Nomor PO",
+    "poOrderDate": "Tanggal PO",
+    "poExpected": "Perkiraan datang",
+    "poDestination": "Kirim ke",
+    "poTerm": "Termin",
+    "poTotal": "Total PO",
+    "poQty": "Qty PO",
+    "days": "{{count}} hari",
+    "colItem": "Item",
+    "unitPrice": "Harga {{price}}",
+    "amount": "Nilai",
+    "qtyShortage": "Kurang",
+    "result": "Hasil penerimaan",
+    "sender": "Pengirim",
+    "senderPlaceholder": "Nama driver / ekspedisi / nomor kendaraan",
+    "receivedDate": "Tanggal terima",
+    "totals": "Total diterima",
+    "documentsHint": "Lampirkan surat jalan vendor, foto barang reject, atau bukti terima.",
+    "addDocument": "Tambah dokumen",
+    "removeDocument": "Hapus dokumen",
+    "titleModal": "Catat penerimaan {{po}}",
+    "hint": "Hanya qty baik yang masuk stok setelah disetujui Purchasing. Reject masuk gudang reject tanpa nilai. Kurang tidak dicatat sebagai stok.",
+    "ordered": "Dipesan {{qty}}",
+    "qtySummary": "{{good}} baik · {{reject}} reject",
+    "qtyGood": "Baik",
+    "qtyReject": "Reject",
+    "rejectReason": "Alasan reject",
+    "submit": "Simpan penerimaan",
+    "saved": "Penerimaan tercatat, menunggu keputusan Purchasing"
   }
 }

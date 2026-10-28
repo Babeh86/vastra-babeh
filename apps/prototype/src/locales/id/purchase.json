@@ -18,6 +18,10 @@
   "filter": {
     "allStatuses": "Semua status"
   },
+  "errors": {
+    "required": "Wajib diisi",
+    "chooseAction": "Pilih minimal satu tindakan"
+  },
   "origin": {
     "ppic": "PPIC (MRP)",
     "branch": "Permintaan cabang",
@@ -39,8 +43,9 @@
     "closed": "Ditutup"
   },
   "receiptStatus": {
-    "all": "Diterima penuh",
-    "partial": "Sebagian"
+    "pending": "Menunggu keputusan",
+    "approved": "Disetujui",
+    "replacement": "Minta ganti"
   },
   "cards": {
     "openRequests": "Request terbuka",
@@ -92,27 +97,71 @@
     "empty": "Belum ada purchase order",
     "emptyHint": "PO yang dibuat dari request muncul di sini."
   },
+  "receiptDetail": {
+    "ordered": "Dipesan",
+    "good": "Baik",
+    "reject": "Reject",
+    "shortage": "Kurang",
+    "rejectReason": "Alasan reject",
+    "audit": "Riwayat keputusan",
+    "recordedBy": "Dicatat oleh {{name}}",
+    "decidedBy": "Diputuskan oleh {{name}}",
+    "replacementRequest": "Permintaan ganti",
+    "actionsLabel": "Tindakan: {{actions}}",
+    "dueDate": "Jatuh tempo penggantian: {{date}}",
+    "reason": "Alasan: {{reason}}",
+    "action": {
+      "ship_shortage": "Kirim kekurangan",
+      "replace_reject": "Ganti barang reject"
+    },
+    "conditionLabel": "Hasil penerimaan",
+    "condition": {
+      "complete": "Diterima seluruhnya",
+      "reject": "Ada reject",
+      "shortage": "Kurang"
+    },
+    "sender": "Pengirim",
+    "match": "Sesuai PO",
+    "matchOk": "Sesuai",
+    "matchDiff": "Beda (PO {{po}})",
+    "poTitle": "Detail PO (pembanding)",
+    "poNumber": "Nomor PO",
+    "poOrderDate": "Tanggal PO",
+    "poExpected": "Perkiraan datang",
+    "poTerm": "Termin",
+    "poDestination": "Kirim ke",
+    "poTotal": "Total PO",
+    "poQty": "Qty PO",
+    "poPrice": "Harga satuan",
+    "days": "{{count}} hari",
+    "poLoading": "Memuat detail PO…",
+    "documents": "Dokumen penerimaan",
+    "noDocuments": "Tidak ada dokumen terlampir."
+  },
   "receipts": {
-    "title": "Goods Receipt",
+    "decisionTitle": "Persetujuan Penerimaan",
+    "colCondition": "Hasil",
     "search": "Cari GR, PO…",
     "po": "PO",
     "receivedAt": "Diterima",
-    "items": "Item",
-    "empty": "Belum ada goods receipt",
-    "emptyHint": "Warehouse mencatat penerimaan di sini untuk tiap PO.",
-    "receive": "Terima",
-    "submit": "Simpan penerimaan",
-    "saved": "Penerimaan tersimpan",
-    "titleModal": "Terima {{po}}",
-    "hint": "Barang masuk ke {{destination}}. Hanya qty baik yang masuk stok (harga PO); reject masuk gudang reject tanpa nilai.",
-    "ordered": "Dipesan {{qty}}",
-    "qtyGood": "Baik",
-    "qtyReject": "Reject",
-    "rejectReason": "Alasan reject",
+    "qty": "Baik / reject",
+    "qtySummary": "{{good}} baik · {{reject}} reject",
+    "empty": "Tidak ada penerimaan",
+    "emptyHint": "Penerimaan yang dicatat Warehouse muncul di sini untuk diputuskan.",
+    "approve": "Setujui",
+    "approved": "Penerimaan disetujui — stok & draft AP dibuat",
+    "requestReplacement": "Minta ganti",
+    "replacementSaved": "Permintaan ganti dikirim ke vendor",
+    "replacementTitle": "Minta ganti · {{number}}",
+    "replacementHint": "PO tetap terbuka sampai penggantian diterima. Stok tidak berubah.",
+    "actionShortage": "Kirim kekurangan",
+    "actionReject": "Ganti barang reject",
+    "dueDate": "Jatuh tempo penggantian",
+    "reason": "Alasan",
     "cards": {
-      "total": "Penerimaan",
-      "partial": "Sebagian",
-      "all": "Lengkap"
+      "waiting": "Menunggu keputusan",
+      "replacement": "Minta ganti",
+      "total": "Semua penerimaan"
     }
   }
 }
