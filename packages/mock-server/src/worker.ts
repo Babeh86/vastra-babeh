@@ -46,10 +46,15 @@ export async function startMockServer({
 
 /** Restore all seed data and sign out. Wire to a "Reset demo" button. */
 export function resetDemo() {
-  resetAllCollections();
+  // Hapus semua data demo tersimpan (termasuk koleksi yang tidak lagi terdaftar setelah
+  // perubahan nama), lalu bangun ulang dari seed. Reload berikutnya memakai seed bersih.
   try {
-    localStorage.removeItem("ozp-mock:session");
+    for (const key of Object.keys(localStorage)) {
+      // Penanda versi demo dipertahankan: datanya baru saja di-reset di bawah.
+      if (key.startsWith("ozp-mock:") && key !== "ozp-mock:demo-version") localStorage.removeItem(key);
+    }
   } catch {
     // ignore
   }
+  resetAllCollections();
 }

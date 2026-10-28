@@ -160,6 +160,8 @@ export const purchaseRequests = createCollection<PurchaseRequest>(
   { searchFields: ["number", "originLabel"], idPrefix: "pr" },
 );
 export const purchaseOrders = createCollection<PurchaseOrder>(
+  // v2: PO membawa paymentTermDays (012). Nama koleksi berversi agar data demo lama di
+  // localStorage tidak dimuat dengan bentuk yang sudah berubah.
   "erp-purchase-orders",
   () => take().purchase.orders,
   { searchFields: ["number", "vendorName"], idPrefix: "po" },

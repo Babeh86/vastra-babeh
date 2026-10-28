@@ -109,21 +109,47 @@ export function buildAccountingSeed(
       });
     });
 
-  // AP dari PO yang ditutup / diterima sebagian.
+  // AP dari GR yang sudah disetujui Purchasing (012): menunggu invoice, belum diakui.
+  // Satu AP per GR "approved"; nominal = qty baik × harga PO.
+  purchase.receipts
+    .filter((gr) => gr.status === "approved")
+    .forEach((gr, i) => {
+      const po = purchase.orders.find((o) => o.id === gr.poId);
+      const goodTotal = gr.lines.reduce(
+        (n, l) => n + Number(l.received) * Number(po?.lines.find((x) => x.partCode === l.partCode)?.unitPrice ?? 0),
+        0,
+      );
+      payables.push({
+        id: `ap-gr-${i + 1}`,
+        number: `AP/2026/10/${String(61 + i).padStart(4, "0")}`,
+        vendorName: gr.vendorName,
+        poNumber: gr.poNumber,
+        grNumber: gr.number,
+        branchId: gr.destinationBranchId,
+        paymentTermDays: po?.paymentTermDays ?? 30,
+        total: money(goodTotal),
+        paid: "0",
+        outstanding: money(goodTotal),
+        status: "awaiting_invoice",
+      });
+    });
+
+  // AP lama dari PO yang ditutup / diterima sebagian (sudah diakui).
   purchase.orders
-    .filter((po) => po.status === "closed" || po.status === "partial")
+    .filter((po) => po.status === "closed")
     .forEach((po, i) => {
-      const paid = po.status === "closed" ? po.total : money(Number(po.total) * 0.4);
       payables.push({
         id: `ap-${i + 1}`,
-        number: `AP/2026/10/${String(61 + i).padStart(4, "0")}`,
+        number: `AP/2026/09/${String(40 + i).padStart(4, "0")}`,
         vendorName: po.vendorName,
         poNumber: po.number,
-        dueDate: term(2 + i * 9),
+        dueDate: term(-5 + i),
+        invoiceNumber: `INV-VND-${String(900 + i)}`,
+        invoiceDate: term(-35 + i).slice(0, 10),
         total: po.total,
-        paid,
-        outstanding: money(Number(po.total) - Number(paid)),
-        status: po.status === "closed" ? "paid" : i % 2 === 0 ? "overdue" : "posted",
+        paid: po.total,
+        outstanding: "0",
+        status: "paid",
       });
     });
 
@@ -149,17 +175,21 @@ function buildReimbursements(): Reimbursement[] {
   });
 }
 
+/** AP yang sudah diakui (bukan menunggu invoice). */
+const recognized = (payables: Payable[]) => payables.filter((p) => p.status !== "awaiting_invoice");
+
 export function buildAccountingSummary(
   invoices: Invoice[],
   payables: Payable[],
 ): AccountingSummary {
   return {
     arTotal: money(invoices.reduce((n, i) => n + Number(i.outstanding), 0)),
-    apTotal: money(payables.reduce((n, p) => n + Number(p.outstanding), 0)),
+    // AP yang belum diakui (awaiting_invoice, 012) tidak masuk hutang maupun jatuh tempo.
+    apTotal: money(recognized(payables).reduce((n, p) => n + Number(p.outstanding), 0)),
     overdueAr: invoices.filter((i) => i.status === "overdue").length,
-    overdueAp: payables.filter((p) => p.status === "overdue").length,
+    overdueAp: recognized(payables).filter((p) => p.status === "overdue").length,
     paidThisMonthAr: money(invoices.reduce((n, i) => n + Number(i.paid), 0)),
-    paidThisMonthAp: money(payables.reduce((n, p) => n + Number(p.paid), 0)),
+    paidThisMonthAp: money(recognized(payables).reduce((n, p) => n + Number(p.paid), 0)),
   };
 }
 

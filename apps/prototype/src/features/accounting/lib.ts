@@ -13,6 +13,7 @@ const INV_TONE: Record<InvoiceStatus, StatusDescriptor["tone"]> = {
   void: "neutral",
 };
 const AP_TONE: Record<PayableStatus, StatusDescriptor["tone"]> = {
+  awaiting_invoice: "warning",
   draft: "neutral",
   posted: "info",
   partial: "warning",

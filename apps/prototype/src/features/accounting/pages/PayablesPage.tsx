@@ -6,8 +6,10 @@
  */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Coins, WarningCircle } from "@phosphor-icons/react";
+import { useNavigate } from "react-router-dom";
+import { CheckCircle, Coins, WarningCircle } from "@phosphor-icons/react";
 import {
+  Button,
   Code,
   DataTable,
   DateValue,
@@ -18,11 +20,14 @@ import {
 } from "@ozwals/ui";
 import { useAccountingSummary, usePayables, type Payable } from "../accounting.api";
 import { useAccountingLabels } from "../lib";
+import { PostInvoiceDialog } from "../components/PostInvoiceDialog";
 
 export function PayablesPage() {
   const { t } = useTranslation("accounting");
+  const navigate = useNavigate();
   const labels = useAccountingLabels();
   const [search, setSearch] = useState("");
+  const [posting, setPosting] = useState<Payable | null>(null);
   const summary = useAccountingSummary().data;
   const query = usePayables({ q: search, sort: [{ field: "dueDate", direction: "asc" }] });
 
@@ -47,7 +52,7 @@ export function PayablesPage() {
       {
         id: "due",
         header: t("columns.due"),
-        cell: ({ row }) => <DateValue value={row.original.dueDate} />,
+        cell: ({ row }) => (row.original.dueDate ? <DateValue value={row.original.dueDate} /> : "—"),
       },
       {
         id: "total",
@@ -65,6 +70,23 @@ export function PayablesPage() {
         id: "status",
         header: t("columns.status"),
         cell: ({ row }) => <Status status={labels.payable(row.original.status)} />,
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: ({ row }) =>
+          row.original.status === "awaiting_invoice" ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(event) => {
+                event.stopPropagation();
+                setPosting(row.original);
+              }}
+            >
+              <CheckCircle /> {t("ap.postInvoice")}
+            </Button>
+          ) : null,
       },
     ],
     [t, labels],
@@ -103,10 +125,12 @@ export function PayablesPage() {
         isLoading={query.isPending}
         isError={query.isError}
         getRowId={(row) => row.id}
+        onRowClick={(row) => navigate(`/accounting/payables/${row.id}`)}
         enablePagination
         bordered={false}
         labels={{ noRecordsTitle: t("ap.empty"), noRecordsDescription: t("ap.emptyHint") }}
       />
+      <PostInvoiceDialog payable={posting} onClose={() => setPosting(null)} />
     </PageShell>
   );
 }

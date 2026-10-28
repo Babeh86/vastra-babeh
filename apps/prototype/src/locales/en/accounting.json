@@ -14,6 +14,9 @@
   "filter": {
     "allStatuses": "All statuses"
   },
+  "errors": {
+    "required": "Required"
+  },
   "invoiceStatus": {
     "draft": "Draft",
     "sent": "Sent",
@@ -23,6 +26,7 @@
     "void": "Void"
   },
   "payableStatus": {
+    "awaiting_invoice": "Awaiting invoice",
     "draft": "Draft",
     "posted": "Posted",
     "partial": "Partially paid",
@@ -60,11 +64,29 @@
     "empty": "No invoices",
     "emptyHint": "Invoices appear automatically when a delivery note is received."
   },
+  "apDetail": {
+    "notFound": "Payable not found",
+    "back": "Back",
+    "summary": "Bill summary",
+    "gr": "GR",
+    "paid": "Paid",
+    "term": "Terms",
+    "days": "{{count}} days",
+    "cash": "Cash (0 days)",
+    "invoice": "Supplier invoice",
+    "noInvoice": "Supplier invoice not recorded yet — AP is not recognized."
+  },
   "ap": {
     "title": "Payables (AP)",
     "search": "Search bill, vendor…",
     "empty": "No vendor bills",
-    "emptyHint": "Vendor bills appear when a purchase order is closed."
+    "emptyHint": "Vendor bills appear once a goods receipt is approved.",
+    "postInvoice": "Record invoice",
+    "postTitle": "Record invoice · {{number}}",
+    "postHint": "Due date = invoice date + PO terms ({{days}} days). AP is recognized once the invoice is recorded.",
+    "invoiceNumber": "Supplier invoice number",
+    "invoiceDate": "Invoice date",
+    "posted": "Invoice recorded, AP recognized"
   },
   "reimb": {
     "title": "Reimbursement",

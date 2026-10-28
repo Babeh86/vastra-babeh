@@ -128,6 +128,14 @@ const GoodsReceiptsPage = page(
   () => import("../features/purchase/pages/GoodsReceiptsPage"),
   "GoodsReceiptsPage",
 );
+const WarehouseReceiptsPage = page(
+  () => import("../features/warehouse/pages/WarehouseReceiptsPage"),
+  "WarehouseReceiptsPage",
+);
+const GoodsReceiptPage = page(
+  () => import("../features/purchase/pages/GoodsReceiptPage"),
+  "GoodsReceiptPage",
+);
 // Accounting
 const InvoicesPage = page(
   () => import("../features/accounting/pages/InvoicesPage"),
@@ -136,6 +144,10 @@ const InvoicesPage = page(
 const PayablesPage = page(
   () => import("../features/accounting/pages/PayablesPage"),
   "PayablesPage",
+);
+const PayablePage = page(
+  () => import("../features/accounting/pages/PayablePage"),
+  "PayablePage",
 );
 const ReimbursementsPage = page(
   () => import("../features/accounting/pages/ReimbursementsPage"),
@@ -229,6 +241,7 @@ export function AppRouter() {
           <Route path="opname" element={<OpnamesPage />} />
           <Route path="opname/:id" element={<OpnamePage />} />
           <Route path="tasks" element={<WarehouseTasksPage />} />
+          <Route path="receipts" element={<WarehouseReceiptsPage />} />
         </Route>
         <Route path="ppic">
           <Route path="order-requests" element={<PpicOrderRequestsPage />} />
@@ -247,10 +260,12 @@ export function AppRouter() {
           <Route path="requests/:id" element={<PurchaseRequestPage />} />
           <Route path="orders" element={<PurchaseOrdersPage />} />
           <Route path="receipts" element={<GoodsReceiptsPage />} />
+          <Route path="receipts/:id" element={<GoodsReceiptPage />} />
         </Route>
         <Route path="accounting">
           <Route path="invoices" element={<InvoicesPage />} />
           <Route path="payables" element={<PayablesPage />} />
+          <Route path="payables/:id" element={<PayablePage />} />
           <Route path="reimbursements" element={<ReimbursementsPage />} />
           <Route path="report" element={<AccountingReportPage />} />
         </Route>

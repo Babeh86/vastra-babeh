@@ -16,7 +16,8 @@ import type { ListQuery } from "@ozwals/types";
 
 export const INVOICE_STATUSES = ["draft", "sent", "partial", "paid", "overdue", "void"] as const;
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
-export type PayableStatus = "draft" | "posted" | "partial" | "paid" | "overdue" | "void";
+/** awaiting_invoice = draft AP dari GR yang disetujui (012); belum diakui sampai invoice dicatat. */
+export type PayableStatus = "awaiting_invoice" | "draft" | "posted" | "partial" | "paid" | "overdue" | "void";
 export type ReimbursementStatus = "submitted" | "approved" | "paid" | "rejected";
 
 export type Invoice = {
@@ -41,12 +42,38 @@ export type Payable = {
   number: string;
   vendorName: string;
   poNumber: string;
-  dueDate: string;
+  grNumber?: string;
+  branchId?: string;
+  paymentTermDays?: number;
+  invoiceNumber?: string;
+  /** YYYY-MM-DD; diisi saat invoice dicatat. */
+  invoiceDate?: string;
+  /** Kosong selama awaiting_invoice; = invoiceDate + paymentTermDays saat posted. */
+  dueDate?: string;
   total: string;
   paid: string;
   outstanding: string;
   status: PayableStatus;
 };
+
+export const getPayable = (id: string) => client.get<Payable>(`/accounting/payables/${id}`);
+export const usePayable = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["accounting", "payables", "detail", id],
+    queryFn: () => getPayable(id!),
+    enabled: !!id,
+  });
+
+/** Catat invoice supplier (012): nomor & tanggal wajib; AP menjadi posted (diakui). */
+export type PostPayableBody = { invoiceNumber: string; invoiceDate: string };
+export const postPayable = (id: string, body: PostPayableBody) => client.post<Payable>(`/accounting/payables/${id}/post`, body);
+export function usePostPayable() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: PostPayableBody }) => postPayable(id, body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["accounting"] }),
+  });
+}
 
 export type Reimbursement = {
   id: string;
