@@ -2,57 +2,106 @@
  * @floorplan P-03 — A queue of work waiting on someone.
  * @reference /design/floorplans/worklist
  *
- * Layar tugas gudang (003 revisi): satu daftar per cabang berisi picking SJ (005), goods receipt
- * (009), persetujuan bon pengambilan (007), dan penerimaan bon simpan (008).
+ * Layar tugas gudang (003 revisi, 013): antrean kerja per cabang dari picking SJ (005), goods receipt
+ * (009/012), bon pengambilan (007), dan bon simpan (008) — lengkap dengan KPI dari dokumen sumber,
+ * pencarian/filter, riwayat, dan penugasan ringan.
  */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowSquareOut, ClipboardText, Package, Truck, Warehouse } from "@phosphor-icons/react";
-import { Button, Code, DataTable, PageShell, Status, type DataTableColumn } from "@ozwals/ui";
-import { useBonPengambilanAction, useBonSimpanReceive, useBonPengambilan, useBonSimpan, useWarehouseTasks, type BonPengambilan, type BonSimpan } from "../warehouse.api";
+import { ArrowSquareOut, ClipboardText, Package, Truck, UserPlus, Warehouse } from "@phosphor-icons/react";
+import { Badge, Button, Code, DataTable, DateValue, PageShell, Status, type DataTableColumn } from "@ozwals/ui";
+import { useHasPermission } from "@ozwals/auth";
+import {
+  useBonPengambilan,
+  useBonPengambilanAction,
+  useBonSimpan,
+  useTaskHistory,
+  useTaskSummary,
+  useWarehouseTasks,
+  type BonPengambilan,
+  type BonSimpan,
+  type TaskHistoryRow,
+  type WarehouseTask,
+} from "../warehouse.api";
 import { useWarehouseRefs } from "@/features/inventory/lib";
+import { NoteDialog } from "@/features/sales/components/QuotationDialogs";
 import { TaskDetailModal, type TaskSelection } from "../components/TaskDetailModal";
+import { TaskMetaDialog } from "../components/TaskMetaDialog";
+import { ApproveBonDialog } from "../components/ApproveBonDialog";
+import { PickDialog } from "../components/PickDialog";
+import { ReceiptFromTaskDialog } from "../components/ReceiptFromTaskDialog";
 
-type Tab = "tasks" | "picking_slip" | "storage_slip";
+type Tab = "tasks" | "picking_slip" | "storage_slip" | "done";
 type Kind = "picking" | "receipt" | "";
+const PRIORITY_TONE = { urgent: "danger", high: "warning", normal: "neutral" } as const;
 
 export function WarehouseTasksPage() {
   const { t } = useTranslation("warehouse");
+  const navigate = useNavigate();
   const refs = useWarehouseRefs();
+  const canWrite = useHasPermission("warehouse.movement.write");
   const [tab, setTab] = useState<Tab>("tasks");
   const [kind, setKind] = useState<Kind>("");
+  const [branchFilter, setBranchFilter] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<TaskSelection | null>(null);
+  const [receivingPoId, setReceivingPoId] = useState<string | null>(null);
+  const [pickingId, setPickingId] = useState<string | null>(null);
+  const [approvingBon, setApprovingBon] = useState<BonPengambilan | null>(null);
+  const [rejectingBon, setRejectingBon] = useState<BonPengambilan | null>(null);
+  const [metaTask, setMetaTask] = useState<WarehouseTask | null>(null);
 
-  const tasksQuery = useWarehouseTasks();
-  const tasksAll = useMemo(() => tasksQuery.data ?? [], [tasksQuery.data]);
-  const bp = useBonPengambilan().data ?? [];
-  const bs = useBonSimpan().data ?? [];
+  const summary = useTaskSummary().data;
+  const query = useWarehouseTasks({ q: search, kind: tab === "tasks" ? kind : "", branchId: branchFilter, from, to });
+  const tasks = useMemo(() => query.data ?? [], [query.data]);
+  const history = useTaskHistory(from, to);
+  const bpQuery = useBonPengambilan();
+  const bsQuery = useBonSimpan();
+  const bp = useMemo(() => bpQuery.data ?? [], [bpQuery.data]);
+  const bs = useMemo(() => bsQuery.data ?? [], [bsQuery.data]);
   const bpAction = useBonPengambilanAction();
-  const bsReceive = useBonSimpanReceive();
 
-  const byKind = useMemo(() => {
-    const count = (k: string) => tasksAll.filter((x) => x.kind === k).length;
-    return { picking: count("picking"), receipt: count("receipt"), picking_slip: count("picking_slip"), storage_slip: count("storage_slip") };
-  }, [tasksAll]);
+  const filteredBp = useMemo(() => bp.filter((b) => (!branchFilter || b.branchId === branchFilter) && (!search || b.number.toLowerCase().includes(search.toLowerCase()) || b.woNumber.toLowerCase().includes(search.toLowerCase()))), [bp, branchFilter, search]);
+  const filteredBs = useMemo(() => bs.filter((b) => (!branchFilter || b.branchId === branchFilter) && (!search || b.number.toLowerCase().includes(search.toLowerCase()) || b.woNumber.toLowerCase().includes(search.toLowerCase()))), [bs, branchFilter, search]);
+  // Riwayat disaring di klien: nomor/label (server hanya memfilter tanggal).
+  const filteredHistory = useMemo(
+    () => (history.data ?? []).filter((h) => !search || h.number.toLowerCase().includes(search.toLowerCase()) || h.label.toLowerCase().includes(search.toLowerCase())),
+    [history.data, search],
+  );
 
-  // Kartu di atas memfilter daftar; tanpa filter, semua tugas tampil.
-  const tasks = useMemo(() => (kind ? tasksAll.filter((x) => x.kind === kind) : tasksAll), [tasksAll, kind]);
+  /** Klik riwayat: bon dibuka sebagai detail, dokumen lain pindah halaman. */
+  const openHistory = (row: TaskHistoryRow) => {
+    if (row.kind === "picking_slip") {
+      const bon = bp.find((b) => b.id === row.refId);
+      if (bon) return setSelected({ kind: "bon_pengambilan", bon });
+    }
+    if (row.kind === "storage_slip") {
+      const bon = bs.find((b) => b.id === row.refId);
+      if (bon) return setSelected({ kind: "bon_simpan", bon });
+    }
+    navigate(row.href);
+  };
 
-  const openTask = (task: (typeof tasksAll)[number]) => {
+  const openTask = (task: WarehouseTask) => {
+    if (task.kind === "receipt") {
+      setReceivingPoId(task.id.replace(/^gr-/, ""));
+      return;
+    }
+    if (task.kind === "picking") {
+      setPickingId(task.id.replace(/^pick-/, ""));
+      return;
+    }
     if (task.kind === "picking_slip") {
       const bon = bp.find((b) => b.number === task.number);
-      if (bon) {
-        setSelected({ kind: "bon_pengambilan", bon });
-        return;
-      }
+      if (bon) return setSelected({ kind: "bon_pengambilan", bon });
     }
     if (task.kind === "storage_slip") {
       const bon = bs.find((b) => b.number === task.number);
-      if (bon) {
-        setSelected({ kind: "bon_simpan", bon });
-        return;
-      }
+      if (bon) return setSelected({ kind: "bon_simpan", bon });
     }
     setSelected({ kind: "task", task });
   };
@@ -62,24 +111,35 @@ export function WarehouseTasksPage() {
     setKind(nextKind);
   };
 
-  const taskColumns = useMemo<DataTableColumn<(typeof tasks)[number]>[]>(
+  const priorityCell = (p: WarehouseTask["priority"]) => <Badge variant={PRIORITY_TONE[p]}>{t(`tasks.priority.${p}`)}</Badge>;
+
+  const taskColumns = useMemo<DataTableColumn<WarehouseTask>[]>(
     () => [
       { id: "kind", header: t("tasks.kind"), cell: ({ row }) => t(`tasks.kinds.${row.original.kind}`) },
       { id: "number", header: t("tasks.number"), cell: ({ row }) => <Code value={row.original.number} /> },
       { id: "label", header: t("tasks.label"), cell: ({ row }) => row.original.label },
+      { id: "priority", header: t("tasks.meta.priority"), cell: ({ row }) => priorityCell(row.original.priority) },
+      { id: "assignee", header: t("tasks.meta.assignee"), meta: { hideBelow: "lg" }, cell: ({ row }) => row.original.assignee ?? <span className="text-muted-foreground">—</span> },
       { id: "branch", header: t("tasks.branch"), meta: { hideBelow: "md" }, cell: ({ row }) => refs.branchName(row.original.branchId) },
       {
         id: "action",
         header: "",
         cell: ({ row }) => (
-          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openTask(row.original); }}>
-            <ArrowSquareOut /> {t("tasks.open")}
-          </Button>
+          <div className="flex gap-1">
+            <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openTask(row.original); }}>
+              <ArrowSquareOut /> {t("tasks.open")}
+            </Button>
+            {canWrite ? (
+              <Button size="iconSm" variant="ghost" aria-label={t("tasks.meta.title", { number: row.original.number })} onClick={(e) => { e.stopPropagation(); setMetaTask(row.original); }}>
+                <UserPlus />
+              </Button>
+            ) : null}
+          </div>
         ),
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- openTask hanya membaca state modal
-    [t, refs],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handler stabil atas state modal
+    [t, refs, canWrite],
   );
 
   const bpColumns = useMemo<DataTableColumn<BonPengambilan>[]>(
@@ -96,17 +156,17 @@ export function WarehouseTasksPage() {
         cell: ({ row }) =>
           row.original.status === "submitted" ? (
             <div className="flex gap-2">
-              <Button size="sm" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); bpAction.mutate({ id: row.original.id, action: "approve" }, { onSuccess: () => toast.success(t("tasks.approved")), onError: (e) => toast.error(e.message) }); }}>
+              <Button size="sm" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setApprovingBon(row.original); }}>
                 {t("tasks.approve")}
               </Button>
-              <Button size="sm" variant="outline" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); bpAction.mutate({ id: row.original.id, action: "reject" }, { onSuccess: () => toast.success(t("tasks.rejected")), onError: (e) => toast.error(e.message) }); }}>
+              <Button size="sm" variant="outline" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setRejectingBon(row.original); }}>
                 {t("tasks.reject")}
               </Button>
             </div>
           ) : null,
       },
     ],
-    [t, bpAction],
+    [t, bpAction.isPending],
   );
 
   const bsColumns = useMemo<DataTableColumn<BonSimpan>[]>(
@@ -119,89 +179,105 @@ export function WarehouseTasksPage() {
       {
         id: "action",
         header: "",
-        cell: ({ row }) =>
-          row.original.status === "approved" ? (
-            <Button size="sm" disabled={bsReceive.isPending} onClick={(e) => { e.stopPropagation(); bsReceive.mutate(row.original.id, { onSuccess: () => toast.success(t("tasks.received")), onError: (e) => toast.error(e.message) }); }}>
-              {t("tasks.receive")}
-            </Button>
-          ) : null,
+        cell: ({ row }) => (
+          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/warehouse/bon-simpan/${row.original.id}`); }}>
+            <ArrowSquareOut /> {t("tasks.open")}
+          </Button>
+        ),
       },
     ],
-    [t, bsReceive],
+    [t, navigate],
   );
+
+  const historyColumns = useMemo<DataTableColumn<TaskHistoryRow>[]>(
+    () => [
+      { id: "kind", header: t("tasks.kind"), cell: ({ row }) => t(`tasks.kinds.${row.original.kind}`) },
+      { id: "number", header: t("tasks.number"), cell: ({ row }) => <Code value={row.original.number} /> },
+      { id: "label", header: t("tasks.label"), cell: ({ row }) => row.original.label },
+      { id: "result", header: t("tasks.history.result"), cell: ({ row }) => <Status status={{ id: row.original.result, label: t(`tasks.historyResult.${row.original.result}`), tone: row.original.result === "rejected" || row.original.result === "gr_replacement" ? "danger" : "success" }} /> },
+      { id: "actor", header: t("tasks.history.actor"), cell: ({ row }) => row.original.actor },
+      { id: "at", header: t("tasks.history.at"), meta: { hideBelow: "md" }, cell: ({ row }) => <DateValue value={row.original.at.slice(0, 10)} /> },
+      { id: "branch", header: t("tasks.branch"), meta: { hideBelow: "lg" }, cell: ({ row }) => refs.branchName(row.original.branchId) },
+    ],
+    [t, refs],
+  );
+
+  const selectClass = "h-[var(--control-h-sm)] rounded-[var(--radius-input)] border border-border bg-surface px-2 text-sm";
 
   return (
     <PageShell
       title={t("tasks.title")}
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder={t("tasks.search")}
       tabs={[
         { id: "tasks", label: t("tasks.tabs.all"), count: tasks.length },
-        { id: "picking_slip", label: t("tasks.tabs.pickingSlip"), count: bp.filter((b) => b.status === "submitted").length },
-        { id: "storage_slip", label: t("tasks.tabs.storageSlip"), count: bs.filter((b) => b.status === "approved").length },
+        { id: "picking_slip", label: t("tasks.tabs.pickingSlip"), count: filteredBp.filter((b) => b.status === "submitted").length },
+        { id: "storage_slip", label: t("tasks.tabs.storageSlip"), count: filteredBs.filter((b) => b.status === "approved").length },
+        { id: "done", label: t("tasks.tabs.done"), count: filteredHistory.length },
       ]}
       activeTab={tab}
       onTabChange={(id) => { setTab(id as Tab); setKind(""); }}
       cards={[
-        {
-          label: t("tasks.cards.picking"),
-          value: String(byKind.picking),
-          icon: Truck,
-          onClick: () => pickCard("tasks", "picking"),
-          active: tab === "tasks" && kind === "picking",
-        },
-        {
-          label: t("tasks.cards.receipt"),
-          value: String(byKind.receipt),
-          icon: Package,
-          onClick: () => pickCard("tasks", "receipt"),
-          active: tab === "tasks" && kind === "receipt",
-        },
-        {
-          label: t("tasks.cards.pickingSlip"),
-          value: String(byKind.picking_slip),
-          icon: ClipboardText,
-          tone: "warning",
-          onClick: () => pickCard("picking_slip"),
-          active: tab === "picking_slip",
-        },
-        {
-          label: t("tasks.cards.storageSlip"),
-          value: String(byKind.storage_slip),
-          icon: Warehouse,
-          tone: "info",
-          onClick: () => pickCard("storage_slip"),
-          active: tab === "storage_slip",
-        },
+        { label: t("tasks.cards.picking"), value: String(summary?.picking ?? "—"), icon: Truck, onClick: () => pickCard("tasks", "picking"), active: tab === "tasks" && kind === "picking" },
+        { label: t("tasks.cards.receipt"), value: String(summary?.receipt ?? "—"), icon: Package, onClick: () => pickCard("tasks", "receipt"), active: tab === "tasks" && kind === "receipt" },
+        { label: t("tasks.cards.pickingSlip"), value: String(summary?.picking_slip ?? "—"), icon: ClipboardText, tone: "warning", onClick: () => pickCard("picking_slip"), active: tab === "picking_slip" },
+        { label: t("tasks.cards.storageSlip"), value: String(summary?.storage_slip ?? "—"), icon: Warehouse, tone: "info", onClick: () => pickCard("storage_slip"), active: tab === "storage_slip" },
       ]}
+      filterBar={
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label={t("tasks.filter.kind")} value={kind} onChange={(e) => setKind(e.target.value as Kind)} className={selectClass} disabled={tab !== "tasks"}>
+            <option value="">{t("tasks.filter.allKinds")}</option>
+            <option value="picking">{t("tasks.kinds.picking")}</option>
+            <option value="receipt">{t("tasks.kinds.receipt")}</option>
+          </select>
+          {refs.isSuperadmin ? (
+            <select aria-label={t("tasks.filter.branch")} value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)} className={selectClass}>
+              <option value="">{t("allBranches")}</option>
+              {refs.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          ) : null}
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">
+            {t("tasks.filter.from")}
+            <input type="date" aria-label={t("tasks.filter.from")} value={from} onChange={(e) => setFrom(e.target.value)} className={selectClass} />
+          </label>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">
+            {t("tasks.filter.to")}
+            <input type="date" aria-label={t("tasks.filter.to")} value={to} onChange={(e) => setTo(e.target.value)} className={selectClass} />
+          </label>
+        </div>
+      }
     >
       {tab === "tasks" ? (
-        <DataTable
-          columns={taskColumns}
-          data={tasks}
-          getRowId={(row) => row.id}
-          onRowClick={openTask}
-          bordered={false}
-          labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }}
-        />
+        <DataTable columns={taskColumns} data={tasks} isLoading={query.isPending} getRowId={(row) => row.id} onRowClick={openTask} bordered={false} labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }} />
       ) : tab === "picking_slip" ? (
-        <DataTable
-          columns={bpColumns}
-          data={bp}
-          getRowId={(row) => row.id}
-          onRowClick={(row) => setSelected({ kind: "bon_pengambilan", bon: row })}
-          bordered={false}
-          labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }}
-        />
+        <DataTable columns={bpColumns} data={filteredBp} getRowId={(row) => row.id} onRowClick={(row) => setSelected({ kind: "bon_pengambilan", bon: row })} bordered={false} labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }} />
+      ) : tab === "storage_slip" ? (
+        <DataTable columns={bsColumns} data={filteredBs} getRowId={(row) => row.id} onRowClick={(row) => navigate(`/warehouse/bon-simpan/${row.id}`)} bordered={false} labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }} />
       ) : (
-        <DataTable
-          columns={bsColumns}
-          data={bs}
-          getRowId={(row) => row.id}
-          onRowClick={(row) => setSelected({ kind: "bon_simpan", bon: row })}
-          bordered={false}
-          labels={{ noRecordsTitle: t("tasks.empty"), noRecordsDescription: t("tasks.emptyHint") }}
-        />
+        <DataTable columns={historyColumns} data={filteredHistory} isLoading={history.isPending} getRowId={(row) => row.id} onRowClick={openHistory} bordered={false} labels={{ noRecordsTitle: t("tasks.history.empty"), noRecordsDescription: t("tasks.history.emptyHint") }} />
       )}
       <TaskDetailModal selection={selected} onClose={() => setSelected(null)} />
+      <TaskMetaDialog task={metaTask} onClose={() => setMetaTask(null)} />
+      <ReceiptFromTaskDialog poId={receivingPoId} onClose={() => setReceivingPoId(null)} />
+      <PickDialog deliveryId={pickingId} onClose={() => setPickingId(null)} />
+      <ApproveBonDialog bon={approvingBon} onClose={() => setApprovingBon(null)} />
+      <NoteDialog
+        open={rejectingBon !== null}
+        title={t("tasks.reject")}
+        label={t("tasks.partial.rejectReason")}
+        submitLabel={t("tasks.reject")}
+        required
+        pending={bpAction.isPending}
+        error={bpAction.error}
+        onClose={() => setRejectingBon(null)}
+        onSubmit={(reason) => {
+          if (!rejectingBon) return;
+          bpAction.mutate({ id: rejectingBon.id, action: "reject", body: reason }, {
+            onSuccess: () => { setRejectingBon(null); toast.success(t("tasks.rejected")); },
+          });
+        }}
+      />
     </PageShell>
   );
 }

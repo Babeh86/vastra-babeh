@@ -132,6 +132,10 @@ const WarehouseReceiptsPage = page(
   () => import("../features/warehouse/pages/WarehouseReceiptsPage"),
   "WarehouseReceiptsPage",
 );
+const BonSimpanPage = page(
+  () => import("../features/warehouse/pages/BonSimpanPage"),
+  "BonSimpanPage",
+);
 const GoodsReceiptPage = page(
   () => import("../features/purchase/pages/GoodsReceiptPage"),
   "GoodsReceiptPage",
@@ -242,6 +246,7 @@ export function AppRouter() {
           <Route path="opname/:id" element={<OpnamePage />} />
           <Route path="tasks" element={<WarehouseTasksPage />} />
           <Route path="receipts" element={<WarehouseReceiptsPage />} />
+          <Route path="bon-simpan/:id" element={<BonSimpanPage />} />
         </Route>
         <Route path="ppic">
           <Route path="order-requests" element={<PpicOrderRequestsPage />} />

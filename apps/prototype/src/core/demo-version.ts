@@ -1,11 +1,11 @@
-/**
+﻿/**
  * Versi bentuk data demo. Naikkan saat bentuk seed/collection berubah agar browser yang
  * masih menyimpan data demo lama membersihkan diri sendiri sebelum mock dimuat.
  *
  * HARUS dipanggil sebelum `import("./mocks")`: koleksi mock membaca localStorage saat
  * modulnya dievaluasi, jadi pembersihan setelah itu sudah terlambat.
  */
-export const DEMO_VERSION = "012-gr-ap-invoice-v2";
+export const DEMO_VERSION = "013-tugas-gudang-v3";
 
 const VERSION_KEY = "ozp-mock:demo-version";
 const PREFIX = "ozp-mock:";

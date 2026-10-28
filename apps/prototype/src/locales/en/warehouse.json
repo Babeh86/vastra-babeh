@@ -191,7 +191,8 @@
     "tabs": {
       "all": "All tasks",
       "pickingSlip": "Picking slips",
-      "storageSlip": "Storage slips"
+      "storageSlip": "Storage slips",
+      "done": "Done"
     },
     "cards": {
       "picking": "Picking SJ",
@@ -226,7 +227,79 @@
       "poLines": "PO lines to be received",
       "price": "Unit price",
       "total": "Total",
-      "openPage": "Open related page"
+      "openPage": "Open related page",
+      "summary": "Summary",
+      "items": "Items",
+      "receiver": "Receiver",
+      "receivedBy": "Received by {{name}}",
+      "notReceived": "Not yet received by warehouse.",
+      "readOnly": "You can only view this storage slip.",
+      "notFound": "Storage slip not found"
+    },
+    "search": "Search document / WO number…",
+    "priority": {
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "filter": {
+      "kind": "Task type",
+      "allKinds": "All types",
+      "branch": "Branch",
+      "from": "From",
+      "to": "To"
+    },
+    "history": {
+      "result": "Result",
+      "actor": "By",
+      "at": "When",
+      "empty": "No completed tasks yet",
+      "emptyHint": "Processed tasks appear here with who did them and when."
+    },
+    "historyResult": {
+      "picked": "Picked",
+      "received": "Received",
+      "returned": "Returned",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "gr_approved": "Receipt approved",
+      "gr_replacement": "Replacement requested"
+    },
+    "meta": {
+      "title": "Assignment {{number}}",
+      "saveLabel": "Save assignment",
+      "assignee": "Assigned to",
+      "unassigned": "Unassigned",
+      "priority": "Priority",
+      "note": "Note",
+      "saved": "Assignment saved",
+      "dialogTitle": "Assign task {{number}}"
+    },
+    "partial": {
+      "title": "Approve {{number}}",
+      "hint": "Qty may be reduced (partial approval) with a reason. Stock leaves only for the approved qty.",
+      "requested": "Requested",
+      "approvedQty": "Approved",
+      "reason": "Shortage reason",
+      "rejectReason": "Rejection reason",
+      "proofTitle": "Proof of handover",
+      "receiverName": "Receiver name",
+      "note": "Note",
+      "addProof": "Add photo / proof",
+      "removeProof": "Remove proof",
+      "total": "Total approved qty: {{qty}}",
+      "approved": "Picking slip approved"
+    },
+    "pick": {
+      "title": "Picking {{number}}",
+      "hint": "Tick every item picked. When done, stock leaves and the delivery note is ready to ship.",
+      "check": "Picked",
+      "checked": "{{done}} of {{total}} items ticked",
+      "ready": "Ready to finish",
+      "notReady": "Some items are not ticked yet",
+      "note": "Stock is deducted when picking is finished.",
+      "submit": "Finish picking",
+      "done": "Picking finished — delivery note in transit"
     }
   },
   "receipts": {
