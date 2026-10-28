@@ -1,7 +1,7 @@
-/**
+﻿/**
  * Backend palsu dokumen gudang dari pabrik + layar tugas (003 revisi):
- *  - Bon Pengambilan: PPIC buat → Warehouse setujui → stok keluar ke produksi (PROD_ISSUE).
- *  - Bon Simpan: Production buat → PPIC setujui → Warehouse terima → masuk FG/WIP per project.
+ *  - Bon Pengambilan: PPIC buat â†’ Warehouse setujui â†’ stok keluar ke produksi (PROD_ISSUE).
+ *  - Bon Simpan: Production buat â†’ PPIC setujui â†’ Warehouse terima â†’ masuk FG/WIP per project.
  *  - Layar tugas: agregat picking SJ (005), goods receipt (009), bon pengambilan, bon simpan.
  */
 import { conflict, http, notFound, ok, readListQuery, requireAuth, say, type DemoUser } from "@ozwals/mock-server";
@@ -25,7 +25,7 @@ export function warehouseTaskHandlers(base: string) {
   const bsUrl = `${base}/warehouse/bon-simpan`;
 
   return [
-    // ── Bon Pengambilan ──
+    // â”€â”€ Bon Pengambilan â”€â”€
     http.get(bpUrl, ({ request }) => {
       const g = requireAuth(request, "warehouse.movement.read");
       if (g.response) return g.response;
@@ -43,7 +43,7 @@ export function warehouseTaskHandlers(base: string) {
       if (!b) return notFound(s("Bon pengambilan tidak ditemukan.", "Picking slip not found."));
       if (!canAct(g.user, b.branchId)) return conflict("forbidden_branch", s("Hanya gudang cabang ini yang boleh menyetujui.", "Only this branch's warehouse may approve."));
       if (b.status !== "submitted") return conflict("invalid_status", s("Bon ini sudah diproses.", "This slip is already processed."));
-      // Setujui → stok keluar ke produksi (harga Inventory).
+      // Setujui â†’ stok keluar ke produksi (harga Inventory).
       const lines = b.lines.map((l) => {
         const part = parts.all().find((p) => p.code === l.partCode);
         return { partId: part?.id ?? "", qty: l.qty };
@@ -66,7 +66,7 @@ export function warehouseTaskHandlers(base: string) {
       return ok(next);
     }),
 
-    // ── Bon Simpan ──
+    // â”€â”€ Bon Simpan â”€â”€
     http.get(bsUrl, ({ request }) => {
       const g = requireAuth(request, "warehouse.movement.read");
       if (g.response) return g.response;
@@ -95,7 +95,7 @@ export function warehouseTaskHandlers(base: string) {
       return ok(next);
     }),
 
-    // ── Layar tugas (agregat) ──
+    // â”€â”€ Layar tugas (agregat) â”€â”€
     http.get(`${base}/warehouse/tasks`, ({ request }) => {
       const g = requireAuth(request, "warehouse.movement.read");
       if (g.response) return g.response;
@@ -113,19 +113,19 @@ export function warehouseTaskHandlers(base: string) {
         if (po.status !== "sent" && po.status !== "partial") continue;
         const branchId = po.destinationBranchId ?? "";
         if (own && branchId !== own) continue;
-        tasks.push({ id: `gr-${po.id}`, kind: "receipt", number: po.number, label: "Goods receipt", branchId, href: "/purchase/orders", count: 1 });
+        tasks.push({ id: `gr-${po.id}`, kind: "receipt", number: po.number, label: "Goods receipt", branchId, href: "/warehouse/receipts", count: 1 });
       }
       // Bon pengambilan (007): menunggu persetujuan Warehouse.
       for (const b of bpCol.all()) {
         if (b.status !== "submitted") continue;
         if (own && b.branchId !== own) continue;
-        tasks.push({ id: `bp-${b.id}`, kind: "picking_slip", number: b.number, label: `Bon pengambilan · ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
+        tasks.push({ id: `bp-${b.id}`, kind: "picking_slip", number: b.number, label: `Bon pengambilan Â· ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
       }
       // Bon simpan (008): menunggu penerimaan Warehouse (sudah disetujui PPIC).
       for (const b of bsCol.all()) {
         if (b.status !== "approved") continue;
         if (own && b.branchId !== own) continue;
-        tasks.push({ id: `bs-${b.id}`, kind: "storage_slip", number: b.number, label: `Bon simpan · ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
+        tasks.push({ id: `bs-${b.id}`, kind: "storage_slip", number: b.number, label: `Bon simpan Â· ${b.woNumber}`, branchId: b.branchId, href: "/warehouse/tasks", count: 1 });
       }
       return ok(tasks);
     }),

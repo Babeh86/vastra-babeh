@@ -214,6 +214,19 @@
       "submitted": "Diajukan",
       "approved": "Disetujui PPIC",
       "received": "Diterima"
+    },
+    "detail": {
+      "bonPengambilan": "Bon pengambilan bahan",
+      "bonSimpan": "Bon simpan barang jadi",
+      "createdAt": "Dibuat",
+      "code": "Kode",
+      "part": "Part",
+      "qty": "Qty",
+      "noLines": "Tidak ada baris item.",
+      "poLines": "Item PO yang akan diterima",
+      "price": "Harga satuan",
+      "total": "Total",
+      "openPage": "Buka halaman terkait"
     }
   },
   "receipts": {

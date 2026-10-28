@@ -214,6 +214,19 @@
       "submitted": "Submitted",
       "approved": "Approved by PPIC",
       "received": "Received"
+    },
+    "detail": {
+      "bonPengambilan": "Material picking slip",
+      "bonSimpan": "Finished goods storage slip",
+      "createdAt": "Created",
+      "code": "Code",
+      "part": "Part",
+      "qty": "Qty",
+      "noLines": "No line items.",
+      "poLines": "PO lines to be received",
+      "price": "Unit price",
+      "total": "Total",
+      "openPage": "Open related page"
     }
   },
   "receipts": {
