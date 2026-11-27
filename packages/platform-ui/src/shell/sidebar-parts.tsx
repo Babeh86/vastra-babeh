@@ -22,6 +22,10 @@ export function useNavTranslate() {
 }
 
 export function BrandMark({ name }: { name: string }) {
+  const { brandLogo } = useShellUi();
+  if (brandLogo) {
+    return <img src={brandLogo} alt={name} className="h-9 w-auto max-w-16 shrink-0 object-contain" />;
+  }
   return (
     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
       {name.slice(0, 1).toUpperCase()}

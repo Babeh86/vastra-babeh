@@ -19,6 +19,8 @@ export interface AppShellProps extends AppHeaderProps {
   children: ReactNode;
   groups: NavigationGroup[];
   brandName?: string;
+  /** Logo image URL for the sidebar brand mark (falls back to the name's initial). */
+  brandLogo?: string;
   defaultSidebarStyle?: SidebarStyle;
   /** Controlled sidebar style and pinned state — see `ShellUiProviderProps`. */
   sidebarStyle?: SidebarStyle;
@@ -39,6 +41,7 @@ export function AppShell({
   children,
   groups,
   brandName,
+  brandLogo,
   defaultSidebarStyle,
   sidebarStyle,
   onSidebarStyleChange,
@@ -77,6 +80,7 @@ export function AppShell({
     <ShellUiProvider
       groups={groups}
       brandName={brandName}
+      brandLogo={brandLogo}
       defaultSidebarStyle={defaultSidebarStyle}
       sidebarStyle={sidebarStyle}
       onSidebarStyleChange={onSidebarStyleChange}

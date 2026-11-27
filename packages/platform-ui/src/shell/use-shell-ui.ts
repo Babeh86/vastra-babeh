@@ -33,6 +33,8 @@ export interface ShellUiState {
   /** Seluruh navigasi — semua modul sekaligus, dan itulah yang dirender sidebar. */
   groups: NavigationGroup[];
   brandName: string;
+  /** Optional logo image (URL) drawn in place of the brand initial. */
+  brandLogo?: string;
   /**
    * Resolves a `NavigationSection`/`NavigationMenuItem`'s `icon` name to a
    * node. `active` asks for the filled weight the sidebar uses on the module

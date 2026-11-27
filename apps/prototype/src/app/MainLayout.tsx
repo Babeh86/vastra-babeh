@@ -28,6 +28,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
     <AppShell
       groups={groups}
       brandName={appConfig.name}
+      brandLogo="/brand/mantaris-mark.png"
       user={user}
       onLogout={() => void logout()}
       languages={languageDefinitions.map((l) => ({ code: l.code, label: l.endonym }))}

@@ -51,6 +51,7 @@ function useRadiusPresetEffect(radiusPreset: RadiusPreset) {
 export interface ShellUiProviderProps {
   groups: NavigationGroup[];
   brandName?: string;
+  brandLogo?: string;
   /** Initial sidebar presentation — `default` (labeled, 240px) or `rail` (labeled rail + flyout). */
   defaultSidebarStyle?: SidebarStyle;
   /**
@@ -104,6 +105,7 @@ function defaultRenderIcon(icon: string | undefined): ReactNode {
 export function ShellUiProvider({
   groups,
   brandName = "Ozwals",
+  brandLogo,
   defaultSidebarStyle = "default",
   sidebarStyle: controlledSidebarStyle,
   onSidebarStyleChange,
@@ -136,6 +138,7 @@ export function ShellUiProvider({
     () => ({
       groups,
       brandName,
+      brandLogo,
       renderIcon,
       renderAccount,
       sidebarStyle,
@@ -159,6 +162,7 @@ export function ShellUiProvider({
     [
       groups,
       brandName,
+      brandLogo,
       renderIcon,
       renderAccount,
       sidebarStyle,
