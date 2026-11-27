@@ -17,7 +17,7 @@ export default defineConfig({
         // app, dan hanya diunduh oleh halaman yang memakainya.
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
-          if (/[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) return "react";
+          if (/[\\/](react|react-dom|react-is|scheduler|use-sync-external-store|react-router|react-router-dom)[\\/]/.test(id)) return "react";
           if (/[\\/](recharts|d3-[^\\/]+|victory-vendor)[\\/]/.test(id)) return "charts";
           if (/[\\/](dhtmlx-gantt|react-big-calendar)[\\/]/.test(id)) return "scheduling";
           if (/[\\/](write-excel-file)[\\/]/.test(id)) return "excel";
