@@ -1,0 +1,44 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-erp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ke bonney (erp.mantaris.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://erp.mantaris.id
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      # Server hanya menerima "deploy <app> <sha>" (forced command). Source dikirim
+      # sebagai tarball lewat stdin; server build image, swap container, health-check,
+      # dan rollback otomatis bila gagal. Database & upload tidak disentuh.
+      - name: Kirim source & deploy
+        run: |
+          git archive --format=tar.gz HEAD | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            -o ServerAliveInterval=30 deploy@43.153.203.79 "deploy erp ${GITHUB_SHA}"
+
+      - name: Cek URL publik
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://erp.mantaris.id/ || true)
+            case "$code" in 2??|3??) echo "OK $code"; exit 0 ;; esac; sleep 5
+          done
+          echo "URL publik tidak sehat: $code"; exit 1
