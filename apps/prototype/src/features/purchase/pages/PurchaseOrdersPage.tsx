@@ -5,9 +5,10 @@
  * Purchase — Purchase Order: harga dari penawaran terpilih, approval Purchasing Manager.
  */
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { CheckCircle, Coins, Hourglass, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, Coins, FileMagnifyingGlass, Hourglass, WarningCircle } from "@phosphor-icons/react";
 import {
   Button,
   Code,
@@ -35,6 +36,7 @@ const selectClass =
 export function PurchaseOrdersPage() {
   const { t } = useTranslation("purchase");
   const labels = usePurchaseLabels();
+  const navigate = useNavigate();
   const canApprove = useHasPermission("purchase.order.approve");
   const [status, setStatus] = useState<"" | PoStatus>("");
   const [search, setSearch] = useState("");
@@ -111,6 +113,11 @@ export function PurchaseOrdersPage() {
   return (
     <PageShell
       title={t("orders.title")}
+      action={
+        <Button size="sm" variant="outline" onClick={() => navigate("/purchase/quotes")}>
+          <FileMagnifyingGlass /> {t("terminal.title")}
+        </Button>
+      }
       searchValue={search}
       onSearchChange={setSearch}
       searchPlaceholder={t("orders.search")}
@@ -139,6 +146,7 @@ export function PurchaseOrdersPage() {
           label: t("cards.openRequests"),
           value: String(summary?.openRequests ?? "—"),
           icon: Hourglass,
+          onClick: () => navigate("/purchase/requests"),
         },
       ]}
       filterBar={
@@ -163,6 +171,7 @@ export function PurchaseOrdersPage() {
         isLoading={query.isPending}
         isError={query.isError}
         getRowId={(row) => row.id}
+        onRowClick={(row) => navigate(`/purchase/orders/${row.id}`)}
         enablePagination
         bordered={false}
         labels={{ noRecordsTitle: t("orders.empty"), noRecordsDescription: t("orders.emptyHint") }}

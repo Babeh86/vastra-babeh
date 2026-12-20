@@ -213,14 +213,26 @@ export function useSaveTaskMeta() {
 }
 
 export type BonProof = { name: string; size: number; type: string };
-export type BonLine = { partCode: string; partName: string; qty: string; approvedQty?: string; unitCost?: string };
+export type BonLine = {
+  partCode: string;
+  partName: string;
+  qty: string;
+  uom?: string;
+  unitCost?: string;
+  /** 013: qty yang disetujui gudang (boleh < diminta). */
+  approvedQty?: string;
+  /** WIP: qty yang benar-benar dikeluarkan gudang. */
+  issuedQty?: string;
+};
+export type MaterialReturnLine = { partCode: string; partName: string; qty: string; uom?: string };
+export type MaterialReturn = { id: string; number: string; bonId: string; bonNumber: string; woNumber: string; projectNumber: string; branchId: string; status: "submitted" | "received" | "cancelled"; lines: MaterialReturnLine[]; note?: string; requestedBy: string; receivedAt?: string; receivedBy?: string; cancel?: { reason: string; by: string; at: string }; createdAt: string };
 export type BonPengambilan = {
   id: string;
   number: string;
   woNumber: string;
   projectNumber: string;
   branchId: string;
-  status: "submitted" | "approved" | "rejected";
+  status: "submitted" | "approved" | "rejected" | "cancelled";
   lines: BonLine[];
   requestedBy: string;
   rejectedReason?: string;
@@ -230,6 +242,11 @@ export type BonPengambilan = {
   receiverName?: string;
   proof?: BonProof[];
   note?: string;
+  /** WIP: status batal + saat barang dikeluarkan gudang + retur sisa bahan. */
+  issuedAt?: string;
+  issuedBy?: string;
+  cancel?: { reason: string; by: string; at: string };
+  returns?: MaterialReturn[];
   createdAt: string;
 };
 export type BonSimpan = {
@@ -269,6 +286,58 @@ export function useBonPengambilanAction() {
       refresh();
       void qc.invalidateQueries({ queryKey: ["warehouse", "tasks"] });
     },
+  });
+}
+export const getBonPengambilan = (id: string) => client.get<BonPengambilan>(`/warehouse/bon-pengambilan/${id}`);
+export const useBonPengambilanDetail = (id: string | undefined) =>
+  useQuery({ queryKey: ["warehouse", "bon-pengambilan", "detail", id], queryFn: () => getBonPengambilan(id!), enabled: !!id });
+export const receiveMaterialReturn = (id: string) => client.post<MaterialReturn>(`/ppic/returns/${id}/receive`, {});
+export function useReceiveMaterialReturn() {
+  const refresh = useInvalidateStock();
+  return useMutation({ mutationFn: receiveMaterialReturn, onSuccess: refresh });
+}
+
+// ── Retur reject ke vendor (003 revisi) ─────────────────────────────────────
+export type VendorReturnLine = { partCode: string; partName: string; uom?: string; qtyRejected: string; qty: string };
+export type VendorReturn = {
+  id: string;
+  number: string;
+  grId: string;
+  grNumber: string;
+  poNumber: string;
+  vendorName: string;
+  branchId: string;
+  status: "draft" | "sent";
+  lines: VendorReturnLine[];
+  note?: string;
+  createdBy: string;
+  createdAt: string;
+  sentAt?: string;
+  sentBy?: string;
+};
+export type VendorReturnBody = { grId?: string; lines?: { partCode: string; qty: string }[]; note?: string };
+
+export const listVendorReturns = (query: ListQuery & { q?: string } = {}) =>
+  getPage<VendorReturn, VendorReturn>("/warehouse/vendor-returns", query, (r) => r);
+export const getVendorReturn = (id: string) => client.get<VendorReturn>(`/warehouse/vendor-returns/${id}`);
+export const createVendorReturn = (body: VendorReturnBody) => client.post<VendorReturn>("/warehouse/vendor-returns", body);
+export const updateVendorReturn = (id: string, body: VendorReturnBody) => client.put<VendorReturn>(`/warehouse/vendor-returns/${id}`, body);
+export const sendVendorReturn = (id: string) => client.post<VendorReturn>(`/warehouse/vendor-returns/${id}/send`, {});
+export const deleteVendorReturn = (id: string) => client.delete<void>(`/warehouse/vendor-returns/${id}`);
+
+export const useVendorReturns = (query: ListQuery & { q?: string } = {}) =>
+  useQuery({ queryKey: ["warehouse", "vendor-returns", query], queryFn: () => listVendorReturns(query), placeholderData: keepPreviousData });
+export const useVendorReturn = (id: string | undefined) =>
+  useQuery({ queryKey: ["warehouse", "vendor-returns", "detail", id], queryFn: () => getVendorReturn(id!), enabled: !!id });
+export function useVendorReturnMutation() {
+  const refresh = useInvalidateStock();
+  return useMutation<VendorReturn | void, Error, { id?: string; body?: VendorReturnBody; action?: "send" | "delete" }>({
+    mutationFn: (input) => {
+      if (input.action === "send") return sendVendorReturn(input.id!);
+      if (input.action === "delete") return deleteVendorReturn(input.id!);
+      return input.id ? updateVendorReturn(input.id, input.body!) : createVendorReturn(input.body!);
+    },
+    onSuccess: refresh,
   });
 }
 export function useBonSimpanReceive() {

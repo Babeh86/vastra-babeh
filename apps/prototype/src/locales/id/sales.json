@@ -115,6 +115,25 @@
     "overLimit": "Diskon melebihi batas Anda ({{max}}%). Quotation akan menunggu approval Sales Manager.",
     "hppRef": "HPP/unit: Rp {{value}}"
   },
+  "hpp": {
+    "title": "Estimasi HPP dari Engineering",
+    "hint": "HPP adalah biaya pokok. Tentukan harga jual di kolom harga satuan.",
+    "material": "Material",
+    "labor": "Tenaga kerja",
+    "consumable": "Consumable",
+    "total1": "Total 1 (langsung)",
+    "total2": "Total 2 (tidak langsung)",
+    "overheadPct": "Overhead",
+    "adminPct": "Admin",
+    "depreciationPct": "Depresiasi",
+    "safetyPct": "Safety",
+    "maintenancePct": "Maintenance",
+    "hpp": "HPP",
+    "hppPerUnit": "HPP / unit",
+    "request": "Permintaan {{number}}",
+    "by": "Diestimasi oleh {{name}} · {{date}}",
+    "note": "Catatan Engineering: {{note}}"
+  },
   "lineType": {
     "part": "Part",
     "service": "Jasa",
@@ -180,6 +199,7 @@
     "reopened": "Dibuka ulang",
     "duplicated": "Diduplikat dari",
     "confirmed": "Dikonfirmasi",
+    "ready": "Barang siap diambil",
     "sentToPpic": "Diteruskan ke PPIC",
     "notMatching": "PO tidak sesuai — SO dibatalkan",
     "cancelled": "Dibatalkan",
@@ -287,6 +307,11 @@
     "leadTime": "{{days}} hari",
     "proceed": "Proceed to Quotation",
     "openQuotation": "Buka quotation",
+    "continueQuotation": "Lanjutkan quotation",
+    "detail": "Detail permintaan",
+    "requestedBy": "Diminta oleh",
+    "note": "Catatan",
+    "filesEmpty": "Tidak ada lampiran",
     "empty": "Belum ada permintaan",
     "emptyHint": "Permintaan estimasi untuk pekerjaan custom muncul di sini.",
     "status": {
@@ -315,6 +340,7 @@
     "related": "Dokumen terkait",
     "fromQuotation": "Dari quotation",
     "confirmButton": "Konfirmasi SO",
+    "readyButton": "Barang siap diambil",
     "cancel": "Batalkan SO",
     "cancelReason": "Alasan",
     "stockShort": "Stok cabang {{qty}} — kurang",
@@ -329,7 +355,7 @@
     },
     "cards": {
       "open": "Menunggu konfirmasi",
-      "toDeliver": "Siap dikirim",
+      "toDeliver": "Siap diambil",
       "partial": "Terkirim sebagian",
       "monthValue": "Nilai SO bulan ini"
     },
@@ -337,6 +363,7 @@
       "open": "Open",
       "confirmed": "Confirmed",
       "in_ppic": "Di PPIC",
+      "ready": "Siap diambil",
       "partially_delivered": "Terkirim sebagian",
       "delivered": "Terkirim",
       "cancelled": "Dibatalkan"
@@ -344,6 +371,7 @@
     "banner": {
       "open": "SO baru dari quotation Won. Periksa PO customer lalu konfirmasi.",
       "ppic": "Diteruskan ke PPIC (Order Request). Surat jalan dibuat setelah barang jadi siap.",
+      "ready": "Gudang {{branch}} menyatakan barang siap diambil. Sales bisa membuat surat jalan.",
       "cancelled": "Dibatalkan: {{reason}} — {{by}}"
     },
     "confirm": {
@@ -368,6 +396,7 @@
     },
     "toast": {
       "confirmed": "{{number}} dikonfirmasi",
+      "ready": "{{number}} — barang siap diambil",
       "ppic": "{{number}} diteruskan ke PPIC",
       "notMatching": "{{number}} dibatalkan — revisi quotation",
       "cancelled": "{{number}} dibatalkan"
@@ -403,6 +432,7 @@
     },
     "banner": {
       "waiting": "Periksa barang & alamat, lalu konfirmasi agar gudang menyiapkan.",
+      "waitingWarehouse": "Barang siap diambil. Setelah barang fisik diambil, tekan \"Barang sudah diambil\" — stok & nilai berkurang.",
       "picking": "Menunggu gudang {{branch}} mengambil barang.",
       "pickingYou": "Tugas gudang: ambil barang sesuai daftar, lalu tekan \"Barang sudah diambil\" — stok berkurang.",
       "transit": "Dalam pengiriman. Setelah sampai, lampirkan foto bukti terima dan nama penerima.",

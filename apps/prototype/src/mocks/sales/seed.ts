@@ -190,7 +190,7 @@ export function buildSalesSeed(): SalesSeed {
     const seller = sellers[i % 3]!;
     const row: PriceRequestRow = {
       id: `prq-seed-${i + 1}`,
-      number: issueNumber("priceRequest", "", created)!,
+      number: issueNumber("priceRequest", branches.find(seller.branchId)?.code ?? "", created)!,
       customerId: cust.id,
       title: r.title,
       qty: r.qty,
@@ -226,7 +226,7 @@ export function buildSalesSeed(): SalesSeed {
   });
 
   // Nomor diterbitkan terakhir, berurutan menurut tanggal (urutan reset per bulan).
-  [...quotations].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).forEach((q) => (q.number = issueNumber("quotation", "", new Date(q.createdAt))!));
+  [...quotations].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).forEach((q) => (q.number = issueNumber("quotation", branches.find(q.branchId)?.code ?? "", new Date(q.createdAt))!));
   const { orders, deliveries, returns } = seedOrders(quotations, act);
   return { quotations, priceRequests, orders, deliveries, returns };
 }
@@ -310,8 +310,10 @@ function seedOrders(quotations: QuotationRow[], act: (at: Date, userId: string, 
       orders.push(so); // masih Open, menunggu konfirmasi
       return;
     }
-    so.status = "confirmed";
+    so.status = "ready";
+    so.readyAt = new Date(soDate.getTime() + 8_000_000).toISOString();
     so.activity.push(act(new Date(soDate.getTime() + 7_200_000), q.salesId, "confirmed"));
+    so.activity.push(act(new Date(soDate.getTime() + 8_000_000), whOf[so.branchId]!, "ready"));
     orders.push(so);
 
     const plan: "full" | "partial" | "picking" | "transit" | "none" = rank === 2 ? "picking" : rank === 3 ? "transit" : rank === 4 ? "none" : rank <= 6 ? "partial" : "full";

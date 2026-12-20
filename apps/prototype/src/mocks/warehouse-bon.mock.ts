@@ -11,7 +11,7 @@ import { users } from "./master/users.mock";
 import { deliveries } from "./sales/state";
 import { branchOf, pageOf } from "./inventory/inventory.mock";
 import { post } from "./inventory/state";
-import { bonPengambilan as bpCol, bonSimpan as bsCol, goodsReceipts, purchaseOrders, taskMeta, type BonPengambilan, type BonProof, type BonSimpan, type TaskMeta, type TaskPriority } from "./erp/state";
+import { bonPengambilan as bpCol, bonSimpan as bsCol, goodsReceipts, materialReturns, purchaseOrders, taskMeta, vendorReturns, type BonPengambilan, type BonProof, type BonSimpan, type TaskMeta, type TaskPriority } from "./erp/state";
 
 export type { BonLine, BonPengambilan, BonSimpan } from "./erp/state";
 
@@ -26,7 +26,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 type TaskRow = {
   id: string;
-  kind: "picking" | "receipt" | "picking_slip" | "storage_slip";
+  kind: "picking" | "receipt" | "picking_slip" | "storage_slip" | "vendor_return";
   number: string;
   label: string;
   branchId: string;
@@ -75,6 +75,12 @@ function activeTasks(user: DemoUser): TaskRow[] {
     if (own && b.branchId !== own) continue;
     rows.push({ id: `bs-${b.id}`, kind: "storage_slip", number: b.number, label: `Bon simpan · ${b.woNumber}`, branchId: b.branchId, href: `/warehouse/bon-simpan/${b.id}`, count: 1, at: b.createdAt.slice(0, 10) });
   }
+  // WIP: retur reject ke vendor — draft menunggu dikirim.
+  for (const r of vendorReturns.all()) {
+    if (r.status !== "draft") continue;
+    if (own && r.branchId !== own) continue;
+    rows.push({ id: `vret-${r.id}`, kind: "vendor_return", number: r.number, label: `Retur reject ${r.vendorName}`, branchId: r.branchId, href: `/warehouse/returns/${r.id}`, count: 1, at: r.createdAt.slice(0, 10) });
+  }
   return rows;
 }
 
@@ -87,6 +93,7 @@ function summaryOf(user: DemoUser) {
     receipt: purchaseOrders.all().filter((p) => (p.status === "sent" || p.status === "partial") && mine(p.destinationBranchId)).length,
     picking_slip: bpCol.all().filter((b) => b.status === "submitted" && mine(b.branchId)).length,
     storage_slip: bsCol.all().filter((b) => b.status === "approved" && mine(b.branchId)).length,
+    vendor_return: vendorReturns.all().filter((r) => r.status === "draft" && mine(r.branchId)).length,
   };
 }
 
@@ -154,6 +161,14 @@ export function warehouseTaskHandlers(base: string) {
       const rows = bpCol.all().filter((b) => (!q.filter?.branchId || b.branchId === q.filter.branchId) && (!q.filter?.status || b.status === q.filter.status));
       const { rows: page, pagination } = pageOf(rows, { ...q, sort: q.sort ?? "number:desc" }, { number: (b) => b.number });
       return ok(page, { pagination });
+    }),
+    http.get(`${bpUrl}/:id`, ({ request, params }) => {
+      const s = say(request);
+      const g = requireAuth(request, "warehouse.movement.read");
+      if (g.response) return g.response;
+      const b = bpCol.find(String(params.id));
+      if (!b) return notFound(s("Bon pengambilan tidak ditemukan.", "Picking slip not found."));
+      return ok({ ...b, returns: materialReturns.where((r) => r.bonId === b.id) });
     }),
 
     /**

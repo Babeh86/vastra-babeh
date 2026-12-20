@@ -5,6 +5,8 @@
  */
 import { createCollection, http, invalid, notFound, ok, readListQuery, requireAuth, say, type DemoUser } from "@ozwals/mock-server";
 import { formatDocNumber, periodKey, type ResetPeriod } from "@ozwals/utils";
+import { defaultCalendar, validateCalendar } from "./erp/calendar";
+import type { WorkCalendar } from "@/features/settings/settings.api";
 
 type Row = { id: string; value: unknown };
 
@@ -13,7 +15,7 @@ const DOC_PREFIX: Record<string, string> = {
   quotation: "QT", priceRequest: "PRQ", salesOrder: "SO", purchaseRequest: "PR", purchaseOrder: "PO",
   deliveryNote: "SJ", salesReturn: "RTN", workOrder: "WO", batch: "BT", pickingSlip: "BPB", storageSlip: "BSB",
   stockTransfer: "TRF", stockOpname: "OPN", stockMovement: "MV", invoice: "INV", goodsReceipt: "GR",
-  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP",
+  vendorBill: "AP", downPaymentInvoice: "DP", creditNote: "CN", reimbursement: "RB", dailyReport: "LHP", rejectReturn: "RRV",
 };
 
 /** Satu entri audit perubahan pengaturan (append-only). */
@@ -28,13 +30,13 @@ export type SettingsAuditRow = {
 };
 
 const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
-  quotation: ["QT/{YYYY}/{MM}/{SEQ:4}", "month"],
-  priceRequest: ["PRQ/{YYYY}/{MM}/{SEQ:4}", "month"],
-  salesOrder: ["SO/{YYYY}/{MM}/{SEQ:4}", "month"],
+  quotation: ["QT/{BRANCH}/{YYYY}/{MM}/{SEQ:4}", "month"],
+  priceRequest: ["PRQ/{BRANCH}/{YYYY}/{MM}/{SEQ:4}", "month"],
+  salesOrder: ["SO/{BRANCH}/{YYYY}/{MM}/{SEQ:4}", "month"],
   purchaseRequest: ["PR/{YYYY}/{MM}/{SEQ:4}", "month"],
   purchaseOrder: ["PO/{YYYY}/{MM}/{SEQ:4}", "month"],
   deliveryNote: ["SJ/{BRANCH}/{YYYY}/{MM}/{SEQ:4}", "month"],
-  salesReturn: ["RTN/{YYYY}/{SEQ:4}", "year"],
+  salesReturn: ["RTN/{BRANCH}/{YYYY}/{SEQ:4}", "year"],
   workOrder: ["WO-{YY}{MM}-{SEQ:3}", "month"],
   batch: ["BT-{YY}{MM}{SEQ:4}", "month"],
   pickingSlip: ["BPB/{YYYY}/{MM}/{SEQ:4}", "month"],
@@ -49,6 +51,7 @@ const DOC_PATTERNS: Record<string, [string, ResetPeriod]> = {
   creditNote: ["CN/{YYYY}/{MM}/{SEQ:4}", "month"],
   reimbursement: ["RB/{YYYY}/{MM}/{SEQ:4}", "month"],
   dailyReport: ["LHP/{YYYY}/{MM}/{SEQ:3}", "month"],
+  rejectReturn: ["RRV/{BRANCH}/{YYYY}/{MM}/{SEQ:4}", "month"],
 };
 
 function seed(): Row[] {
@@ -87,6 +90,7 @@ function seed(): Row[] {
       { code: "insurance", name: "Asuransi", monthly: "4000000", basis: "per_machine_hour" },
       { code: "building", name: "Penyusutan bangunan", monthly: "6500000", basis: "per_machine_hour" },
     ], basis: "per_machine_hour" } },
+    { id: "calendar", value: defaultCalendar() },
   ];
 }
 
@@ -159,14 +163,14 @@ export function issueNumber(docType: string, branch = "", date = new Date()): st
     rules.push(rule);
   }
   if (!rule) return null;
-  const key = periodKey(rule.resetPeriod, date);
+  const period = periodKey(rule.resetPeriod, date);
+  // Deret terpisah per cabang: JKT/SBY/MDN masing-masing mulai dari 0001.
+  const key = branch ? `${period}|${branch}` : period;
   const counters = (rule.counters ??= {});
-  const seq = counters[key] ?? (key === rule.periodKey ? rule.nextSeq : 1);
+  const seq = counters[key] ?? 1;
   counters[key] = seq + 1;
-  if (key >= rule.periodKey) {
-    rule.periodKey = key;
-    rule.nextSeq = counters[key]!;
-  }
+  rule.periodKey = period;
+  rule.nextSeq = seq + 1;
   const number = formatDocNumber(rule.pattern, { seq, branch, date, prefix: DOC_PREFIX[docType] });
   settings.update("numbering", { value: rules });
   return number;
@@ -198,24 +202,39 @@ export function settingsHandlers(base: string) {
     http.get(`${url}/:section`, ({ request, params }) => {
       const guard = requireAuth(request);
       if (guard.response) return guard.response;
-      const row = settings.find(String(params.section));
-      return row ? ok(row.value) : notFound(say(request)("Bagian pengaturan tidak ditemukan.", "Settings section not found."));
+      const id = String(params.section);
+      const row = settings.find(id);
+      if (row) return ok(row.value);
+      // Demo lama menyimpan `settings` tanpa bagian baru (mis. `calendar`) — isi dengan default
+      // sekali di sini supaya tab baru tidak tampil kosong sebelum pengguna menekan reset.
+      const defaults = seed().find((r) => r.id === id);
+      if (defaults) {
+        settings.insert({ ...defaults });
+        return ok(defaults.value);
+      }
+      return notFound(say(request)("Bagian pengaturan tidak ditemukan.", "Settings section not found."));
     }),
 
     http.put(`${url}/:section`, async ({ request, params }) => {
       const s = say(request);
       const id = String(params.section);
       if (!SECTIONS.has(id)) return notFound(s("Bagian pengaturan tidak ditemukan.", "Settings section not found."));
-      // Superadmin boleh semua bagian; PPIC hanya boleh menyimpan `production` (overhead pabrik).
+      // Superadmin boleh semua bagian; PPIC boleh `production` (overhead) dan `calendar` (jam kerja).
       const guard = requireAuth(request, "settings.config.manage");
       let actor = guard.user;
       if (guard.response) {
-        if (id !== "production") return guard.response;
-        const ppic = requireAuth(request, "settings.overhead.manage");
+        const own =
+          id === "production" ? "settings.overhead.manage" : id === "calendar" ? "ppic.calendar.manage" : null;
+        if (!own) return guard.response;
+        const ppic = requireAuth(request, own);
         if (ppic.response) return guard.response;
         actor = ppic.user;
       }
       const body = (await request.json()) as unknown;
+      if (id === "calendar") {
+        const errors = validateCalendar(body as WorkCalendar, s);
+        if (Object.keys(errors).length) return invalid(errors);
+      }
       if (id === "numbering") {
         const errors: Record<string, string[]> = {};
         (body as Array<{ docType: string; pattern: string }>).forEach((r, i) => {

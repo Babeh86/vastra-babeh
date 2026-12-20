@@ -175,21 +175,20 @@ function buildReimbursements(): Reimbursement[] {
   });
 }
 
-/** AP yang sudah diakui (bukan menunggu invoice). */
-const recognized = (payables: Payable[]) => payables.filter((p) => p.status !== "awaiting_invoice");
-
 export function buildAccountingSummary(
   invoices: Invoice[],
   payables: Payable[],
 ): AccountingSummary {
+  // Draft = persiapan AR (barang belum diterima customer) — belum dihitung sebagai piutang.
+  const recognized = invoices.filter((i) => i.status !== "draft");
   return {
-    arTotal: money(invoices.reduce((n, i) => n + Number(i.outstanding), 0)),
+    arTotal: money(recognized.reduce((n, i) => n + Number(i.outstanding), 0)),
     // AP yang belum diakui (awaiting_invoice, 012) tidak masuk hutang maupun jatuh tempo.
-    apTotal: money(recognized(payables).reduce((n, p) => n + Number(p.outstanding), 0)),
-    overdueAr: invoices.filter((i) => i.status === "overdue").length,
-    overdueAp: recognized(payables).filter((p) => p.status === "overdue").length,
-    paidThisMonthAr: money(invoices.reduce((n, i) => n + Number(i.paid), 0)),
-    paidThisMonthAp: money(recognized(payables).reduce((n, p) => n + Number(p.paid), 0)),
+    apTotal: money(payables.filter((p) => p.status !== "awaiting_invoice").reduce((n, p) => n + Number(p.outstanding), 0)),
+    overdueAr: recognized.filter((i) => i.status === "overdue").length,
+    overdueAp: payables.filter((p) => p.status === "overdue").length,
+    paidThisMonthAr: money(recognized.reduce((n, i) => n + Number(i.paid), 0)),
+    paidThisMonthAp: money(payables.filter((p) => p.status !== "awaiting_invoice").reduce((n, p) => n + Number(p.paid), 0)),
   };
 }
 
@@ -199,9 +198,11 @@ export function buildReport(
   reimbursements: Reimbursement[],
 ): ReportSummary {
   const sum = (arr: { total: string }[]) => money(arr.reduce((n, x) => n + Number(x.total), 0));
-  const sales = sum(invoices);
+  // Draft invoice belum diakui sebagai penjualan/AR sampai customer menerima barang.
+  const recognized = invoices.filter((i) => i.status !== "draft");
+  const sales = sum(recognized);
   const cogs = money(Number(sales) * 0.68);
-  const paidIn = money(invoices.reduce((n, i) => n + Number(i.paid), 0));
+  const paidIn = money(recognized.reduce((n, i) => n + Number(i.paid), 0));
   const paidOut = money(payables.reduce((n, p) => n + Number(p.paid), 0));
   const reimb = money(
     reimbursements.filter((r) => r.status === "paid").reduce((n, r) => n + Number(r.amount), 0),

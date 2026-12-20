@@ -83,7 +83,7 @@ export function DeliveryPage() {
       banner={
         <>
           {action.error ? <MessageStrip tone="danger">{action.error.message}</MessageStrip> : null}
-          {d.status === "waiting" ? <MessageStrip tone="info">{t("delivery.banner.waiting")}</MessageStrip> : null}
+          {d.status === "waiting" ? <MessageStrip tone={isWarehouse ? "warning" : "info"}>{isWarehouse ? t("delivery.banner.waitingWarehouse") : t("delivery.banner.waiting")}</MessageStrip> : null}
           {d.status === "picking" ? <MessageStrip tone="warning">{isWarehouse ? t("delivery.banner.pickingYou") : t("delivery.banner.picking", { branch: refs.branchName(d.branchId) })}</MessageStrip> : null}
           {d.status === "in_transit" ? <MessageStrip tone="info">{t("delivery.banner.transit")}</MessageStrip> : null}
           {d.cancel ? <MessageStrip tone="danger">{t("delivery.banner.cancelled", { reason: d.cancel.reason, by: d.cancel.by })}</MessageStrip> : null}
@@ -97,13 +97,13 @@ export function DeliveryPage() {
               {t("delivery.cancel")}
             </Button>
           ) : null}
-          {role.salesWrite && d.status === "waiting" ? (
+          {role.salesWrite && !isWarehouse && d.status === "waiting" ? (
             <Button size="sm" onClick={() => run("confirm")} disabled={action.isPending}>
               <Check />
               {t("delivery.confirm")}
             </Button>
           ) : null}
-          {isWarehouse && d.status === "picking" ? (
+          {isWarehouse && (d.status === "waiting" || d.status === "picking") ? (
             <Button size="sm" onClick={() => run("pick")} disabled={action.isPending}>
               <Package />
               {t("delivery.pick")}

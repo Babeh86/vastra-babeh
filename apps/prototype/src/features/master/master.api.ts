@@ -73,6 +73,13 @@ type RawPart = Base & {
   name: string;
   categoryId: string;
   uomId: string;
+  /** Multi-UoM: UoM beli & pakai + faktor ke UoM dasar (1 UoM = N dasar). */
+  buyUomId?: string;
+  buyFactor?: string;
+  useUomId?: string;
+  useFactor?: string;
+  /** Kelipatan pembelian minimum (lot sizing MRP). */
+  moq?: string;
   materialId?: string;
   lastBuyPrice: string;
   avgPrice: string;

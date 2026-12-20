@@ -11,18 +11,21 @@ import { useFieldArray, useForm, type Control, type DefaultValues, type FieldVal
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z, type ZodType } from "zod";
 import { Plus, Trash } from "@phosphor-icons/react";
-import { Button, Code, CurrencyField, DecimalField, FormSection, NumberField, SelectField, TextField, TextareaField } from "@ozwals/ui";
+import { Button, Code, CurrencyField, DecimalField, FormSection, Input, NumberField, SelectField, TextField, TextareaField } from "@ozwals/ui";
 import { PageLayout } from "@ozwals/ui";
 import { LoadingState, MessageStrip, ForbiddenState } from "@ozwals/platform-ui";
 import { useHasPermission } from "@ozwals/auth";
 import { ApiError } from "@ozwals/api-client";
 import { formatDocNumber } from "@ozwals/utils";
 import { toast } from "sonner";
-import { DOC_TYPES, DOC_PREFIX, useSaveSettings, useSettings, type DocType, type SettingsMap, type SettingsSection } from "../settings.api";
-import { branchQueries, roleQueries, userQueries } from "@/features/master/master.api";
+import { DOC_TYPES, DOC_PREFIX, useSaveSettings, useSettings, type DocType, type SettingsMap, type SettingsSection, type WorkCalendar } from "../settings.api";
+import { branchQueries, machineQueries, roleQueries, userQueries } from "@/features/master/master.api";
 import { SettingsAuditPanel } from "../components/SettingsAuditPanel";
+import { readLogoFile } from "../components/logo-image";
+import { CalendarMonth } from "../components/CalendarMonth";
+import { DAY_NAMES, capacityHoursFor, effectiveHoursPerDay, workDaysInMonth } from "../calendar";
 
-const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "purchase", "production", "accounting"];
+const SECTIONS: SettingsSection[] = ["company", "numbering", "sales", "ppic", "engineering", "purchase", "production", "calendar", "accounting"];
 const zDec = z.string().regex(/^\d+(\.\d+)?$/, "settings:errors.numberInvalid");
 const zReq = z.string().min(1, "settings:errors.required");
 const BASIS = ["per_machine_hour", "per_labor_hour", "pct_direct"] as const;
@@ -31,8 +34,15 @@ export function SettingsPage() {
   const { t } = useTranslation("settings");
   const canManage = useHasPermission("settings.config.manage");
   const canOverhead = useHasPermission("settings.overhead.manage");
-  // Superadmin melihat semua bagian; PPIC hanya `production` (overhead pabrik).
-  const visible = useMemo(() => (canManage ? SECTIONS : canOverhead ? SECTIONS.filter((s) => s === "production") : []), [canManage, canOverhead]);
+  const canCalendar = useHasPermission("ppic.calendar.manage");
+  // Superadmin melihat semua bagian; PPIC hanya yang diizinkan (overhead & kalender kerja).
+  const visible = useMemo(() => {
+    if (canManage) return SECTIONS;
+    const own: SettingsSection[] = [];
+    if (canOverhead) own.push("production");
+    if (canCalendar) own.push("calendar");
+    return SECTIONS.filter((s) => own.includes(s));
+  }, [canManage, canOverhead, canCalendar]);
   const [tab, setTab] = useState<SettingsSection>(visible[0] ?? "production");
   if (visible.length === 0) return <ForbiddenState title={t("forbidden.title")} description={t("forbidden.description")} backLabel={t("forbidden.back")} />;
   return (
@@ -44,6 +54,7 @@ export function SettingsPage() {
       {tab === "engineering" ? <EngineeringForm /> : null}
       {tab === "purchase" ? <PurchaseForm /> : null}
       {tab === "production" ? <ProductionForm /> : null}
+      {tab === "calendar" ? <CalendarForm /> : null}
       {tab === "accounting" ? <AccountingForm /> : null}
       {canManage ? <SettingsAuditPanel section={tab} /> : null}
     </PageLayout>
@@ -78,8 +89,9 @@ function SettingsFormInner<K extends SettingsSection, V extends FieldValues>({
   const { t } = useTranslation("settings");
   const canManage = useHasPermission("settings.config.manage");
   const canOverhead = useHasPermission("settings.overhead.manage");
-  // Bagian `production` (overhead pabrik) boleh disimpan PPIC; bagian lain hanya Superadmin.
-  const canWrite = canManage || (section === "production" && canOverhead);
+  const canCalendar = useHasPermission("ppic.calendar.manage");
+  // PPIC boleh menyimpan bagian yang menjadi tanggung jawabnya; sisanya Superadmin.
+  const canWrite = canManage || (section === "production" && canOverhead) || (section === "calendar" && canCalendar);
   const save = useSaveSettings(section);
   const form = useForm<V>({ resolver: zodResolver(schema) as Resolver<V>, defaultValues: toValues(current) as DefaultValues<V> });
 
@@ -178,19 +190,24 @@ function CompanyForm() {
           </FormSection>
           <FormSection title={t("company.logo")} description={t("company.logoHint")}>
             <div className="flex items-center gap-4">
-              {form.watch("logoUrl") ? <img src={form.watch("logoUrl")} alt="" className="h-16 w-auto rounded border border-border bg-surface p-1" /> : <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-border text-xs text-muted-foreground">{t("company.noLogo")}</div>}
+              {form.watch("logoUrl") ? (
+                <div className="flex h-16 max-w-40 items-center rounded border border-border bg-surface p-1">
+                  <img src={form.watch("logoUrl")} alt="" className="h-full w-auto max-w-full object-contain object-left" />
+                </div>
+              ) : (
+                <div className="flex h-16 w-40 items-center justify-center rounded border border-dashed border-border text-xs text-muted-foreground">{t("company.noLogo")}</div>
+              )}
               <label className="cursor-pointer text-sm text-primary underline-offset-2 hover:underline">
                 {t("company.pickLogo")}
                 <input
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => form.setValue("logoUrl", String(reader.result), { shouldDirty: true });
-                    reader.readAsDataURL(file);
+                    form.setValue("logoUrl", await readLogoFile(file), { shouldDirty: true });
+                    e.target.value = "";
                   }}
                 />
               </label>
@@ -254,7 +271,7 @@ function BanksEditor({ control, branches, branchName }: { control: Control<Compa
 
 // ── Penomoran ───────────────────────────────────────────────────────────────
 const numberingSchema = z.object({
-  rules: z.array(z.object({ docType: z.string(), pattern: z.string().regex(/\{SEQ(:\d+)?\}/, "settings:errors.patternSeq"), resetPeriod: z.enum(["none", "month", "year"]), nextSeq: z.number(), periodKey: z.string() })),
+  rules: z.array(z.object({ docType: z.string(), pattern: z.string().regex(/\{SEQ(:\d+)?\}/, "settings:errors.patternSeq"), resetPeriod: z.enum(["none", "month", "year"]), nextSeq: z.number(), periodKey: z.string(), counters: z.record(z.string(), z.number()).optional() })),
 });
 function NumberingForm() {
   const { t } = useTranslation("settings");
@@ -473,6 +490,136 @@ function OverheadEditor({ control }: { control: Control<ProductionValues> }) {
       <Button type="button" size="sm" variant="outline" onClick={() => append({ code: `comp-${Date.now()}`, name: "", monthly: "0", basis: "per_machine_hour" })}>
         <Plus /> {t("production.addComponent")}
       </Button>
+    </div>
+  );
+}
+
+// ── Kalender kerja ──────────────────────────────────────────────────────────
+const zDateEntry = z.object({ date: z.string().min(1, "settings:errors.required"), name: z.string().min(1, "settings:errors.required") });
+const calendarSchema = z.object({
+  shiftsPerDay: z.number().min(1).max(3),
+  shiftHours: z.number().min(1).max(24),
+  breakMinutesPerShift: z.number().min(0).max(240),
+  workDays: z.array(z.number()).min(1, "settings:errors.required"),
+  holidays: z.array(zDateEntry),
+  extraWorkDays: z.array(zDateEntry),
+  machineMaintenance: z.record(z.string(), z.number().min(0).max(744)),
+});
+type CalendarValues = z.infer<typeof calendarSchema>;
+function CalendarForm() {
+  const { t } = useTranslation("settings");
+  const machines = machineQueries.useLookup().data?.rows ?? [];
+  const month = new Date().toISOString().slice(0, 7);
+  return (
+    <SettingsForm
+      section="calendar"
+      schema={calendarSchema}
+      toValues={(d) => ({ ...d, workDays: d.workDays ?? [], holidays: d.holidays ?? [], extraWorkDays: d.extraWorkDays ?? [], machineMaintenance: d.machineMaintenance ?? {} })}
+      toBody={(v) => v}
+    >
+      {(control, form) => {
+        const values = form.watch() as CalendarValues;
+        const cal = values as unknown as WorkCalendar;
+        const effective = effectiveHoursPerDay(cal);
+        const days = workDaysInMonth(cal, month);
+        return (
+          <>
+            <FormSection title={t("calendar.shift")} description={t("calendar.shiftHint")}>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <NumberField control={control} name="shiftsPerDay" label={t("calendar.shiftsPerDay")} min={1} max={3} />
+                <NumberField control={control} name="shiftHours" label={t("calendar.shiftHours")} min={1} max={24} />
+                <NumberField control={control} name="breakMinutesPerShift" label={t("calendar.breakMinutes")} min={0} max={240} suffix={t("calendar.minutes")} />
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                <Stat label={t("calendar.effectiveHours")} value={`${effective.toFixed(1)} ${t("calendar.hours")}`} />
+                <Stat label={t("calendar.workDaysThisMonth")} value={String(days)} />
+                <Stat label={t("calendar.holidayCount")} value={String((values.holidays ?? []).length)} />
+                <Stat label={t("calendar.extraCount")} value={String((values.extraWorkDays ?? []).length)} />
+              </div>
+            </FormSection>
+
+            <FormSection title={t("calendar.workDaysTitle")} description={t("calendar.workDaysHint")}>
+              <div className="flex flex-wrap gap-2">
+                {DAY_NAMES.map((name, index) => {
+                  const active = (values.workDays ?? []).includes(index);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        const next = new Set(values.workDays ?? []);
+                        if (active) next.delete(index);
+                        else next.add(index);
+                        form.setValue("workDays", [...next].sort(), { shouldDirty: true });
+                      }}
+                      className={`h-9 rounded-[var(--radius-button)] border px-3 text-sm transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted-foreground hover:bg-interactive-hover"}`}
+                    >
+                      {name}
+                    </button>
+                  );
+                })}
+              </div>
+            </FormSection>
+
+            <FormSection title={t("calendar.calendarTitle")} description={t("calendar.calendarHint")}>
+              <CalendarMonth
+                calendar={cal}
+                onChange={(next) => {
+                  form.setValue("holidays", next.holidays, { shouldDirty: true });
+                  form.setValue("extraWorkDays", next.extraWorkDays, { shouldDirty: true });
+                }}
+              />
+            </FormSection>
+
+            <FormSection title={t("calendar.maintenanceTitle")} description={t("calendar.maintenanceHint")}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="text-left text-xs text-muted-foreground">
+                    <tr>
+                      <th className="pb-2 pr-4 font-medium">{t("calendar.machine")}</th>
+                      <th className="pb-2 pr-4 font-medium">{t("calendar.oee")}</th>
+                      <th className="pb-2 pr-4 font-medium">{t("calendar.maintenanceHours")}</th>
+                      <th className="pb-2 text-right font-medium">{t("calendar.capacity")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {machines.map((m) => {
+                      const hours = Number(values.machineMaintenance?.[m.id] ?? 0);
+                      const capacity = capacityHoursFor({ id: m.id, oeePct: m.oeePct }, cal, month);
+                      return (
+                        <tr key={m.id} className="border-t border-border">
+                          <td className="py-2 pr-4 font-medium">{m.name}</td>
+                          <td className="py-2 pr-4 text-muted-foreground">{m.oeePct}%</td>
+                          <td className="py-2 pr-4">
+                            <Input
+                              aria-label={`${m.name} ${t("calendar.maintenanceHours")}`}
+                              inputMode="numeric"
+                              value={String(hours)}
+                              onChange={(e) => form.setValue(`machineMaintenance.${m.id}`, Number(e.target.value.replace(/\D/g, "")) || 0, { shouldDirty: true })}
+                              className="w-24 text-right tabular-nums"
+                            />
+                          </td>
+                          <td className="py-2 text-right tabular-nums">{capacity.toFixed(1)} {t("calendar.hours")}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </FormSection>
+          </>
+        );
+      }}
+    </SettingsForm>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-[var(--radius-card)] border border-border bg-surface-muted/60 px-3 py-2">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold tabular-nums">{value}</div>
     </div>
   );
 }

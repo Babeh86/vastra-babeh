@@ -167,7 +167,115 @@
       "cancel": "{{number}} dibatalkan"
     }
   },
-  "tasks": {
+  "bonDetail": {
+    "notFound": "Bon pengambilan tidak ditemukan",
+    "back": "Kembali",
+    "checkFields": "Periksa qty yang ditandai.",
+    "rejected": "Bon ini ditolak: {{reason}}",
+    "approvedInfo": "Disetujui oleh {{by}}.",
+    "pendingHint": "Periksa qty yang benar-benar dikeluarkan. Boleh sebagian bila stok kurang.",
+    "reject": "Tolak bon",
+    "rejectReason": "Alasan penolakan",
+    "rejectedToast": "Bon ditolak",
+    "approve": "Setujui & keluarkan",
+    "approvedToast": "Bon disetujui, stok berkurang",
+    "summary": "Ringkasan",
+    "wo": "Work Order",
+    "project": "Project / SO",
+    "branch": "Gudang",
+    "requestedBy": "Diminta oleh",
+    "createdAt": "Dibuat",
+    "lines": "Material",
+    "material": "Material",
+    "requested": "Diminta",
+    "stock": "Stok",
+    "issued": "Dikeluarkan",
+    "diff": "Selisih",
+    "partialHint": "Qty disetujui tidak boleh melebihi permintaan maupun stok tersedia.",
+    "returns": "Retur sisa bahan",
+    "noReturns": "Tidak ada retur menunggu.",
+    "returnNumber": "Nomor retur",
+    "returnLines": "Material",
+    "statusLabel": "Status",
+    "returnStatus": {
+      "submitted": "Menunggu diterima",
+      "received": "Diterima",
+      "cancelled": "Dibatalkan"
+    },
+    "receiveReturn": "Terima retur",
+    "returnReceived": "Retur diterima, stok bertambah",
+    "status": {
+      "submitted": "Menunggu gudang",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "cancelled": "Dibatalkan"
+    }
+  },  "vret": {
+    "title": "Retur reject ke vendor",
+    "number": "Nomor",
+    "vendor": "Vendor",
+    "po": "PO {{number}}",
+    "poLabel": "Purchase order",
+    "gr": "Goods receipt",
+    "items": "Item",
+    "date": "Tanggal",
+    "statusLabel": "Status",
+    "status": {
+      "draft": "Draft",
+      "sent": "Dikirim"
+    },
+    "tabs": {
+      "all": "Semua"
+    },
+    "cards": {
+      "total": "Total retur",
+      "draft": "Menunggu dikirim",
+      "fromGr": "Buat dari Goods Receipt",
+      "fromGrHint": "Pilih GR"
+    },
+    "search": "Cari nomor, PO, vendor…",
+    "empty": "Belum ada retur reject",
+    "emptyHint": "Retur dibuat dari Goods Receipt yang punya barang reject.",
+    "notFound": "Retur tidak ditemukan",
+    "summary": "Ringkasan",
+    "branch": "Gudang",
+    "createdBy": "Dibuat oleh",
+    "createdAt": "Dibuat",
+    "lines": "Barang dikembalikan",
+    "rejected": "Qty reject",
+    "returned": "Qty retur",
+    "note": "Catatan",
+    "hint": "Saat dikirim, stok gudang reject berkurang dan barang tercatat keluar menuju vendor.",
+    "sourceGr": "Dari {{number}}",
+    "send": "Kirim ke vendor",
+    "sentToast": "Retur dikirim ke vendor, stok reject berkurang",
+    "delete": "Hapus draft",
+    "deleteTitle": "Hapus retur?",
+    "deleteDescription": "Retur {{number}} akan dihapus.",
+    "deleted": "Retur dihapus",
+    "banner": {
+      "draft": "Draft — periksa barang lalu kirim ke vendor.",
+      "sent": "Dikirim oleh {{by}} pada {{at}}."
+    },
+    "print": {
+      "button": "Cetak",
+      "to": "Kepada vendor",
+      "po": "PO {{number}}",
+      "gr": "GR {{number}}",
+      "title": "SURAT PENGANTAR RETUR BARANG",
+      "from": "Dari {{branch}}",
+      "code": "Kode",
+      "material": "Barang",
+      "rejected": "Qty reject",
+      "returned": "Qty retur",
+      "sign": {
+        "warehouse": "Gudang",
+        "driver": "Pengirim",
+        "vendor": "Vendor"
+      },
+      "nameDate": "Nama & tanggal"
+    }
+  },  "tasks": {
     "title": "Tugas Gudang",
     "kind": "Tugas",
     "number": "Dokumen",
@@ -188,6 +296,15 @@
     "received": "Bon simpan diterima — barang masuk FG",
     "empty": "Tidak ada tugas",
     "emptyHint": "Picking, goods receipt, bon pengambilan, dan bon simpan yang menunggu gudang tampil di sini.",
+    "review": "Tinjau bon",
+    "storageOf": "Bon simpan · {{wo}} · {{project}}",
+    "storageHead": "Informasi bon simpan",
+    "storageLines": "Barang jadi / setengah jadi",
+    "storageDone": "Bon simpan ini sudah diterima gudang.",
+    "created": "Dibuat",
+    "partCode": "Kode",
+    "partName": "Nama",
+    "qty": "Qty",
     "tabs": {
       "all": "Semua tugas",
       "pickingSlip": "Bon pengambilan",

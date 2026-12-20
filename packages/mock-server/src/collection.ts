@@ -9,7 +9,28 @@
 import type { Pagination } from "@ozwals/types";
 
 const STORAGE_PREFIX = "ozp-mock:";
+const VERSION_KEY = `${STORAGE_PREFIX}__seed-version`;
+/**
+ * Naikkan saat bentuk/isi seed berubah, supaya demo yang sudah tersimpan di browser ikut
+ * diperbarui otomatis (tanpa harus menekan "Reset data demo").
+ */
+export const SEED_VERSION = "2026-10-29.3";
 const registry = new Set<Collection<{ id: string }>>();
+
+/** Versi seed berbeda → buang data demo lama (kunci `ozp-mock:*` saja; sesi login tidak tersentuh). */
+function ensureSeedVersion() {
+  try {
+    if (localStorage.getItem(VERSION_KEY) === SEED_VERSION) return;
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(STORAGE_PREFIX)) localStorage.removeItem(key);
+    }
+    localStorage.setItem(VERSION_KEY, SEED_VERSION);
+  } catch {
+    // Private mode / storage diblokir: seed tetap jalan di memori.
+  }
+}
+ensureSeedVersion();
 
 export interface ListOptions {
   page?: number;

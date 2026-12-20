@@ -156,12 +156,14 @@ export const branchOfUser = (id: string) => users.find(id)?.branchId ?? null;
 /**
  * Cakupan dokumen penjualan per cabang: Superadmin semua cabang, Sales Manager semua dokumen
  * cabangnya, Sales hanya miliknya. Peran lain yang punya akses baca (Warehouse, Accounting)
- * melihat dokumen cabangnya.
+ * melihat **semua dokumen cabangnya**.
  */
 export function canSee(u: DemoUser, doc: { branchId: string; salesId?: string }) {
   if (isSuperadmin(u)) return true;
   const branch = branchOfUser(u.id);
-  if (canApprove(u) || !u.permissions.includes("sales.quotation.write")) return branch === null || branch === doc.branchId;
+  if (canApprove(u)) return branch === null || branch === doc.branchId;
+  // Warehouse (dan peran non-sales yang punya izin baca dokumen penjualan) melihat cabangnya.
+  if (u.permissions.includes("warehouse.movement.read") || !u.permissions.includes("sales.quotation.write")) return branch === null || branch === doc.branchId;
   return doc.salesId === u.id;
 }
 

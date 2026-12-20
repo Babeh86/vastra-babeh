@@ -1,9 +1,9 @@
-/**
- * @floorplan P-03 — A queue of work waiting on someone.
+﻿/**
+ * @floorplan P-03 â€” A queue of work waiting on someone.
  * @reference /design/floorplans/worklist
  *
  * Layar tugas gudang (003 revisi, 013): antrean kerja per cabang dari picking SJ (005), goods receipt
- * (009/012), bon pengambilan (007), dan bon simpan (008) — lengkap dengan KPI dari dokumen sumber,
+ * (009/012), bon pengambilan (007), dan bon simpan (008) â€” lengkap dengan KPI dari dokumen sumber,
  * pencarian/filter, riwayat, dan penugasan ringan.
  */
 import { useMemo, useState } from "react";
@@ -119,7 +119,7 @@ export function WarehouseTasksPage() {
       { id: "number", header: t("tasks.number"), cell: ({ row }) => <Code value={row.original.number} /> },
       { id: "label", header: t("tasks.label"), cell: ({ row }) => row.original.label },
       { id: "priority", header: t("tasks.meta.priority"), cell: ({ row }) => priorityCell(row.original.priority) },
-      { id: "assignee", header: t("tasks.meta.assignee"), meta: { hideBelow: "lg" }, cell: ({ row }) => row.original.assignee ?? <span className="text-muted-foreground">—</span> },
+      { id: "assignee", header: t("tasks.meta.assignee"), meta: { hideBelow: "lg" }, cell: ({ row }) => row.original.assignee ?? <span className="text-muted-foreground">â€”</span> },
       { id: "branch", header: t("tasks.branch"), meta: { hideBelow: "md" }, cell: ({ row }) => refs.branchName(row.original.branchId) },
       {
         id: "action",
@@ -153,20 +153,27 @@ export function WarehouseTasksPage() {
       {
         id: "action",
         header: "",
-        cell: ({ row }) =>
-          row.original.status === "submitted" ? (
-            <div className="flex gap-2">
-              <Button size="sm" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setApprovingBon(row.original); }}>
-                {t("tasks.approve")}
-              </Button>
-              <Button size="sm" variant="outline" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setRejectingBon(row.original); }}>
-                {t("tasks.reject")}
-              </Button>
-            </div>
-          ) : null,
+        cell: ({ row }) => (
+          <div className="flex gap-2">
+            {row.original.status === "submitted" ? (
+              <>
+                <Button size="sm" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setApprovingBon(row.original); }}>
+                  {t("tasks.approve")}
+                </Button>
+                <Button size="sm" variant="outline" disabled={bpAction.isPending} onClick={(e) => { e.stopPropagation(); setRejectingBon(row.original); }}>
+                  {t("tasks.reject")}
+                </Button>
+              </>
+            ) : null}
+            {/* Halaman bon (WIP): retur sisa bahan + riwayat keputusan */}
+            <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/warehouse/bon-pengambilan/${row.original.id}`); }}>
+              <ArrowSquareOut /> {t("tasks.open")}
+            </Button>
+          </div>
+        ),
       },
     ],
-    [t, bpAction.isPending],
+    [t, bpAction.isPending, navigate],
   );
 
   const bsColumns = useMemo<DataTableColumn<BonSimpan>[]>(
@@ -219,10 +226,10 @@ export function WarehouseTasksPage() {
       activeTab={tab}
       onTabChange={(id) => { setTab(id as Tab); setKind(""); }}
       cards={[
-        { label: t("tasks.cards.picking"), value: String(summary?.picking ?? "—"), icon: Truck, onClick: () => pickCard("tasks", "picking"), active: tab === "tasks" && kind === "picking" },
-        { label: t("tasks.cards.receipt"), value: String(summary?.receipt ?? "—"), icon: Package, onClick: () => pickCard("tasks", "receipt"), active: tab === "tasks" && kind === "receipt" },
-        { label: t("tasks.cards.pickingSlip"), value: String(summary?.picking_slip ?? "—"), icon: ClipboardText, tone: "warning", onClick: () => pickCard("picking_slip"), active: tab === "picking_slip" },
-        { label: t("tasks.cards.storageSlip"), value: String(summary?.storage_slip ?? "—"), icon: Warehouse, tone: "info", onClick: () => pickCard("storage_slip"), active: tab === "storage_slip" },
+        { label: t("tasks.cards.picking"), value: String(summary?.picking ?? "â€”"), icon: Truck, onClick: () => pickCard("tasks", "picking"), active: tab === "tasks" && kind === "picking" },
+        { label: t("tasks.cards.receipt"), value: String(summary?.receipt ?? "â€”"), icon: Package, onClick: () => pickCard("tasks", "receipt"), active: tab === "tasks" && kind === "receipt" },
+        { label: t("tasks.cards.pickingSlip"), value: String(summary?.picking_slip ?? "â€”"), icon: ClipboardText, tone: "warning", onClick: () => pickCard("picking_slip"), active: tab === "picking_slip" },
+        { label: t("tasks.cards.storageSlip"), value: String(summary?.storage_slip ?? "â€”"), icon: Warehouse, tone: "info", onClick: () => pickCard("storage_slip"), active: tab === "storage_slip" },
       ]}
       filterBar={
         <div className="flex flex-wrap items-center gap-2">

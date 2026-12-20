@@ -8,7 +8,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle, Truck, X } from "@phosphor-icons/react";
+import { ArrowLeft, CheckCircle, Package, Truck, X } from "@phosphor-icons/react";
 import { ActivityTrail, Badge, Button, Code, FieldGroup, LineItemsGrid, PageLayout, Section, Status, TotalsPanel, type LineColumn, type TotalRow } from "@ozwals/ui";
 import { ErrorState, LoadingState, MessageStrip } from "@ozwals/platform-ui";
 import { useFormatters } from "@ozwals/utils";
@@ -81,7 +81,9 @@ export function OrderPage() {
   if (query.isError || !so) return <ErrorState title={t("order.notFound")} description={query.error?.message} />;
 
   const customer = customers.byId.get(so.customerId);
-  const canDeliver = role.salesWrite && ["confirmed", "partially_delivered", "in_ppic"].includes(so.displayStatus) && so.lines.some((l) => l.type !== "service" && Number(l.remaining) > 0);
+  const isWarehouse = role.warehouseOf(so.branchId);
+  const canMarkReady = isWarehouse && (so.status === "confirmed" || so.status === "in_ppic");
+  const canDeliver = role.salesWrite && ["ready", "partially_delivered"].includes(so.displayStatus) && so.lines.some((l) => l.type !== "service" && Number(l.remaining) > 0);
   const totalRows: TotalRow[] = [
     { id: "subtotal", label: t("totals.subtotal"), value: so.totals.subtotal },
     ...(Number(so.discountPct) > 0 ? [{ id: "discount", label: t("totals.discount", { pct: Number(so.discountPct) }), value: so.totals.discount, negative: true }, { id: "dpp", label: t("totals.dpp"), value: so.totals.dpp }] : []),
@@ -106,22 +108,38 @@ export function OrderPage() {
           {action.error ? <MessageStrip tone="danger">{action.error.message}</MessageStrip> : null}
           {so.status === "open" ? <MessageStrip tone="warning">{t("order.banner.open")}</MessageStrip> : null}
           {so.status === "in_ppic" ? <MessageStrip tone="info">{t("order.banner.ppic")}</MessageStrip> : null}
+          {so.status === "ready" ? <MessageStrip tone="success">{t("order.banner.ready", { branch: refs.branchName(so.branchId) })}</MessageStrip> : null}
           {so.cancel ? <MessageStrip tone="danger">{t("order.banner.cancelled", { reason: so.cancel.reason, by: so.cancel.by })}</MessageStrip> : null}
         </>
       }
       footerActions={
-        role.orderWrite ? (
+        role.orderWrite || role.salesWrite || isWarehouse ? (
           <div className="flex flex-wrap justify-end gap-2">
-            {so.status !== "cancelled" && so.deliveries.every((d) => d.status === "cancelled") ? (
+            {role.orderWrite && so.status !== "cancelled" && so.deliveries.every((d) => d.status === "cancelled") ? (
               <Button size="sm" variant="ghost" onClick={() => setDialog("cancel")}>
                 <X />
                 {t("order.cancel")}
               </Button>
             ) : null}
-            {so.status === "open" ? (
+            {role.orderWrite && so.status === "open" ? (
               <Button size="sm" onClick={() => setDialog("confirm")}>
                 <CheckCircle />
                 {t("order.confirmButton")}
+              </Button>
+            ) : null}
+            {canMarkReady ? (
+              <Button
+                size="sm"
+                onClick={() =>
+                  action.mutate(
+                    { id: so.id, action: "ready", payload: {} },
+                    { onSuccess: (r) => toast.success(t("order.toast.ready", { number: r.number })) },
+                  )
+                }
+                disabled={action.isPending}
+              >
+                <Package />
+                {t("order.readyButton")}
               </Button>
             ) : null}
             {canDeliver ? (

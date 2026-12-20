@@ -1,101 +1,56 @@
-# Spec — 003 Warehouse
+# Spec — 003 Warehouse · Rilis Retur Reject ke Vendor
 
-Status: **Selesai** (10 Okt 2026)
-
-Branch: `dev/003-inventory-revisi` · Rujukan: [PRD §4.4](../../../PRD.md)
+Status: **Disetujui** · Branch: `dev/003-warehouse-retur-reject` · Rujukan: [issue.md](issue.md)
 
 ## Tujuan
-Gudang bisa melakukan barang masuk/keluar manual, transfer antar cabang, dan stock opname.
-Semua perubahan saldo lewat satu pintu mutasi dengan aturan dari
-[Inventory](../../03-inventory/003-inventory/spec.md).
+Gudang dapat mengembalikan barang **reject** dari penerimaan pembelian ke vendor, tercatat sebagai
+dokumen resmi yang mengurangi stok gudang reject — menggantikan pencatatan manual di luar sistem.
 
-## Aturan
+## Cakupan
 
-**Penerimaan pembelian di gudang peminta (revisi 009)**
-- Barang dari supplier boleh masuk di **cabang mana pun** (pusat untuk kebutuhan PPIC, gudang cabang
-  untuk kebutuhan cabang). Goods Receipt per PO dikerjakan Warehouse **gudang tujuan**; hanya qty
-  baik yang masuk stok (harga PO), reject masuk gudang reject tanpa nilai.
-- Cabang juga tetap bisa diisi lewat **transfer dari cabang lain**.
+### A. Dokumen Retur Reject
+- Dibuat **dari satu Goods Receipt** (`grId`) yang memiliki baris reject.
+- Baris hanya boleh material yang **qty reject**-nya masih ada sisa (reject − sudah diretur).
+- Menyimpan: nomor otomatis, vendor, nomor PO, GR asal, cabang, gudang asal (reject),
+  catatan, pembuat, dan tanggal.
+- Status: **`draft` → `sent`** (dikirim ke vendor). Draft boleh diubah/dihapus; `sent` final.
+- Saat `sent`: stok **gudang reject berkurang** sebesar qty retur (mutasi keluar tanpa nilai).
 
-## Cakupan — layar
+### B. Halaman
+- **Daftar retur** (`/warehouse/returns`) — tab Semua/Draft/Dikirim, pencarian nomor/PO/vendor.
+- **Detail retur** (`/warehouse/returns/{id}`) — baris material + qty, vendor, PO, GR asal,
+  riwayat aksi, tombol **Kirim** (dari draft), **Hapus** (draft), dan **Cetak** surat pengantar.
+- **Dari Goods Receipt**: tombol **"Retur ke vendor"** pada baris GR yang punya reject → membuat draft
+  berisi semua sisa reject (bisa diubah di detail).
 
-Di menu **"Gudang"**, setelah Inventory.
+### C. Layar Tugas Gudang
+- Tugas baru jenis **`vendor_return`** untuk retur berstatus **draft** (menunggu dikirim), dengan
+  tautan ke halaman detail.
 
-### A. Barang Masuk / Keluar — `/warehouse/movements` (P-02) · `warehouse.movement.write`
-- Daftar semua mutasi (filter cabang, jenis, store, tanggal, part); klik baris → dokumen sumber
-  atau detail part.
-- Tombol **Barang masuk** / **Barang keluar** → form: cabang (terkunci ke cabang user kecuali
-  Superadmin), store, tujuan/asal (customer, supplier, produksi, lainnya + nama), tanggal,
-  baris part (part, qty, harga — harga hanya diisi untuk masuk dari supplier di Jakarta; selain itu
-  otomatis harga Inventory),
-  catatan. Nomor dari penomoran baru `stockMovement`.
-- Keluar ke customer / masuk dari supplier ditandai `counterparty`, jadi Accounting (010) bisa
-  membaca dan membuat draft AR/AP dari mutasi ini.
-
-### B. Transfer stok — `/warehouse/transfers` (P-02 + detail modal) · `warehouse.transfer.write`
-- *Status*: **Requested → Approved (In Transit) → Received**, atau **Cancelled** (wajib alasan,
-  hanya sebelum Received).
-- Dibuat oleh cabang **peminta** (dari tombol Minta transfer di detail part atau tombol Transfer baru):
-  cabang asal, cabang tujuan, baris part + qty, catatan.
-- **Approve** oleh gudang cabang asal → stok asal berkurang (`TRANSFER_OUT`), status In Transit.
-- **Terima** oleh gudang cabang tujuan → stok tujuan bertambah (`TRANSFER_IN`).
-- **Batal** setelah Approve → stok dikembalikan ke asal (`TRANSFER_IN` balik ke asal).
-- Tab: **Masuk ke cabang saya · Keluar dari cabang saya · Semua**; angka di tab = yang menunggu aksi.
-- Gudang hanya boleh aksi untuk cabangnya sendiri (server menolak 403), Superadmin semua.
-
-### C. Stock opname — `/warehouse/opname` + `/warehouse/opname/:id` (P-02 + P-04)
-- *Status*: **Draft → Counting → Review → Posted** (atau Cancelled).
-- Buat: cabang, store, filter kategori/lokasi (opsional) → sistem mengambil **snapshot** qty.
-- Counting: lembar hitung (kode, nama, satuan, qty sistem disembunyikan opsional, qty fisik,
-  catatan). Input cepat per baris; bisa simpan sebagian.
-- Review: selisih per baris (qty & nilai), total selisih, baris tanpa hitungan ditandai.
-- Posting (Warehouse cabang itu / Superadmin): membuat mutasi `ADJUST` = fisik − qty sistem
-  **saat posting**; bila ada mutasi sejak snapshot, tampil peringatan sebelum posting.
-- **Cetak / PDF** lembar hitung (kosong, untuk dibawa ke rak) dan berita acara hasil (dengan
-  selisih + tanda tangan petugas & kepala gudang), memakai `PrintSheet` + kop perusahaan.
-
-## Kontrak untuk modul lain
-```
-POST /warehouse/movements   { type, branchId, store, date?, refType?, refNumber?, counterparty?,
-                              note?, lines: [{ partId, qty, unitCost? }] }
-                            → 201 Movement[] | 409 insufficient_stock | 422
-```
-Semua mutasi dari Sales/Purchase/PPIC nanti lewat endpoint yang sama, jadi aturan nilai & stok
-minus hanya ditulis sekali.
+### D. Izin
+- `warehouse.movement.write` untuk membuat/mengubah/mengirim/menghapus, dibatasi cabang user.
+- Baca: `warehouse.movement.read`.
 
 ## Endpoint
 ```
-GET  /warehouse/movements?partId=&branchId=&type=&store=&from=&to=&page=…  → Movement[]
-POST /warehouse/movements                      → lihat di atas
-GET  /warehouse/transfers?direction=in|out&status=…   GET /warehouse/transfers/{id}
-POST /warehouse/transfers                      → 201 (Requested)
-POST /warehouse/transfers/{id}/approve | receive | cancel {reason}
-GET  /warehouse/opnames  GET /warehouse/opnames/{id}
-POST /warehouse/opnames {branchId, store, categoryId?, locationId?}  → 201 (Draft + snapshot)
-PUT  /warehouse/opnames/{id}/counts  [{partId, countedQty, note}]
-POST /warehouse/opnames/{id}/start | review | post | cancel
+GET    /warehouse/vendor-returns?status=&q=     → VendorReturn[]
+GET    /warehouse/vendor-returns/{id}           → VendorReturn
+POST   /warehouse/vendor-returns { grId, lines, note? } → 201 (draft) | 422
+PUT    /warehouse/vendor-returns/{id} { lines, note }   → draft | 409 bila sudah dikirim
+POST   /warehouse/vendor-returns/{id}/send      → sent (stok reject −) | 409
+DELETE /warehouse/vendor-returns/{id}           → 204 | 409 bila sudah dikirim
 ```
 
-## Seed demo
-- 2–3 transfer selesai, 1 transfer In Transit Jakarta → Surabaya, 1 Requested Medan ← Jakarta.
-- 1 opname Posted (Surabaya, bulan lalu) dan 1 opname Counting (Medan).
+`VendorReturn` = `{ id, number, grId, grNumber, poNumber, vendorName, branchId, status, lines:
+[{ partCode, partName, uom?, qtyRejected, qtyReturned, qty }], note?, createdBy, createdAt, sentAt?,
+sentBy? }`.
 
 ## Di luar cakupan
-- Layar tugas modul lain: picking surat jalan (005), goods receipt (009), bon pengambilan &
-  bon simpan (007/008) — mereka memanggil `POST /warehouse/movements`.
-- Notifikasi request transfer (011), stok per lokasi/rak (lokasi hanya filter opname).
+Nota kredit, approval Purchasing, foto bukti kirim, barcode/scan.
 
 ## Kriteria selesai
-- [x] Barang masuk/keluar manual tercatat sebagai mutasi dan mengubah saldo
-- [x] Transfer: request → approve (asal berkurang) → terima (tujuan bertambah); batal mengembalikan stok
-- [x] Gudang Surabaya tidak bisa approve transfer milik Jakarta (403)
-- [x] Opname: buat → hitung → review selisih → posting menghasilkan ADJUST; lembar & berita acara bisa dicetak
-- [x] Barang masuk dari supplier di Surabaya/Medan ditolak (pembelian hanya lewat pusat)
-- [x] Semua teks en + id; `pnpm check` lolos
-
-## Keputusan (2026-10-05)
-- Purchasing & Accounting hanya di pusat; semua permintaan & pembelian lewat pusat, cabang diisi
-  lewat transfer.
-- Transfer: stok asal berkurang saat Approve, tujuan bertambah saat Received.
-- Opname tanpa bekukan gudang; selisih terhadap qty saat posting + peringatan.
-- Layar tugas gudang dibangun bersama modul pemiliknya.
+- [ ] Retur hanya bisa dibuat dari GR yang punya reject; qty tidak melebihi sisa reject.
+- [ ] Draft bisa diubah & dihapus; setelah dikirim tidak bisa (409).
+- [ ] Kirim mengurangi stok gudang reject sebesar qty retur dan tercatat di buku stok.
+- [ ] Tugas "retur vendor" muncul di layar tugas selama masih draft.
+- [ ] Halaman daftar & detail + cetak berfungsi; teks en + id; `pnpm check` lolos.

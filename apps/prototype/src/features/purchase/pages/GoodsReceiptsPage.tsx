@@ -6,14 +6,15 @@
  * Setujui → stok baik masuk, draft AP menunggu invoice. Minta ganti → PO tetap terbuka.
  */
 import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ArrowsClockwise, CheckCircle, Hourglass, Package } from "@phosphor-icons/react";
+import { ArrowUUpLeft, ArrowsClockwise, CheckCircle, Hourglass, Package } from "@phosphor-icons/react";
 import { Button, Code, DataTable, DateValue, PageShell, Status, type DataTableColumn } from "@ozwals/ui";
 import { useHasPermission } from "@ozwals/auth";
 import { useGoodsReceipts, useGoodsReceiptDecision, type GoodsReceipt, type GoodsReceiptStatus } from "../purchase.api";
 import { ReplacementDialog } from "../components/ReplacementDialog";
+import { useVendorReturnMutation } from "@/features/warehouse/warehouse.api";
 
 export function GoodsReceiptsPage() {
   const { t } = useTranslation("purchase");
@@ -24,6 +25,7 @@ export function GoodsReceiptsPage() {
   const [replacing, setReplacing] = useState<GoodsReceipt | null>(null);
   const query = useGoodsReceipts({ q: search, filter: status ? { status } : {}, sort: [{ field: "number", direction: "desc" }] });
   const decide = useGoodsReceiptDecision();
+  const createReturn = useVendorReturnMutation();
   const all = useGoodsReceipts({ sort: [{ field: "number", direction: "desc" }] });
 
   const pending = (all.data?.rows ?? []).filter((r) => r.status === "pending").length;
@@ -66,6 +68,47 @@ export function GoodsReceiptsPage() {
             }}
           />
         ),
+      },
+      {
+        id: "reject",
+        header: t("receipts.reject"),
+        meta: { align: "end" },
+        cell: ({ row }) => {
+          const rejected = row.original.lines.reduce((n, l) => n + Number(l.reject || 0), 0);
+          return rejected > 0 ? <span className="font-medium text-danger">{rejected}</span> : <span className="text-muted-foreground">—</span>;
+        },
+      },
+      {
+        id: "action",
+        header: "",
+        cell: ({ row }) => {
+          const rejected = row.original.lines.reduce((n, l) => n + Number(l.reject || 0), 0);
+          if (rejected <= 0) return null;
+          return (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={createReturn.isPending}
+              onClick={(e) => {
+                e.stopPropagation();
+                createReturn.mutate(
+                  { body: { grId: row.original.id } },
+                  {
+                    onSuccess: (r) => {
+                      if (r && "id" in r) {
+                        toast.success(t("receipts.returnCreated", { number: r.number }));
+                        navigate(`/warehouse/returns/${r.id}`);
+                      }
+                    },
+                    onError: (err) => toast.error(err.message),
+                  },
+                );
+              }}
+            >
+              <ArrowUUpLeft /> {t("receipts.createReturn")}
+            </Button>
+          );
+        },
       },
       {
         id: "status",
@@ -112,7 +155,7 @@ export function GoodsReceiptsPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- approve memakai decide stabil
-    [t, canDecide, decide.isPending],
+    [t, canDecide, decide.isPending, createReturn, navigate],
   );
 
   return (

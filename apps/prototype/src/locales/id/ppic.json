@@ -41,30 +41,70 @@
   "detail": {
     "notFound": "Order Request tidak ditemukan",
     "back": "Kembali",
-    "plan": "Siapkan BOM",
-    "planned": "BOM disiapkan dari library",
+    "runMrp": "Jalankan MRP",
+    "release": "Rilis Work Order",
+    "planned": "Work Order dirilis ke Production",
+    "mrpReady": "MRP selesai — material cukup, siap rilis",
+    "mrpShort": "MRP selesai — {{count}} material masih kurang",
     "customer": "Pelanggan",
     "product": "Produk",
     "qty": "Kuantitas",
     "due": "Tanggal butuh",
-    "so": "Sales order",
-    "fromLibrary": "Dari library produk",
-    "fromEstimate": "Dari estimasi Engineering"
+    "so": "Sales order"
   },
   "tabs": {
+    "all": "Semua",
     "bom": "BOM",
     "routing": "Routing",
-    "mrp": "MRP"
+    "mrp": "MRP",
+    "revisions": "Revisi"
   },
   "bom": {
     "name": "Item",
     "code": "Kode",
     "type": "Tipe",
     "qtyPer": "Qty per",
-    "scrap": "Scrap",
+    "scrap": "Scrap %",
     "onHand": "Stok",
+    "reserved": "Tercadang",
+    "safetyStock": "Safety",
+    "net": "Netto",
+    "orderQty": "Order",
+    "daysToOrder": "{{days}} hari lagi",
+    "moq": "MOQ {{qty}}",
     "shortage": "Kurang",
-    "poLatest": "PO paling lambat"
+    "poLatest": "PO paling lambat",
+    "useUom": "UoM pakai",
+    "factor": "Faktor",
+    "leadTime": "Lead time (hari)",
+    "actions": "Aksi"
+  },
+  "bomEditor": {
+    "hint": "Revisi aktif BOM: R{{revision}}. Setiap simpan membuat revisi baru.",
+    "addSub": "Tambah sub-assy",
+    "addPart": "Tambah part",
+    "addChild": "Tambah komponen",
+    "remove": "Hapus baris",
+    "save": "Simpan BOM",
+    "saved": "BOM tersimpan (revisi baru)",
+    "subName": "Nama sub-assembly",
+    "pickPart": "Pilih part…",
+    "search": "Cari part…",
+    "noResult": "Tidak ditemukan"
+  },
+  "routingEditor": {
+    "hint": "Revisi aktif routing: R{{revision}}. Beban & bottleneck dihitung otomatis.",
+    "add": "Tambah operasi",
+    "remove": "Hapus operasi",
+    "save": "Simpan routing",
+    "saved": "Routing tersimpan (revisi baru)"
+  },
+  "revisions": {
+    "empty": "Belum ada revisi. Simpan BOM atau routing untuk membuat revisi pertama.",
+    "kind": {
+      "bom": "BOM",
+      "routing": "Routing"
+    }
   },
   "bomType": {
     "make": "Buat sendiri",
@@ -78,6 +118,8 @@
     "setup": "Setup",
     "run": "Run",
     "operators": "Operator",
+    "queue": "Queue",
+    "wait": "Wait",
     "load": "Beban",
     "minBatch": "mnt/batch",
     "minUnit": "mnt/unit",
@@ -128,7 +170,273 @@
     "cards": {
       "machines": "Mesin terbebani",
       "overloaded": "Overload",
-      "target": "Rentang target"
+      "target": "Rentang target",
+      "operations": "Operasi terjadwal",
+      "running": "Sedang berjalan",
+      "woPlanned": "Work order terjadwal",
+      "done": "Operasi selesai"
+    },
+    "tabs": {
+      "calendar": "Kalender",
+      "flow": "Diagram alur",
+      "load": "Beban mesin"
+    },
+    "calendarHint": "Klik operasi untuk membuka tracking Work Order-nya.",
+    "machineHint": "Klik kartu mesin untuk melihat alur pekerjaan yang memakainya.",
+    "calendarInfo": {
+      "effective": "Jam efektif / hari",
+      "workDays": "Hari kerja bulan ini",
+      "shift": "Shift",
+      "break": "Istirahat / shift"
+    },
+    "minutes": "menit",
+    "openTracking": "Buka tracking",
+    "legend": {
+      "running": "Berjalan",
+      "done": "Selesai",
+      "paused": "Berhenti",
+      "pending": "Belum mulai"
+    },
+    "flowHint": "Satu baris per Work Order; klik untuk membuka tracking.",
+    "flow": {
+      "wo": "Work Order"
+    },
+    "cal": {
+      "today": "Hari ini",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "week": "Minggu",
+      "day": "Hari",
+      "month": "Bulan",
+      "agenda": "Agenda",
+      "empty": "Tidak ada jadwal di rentang ini.",
+      "more": "+{{count}} lagi"
+    }
+  },
+  "aside": {
+    "activity": "Aktivitas produksi",
+    "noActivity": "Belum ada operasi yang dimulai."
+  },
+  "reschedule": {
+    "button": "Jadwalkan ulang",
+    "title": "Jadwalkan ulang Work Order",
+    "description": "Ubah tanggal rencana {{number}}. Operasi mengikuti urutan routing.",
+    "start": "Tanggal mulai",
+    "finish": "Tanggal selesai",
+    "hint": "Beban mesin dihitung ulang otomatis. Overload hanya peringatan, tetap bisa disimpan.",
+    "notWorkingDay": "Tanggal ini bukan hari kerja — akan digeser ke hari kerja terdekat.",
+    "save": "Simpan jadwal",
+    "saved": "{{number}} dijadwalkan ulang"
+  },
+  "tracking": {
+    "notFound": "Work Order tidak ditemukan",
+    "summary": "Ringkasan",
+    "wo": "Work Order",
+    "order": "Order request",
+    "customer": "Pelanggan",
+    "product": "Produk",
+    "subAssembly": "Sub-assembly",
+    "qtyTarget": "Target qty",
+    "qtyGood": "Qty baik",
+    "qtyReject": "Qty reject",
+    "qtyIn": "Masuk",
+    "operationsDone": "Operasi selesai",
+    "operations": "Progres operasi",
+    "due": "Jatuh tempo",
+    "materials": "Material keluar",
+    "required": "Dibutuhkan",
+    "issued": "Dikeluarkan",
+    "footer": "Terakhir diperbarui {{date}}.",
+    "opStatus": {
+      "pending": "Menunggu",
+      "running": "Berjalan",
+      "paused": "Berhenti",
+      "done": "Selesai"
+    }
+  },
+  "goods": {
+    "title": "Inventory Control",
+    "name": "Part",
+    "onHand": "Stok",
+    "reserved": "Tercadang",
+    "available": "Tersedia",
+    "min": "Minimum",
+    "value": "Harga rata-rata",
+    "state": "Kondisi",
+    "ok": "Aman",
+    "belowMin": "Di bawah minimum",
+    "tabs": {
+      "raw": "Bahan baku",
+      "finished": "Barang jadi"
+    },
+    "showAll": "Tampilkan semua",
+    "showBelow": "Hanya di bawah minimum",
+    "empty": "Belum ada data",
+    "emptyHint": "Stok bahan baku dan barang jadi muncul di sini.",
+    "cards": {
+      "raw": "Jenis bahan baku",
+      "finished": "Jenis barang jadi",
+      "belowMin": "Bahan baku di bawah minimum",
+      "openPo": "PO berjalan"
+    }
+  },
+  "needs": {
+    "title": "Permintaan pembelian",
+    "reason": "Alasan",
+    "fromWo": "Kurang WO {{qty}}",
+    "belowMin": "Di bawah min {{qty}}",
+    "suggested": "Usul pesan",
+    "selectAll": "Pilih semua",
+    "clear": "Kosongkan",
+    "create": "Ajukan PR ({{count}})",
+    "review": "Tinjau permintaan ({{count}})",
+    "toast": "Purchase Request {{number}} dikirim ke Purchasing",
+    "empty": "Tidak ada kebutuhan",
+    "emptyHint": "Kekurangan material WO dan stok di bawah minimum tampil di sini.",
+    "cards": {
+      "total": "Total material",
+      "fromWo": "Kurang untuk WO",
+      "belowMin": "Di bawah minimum",
+      "value": "Perkiraan nilai"
+    }
+  },
+  "prPreview": {
+    "title": "Tinjau permintaan pembelian",
+    "description": "{{count}} material akan diajukan ke Purchasing. Periksa qty dan urgensi sebelum mengirim.",
+    "submit": "Kirim ke Purchasing",
+    "estimate": "Perkiraan nilai",
+    "qty": "Qty pesan",
+    "price": "Harga beli",
+    "urgencyTitle": "Estimasi kebutuhan",
+    "days": "{{count}} hari",
+    "urgency": {
+      "urgent": "Mendesak",
+      "medium": "Segera",
+      "standard": "Standar"
+    },
+    "urgencyHint": {
+      "urgent": "Stok habis / produksi berhenti — pesan hari ini.",
+      "medium": "Dibutuhkan minggu ini, masih ada stok sementara.",
+      "standard": "Mengisi stok minimum, tidak mendesak."
+    },
+    "alreadyRequested": "Sudah diminta · {{number}}",
+    "hint": "Setelah dikirim, permintaan masuk ke menu Purchase Request di modul Pembelian dan diproses Purchasing."
+  },  "bonDetail": {
+    "notFound": "Bon pengambilan tidak ditemukan",
+    "print": "Cetak",
+    "rejected": "Ditolak gudang: {{reason}}",
+    "cancelled": "Dibatalkan: {{reason}} — {{by}}",
+    "approvedInfo": "Disetujui gudang oleh {{by}} pada {{at}}.",
+    "cancel": "Batalkan bon",
+    "cancelReason": "Alasan pembatalan",
+    "cancelledToast": "Bon dibatalkan",
+    "createReturn": "Retur sisa bahan",
+    "summary": "Ringkasan",
+    "branch": "Gudang",
+    "requestedBy": "Diminta oleh",
+    "createdAt": "Dibuat",
+    "project": "Project / SO",
+    "lines": "Material",
+    "requested": "Diminta",
+    "issued": "Dikeluarkan",
+    "diff": "Selisih",
+    "returns": "Retur sisa bahan",
+    "noReturns": "Belum ada retur sisa bahan.",
+    "returnNumber": "Nomor retur",
+    "returnLines": "Material",
+    "returnDate": "Tanggal",
+    "returnStatus": {
+      "submitted": "Menunggu gudang",
+      "received": "Diterima",
+      "cancelled": "Dibatalkan"
+    },
+    "cancelReturn": "Batalkan",
+    "cancelReturnReason": "Dibatalkan PPIC",
+    "returnCancelled": "Retur dibatalkan",
+    "returnCreated": "Retur sisa bahan dikirim ke gudang",
+    "trail": {
+      "created": "Bon dibuat",
+      "approved": "Disetujui gudang (sebagian/penuh)",
+      "rejected": "Ditolak gudang",
+      "cancelled": "Bon dibatalkan"
+    }
+  },
+  "bonPrint": {
+    "for": "Kepada gudang",
+    "wo": "WO {{number}}",
+    "project": "Project {{number}}",
+    "title": "BON PENGAMBILAN BAHAN",
+    "by": "Diminta oleh {{name}}",
+    "code": "Kode",
+    "material": "Material",
+    "requested": "Diminta",
+    "issued": "Dikeluarkan",
+    "diff": "Selisih",
+    "rejected": "Alasan penolakan: {{reason}}",
+    "sign": {
+      "requested": "Diminta PPIC",
+      "warehouse": "Gudang",
+      "received": "Diterima produksi"
+    },
+    "nameDate": "Nama & tanggal"
+  },
+  "returnDialog": {
+    "title": "Retur sisa bahan",
+    "description": "Kembalikan sisa material dari {{number}} ke gudang. Stok bertambah setelah gudang menerima.",
+    "submit": "Kirim retur",
+    "qty": "Qty retur",
+    "note": "Catatan",
+    "hint": "Qty tidak boleh melebihi yang dikeluarkan gudang dan belum diretur."
+  },  "bon": {
+    "title": "Bon pengambilan bahan",
+    "loading": "Memeriksa kebutuhan & stok gudang…",
+    "close": "Tutup",
+    "submit": "Kirim bon ke gudang",
+    "sent": "Bon pengambilan dikirim ke gudang",
+    "exists": "Bon {{number}} sudah ada untuk Work Order ini.",
+    "allReady": "Semua material tersedia — periksa qty lalu kirim bon.",
+    "shortHint": "{{count}} material belum tersedia di gudang. Ajukan pembelian ke Purchasing.",
+    "requestPurchase": "Minta pembelian ({{count}})",
+    "purchaseCreated": "Purchase Request {{number}} dikirim ke Purchasing",
+    "summary": {
+      "total": "Total material",
+      "ready": "Siap diambil",
+      "partial": "Sebagian",
+      "short": "Tidak tersedia"
+    },
+    "columns": {
+      "part": "Material",
+      "needed": "Dibutuhkan",
+      "available": "Stok gudang",
+      "shortage": "Kurang",
+      "state": "Kondisi",
+      "pick": "Ambil"
+    },
+    "state": {
+      "ready": "Siap",
+      "partial": "Sebagian",
+      "short": "Kosong"
+    }
+  },  "bons": {
+    "title": "Bon pengambilan bahan",
+    "number": "Nomor bon",
+    "wo": "Work Order",
+    "lines": "Jumlah item",
+    "search": "Cari nomor bon atau WO…",
+    "newFromWo": "Buat dari Work Order",
+    "empty": "Belum ada bon",
+    "emptyHint": "Bon dibuat dari halaman Work Order lalu disetujui gudang.",
+    "cards": {
+      "total": "Total bon",
+      "submitted": "Menunggu gudang",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "status": {
+      "submitted": "Menunggu gudang",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "cancelled": "Dibatalkan"
     }
   }
 }

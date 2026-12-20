@@ -11,7 +11,7 @@ export const uoms = createCollection<ReferenceRow>(
   "master-uom",
   () =>
     mk("uom", [
-      ["PCS", "Pieces"], ["SET", "Set"], ["KG", "Kilogram"], ["M", "Meter"], ["LBR", "Lembar"], ["BTG", "Batang"],
+      ["PCS", "Pieces"], ["SET", "Set"], ["KG", "Kilogram"], ["M", "Meter"], ["M2", "Meter persegi"], ["LBR", "Lembar"], ["BTG", "Batang"],
       ["ROL", "Roll"], ["LTR", "Liter"], ["JAM", "Jam"], ["PAKET", "Paket"],
     ]),
   { searchFields: ["code", "name"], idPrefix: "uom" },

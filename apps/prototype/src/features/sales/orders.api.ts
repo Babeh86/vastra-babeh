@@ -28,8 +28,8 @@ type RawLine = Omit<QuotationLine, "qty" | "unitPrice" | "amount" | "availabilit
 const mapTotals = (t: Record<keyof QuotationTotals, string>): QuotationTotals => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, toDecimal(v)])) as QuotationTotals;
 
 // ── Sales Order ─────────────────────────────────────────────────────────────
-export type OrderStatus = "open" | "confirmed" | "in_ppic" | "partially_delivered" | "delivered" | "cancelled";
-export const ORDER_STATUSES: OrderStatus[] = ["open", "confirmed", "in_ppic", "partially_delivered", "delivered", "cancelled"];
+export type OrderStatus = "open" | "confirmed" | "in_ppic" | "ready" | "partially_delivered" | "delivered" | "cancelled";
+export const ORDER_STATUSES: OrderStatus[] = ["open", "confirmed", "in_ppic", "ready", "partially_delivered", "delivered", "cancelled"];
 export type OrderLine = QuotationLine & { shipped: Decimal; received: Decimal; returned: Decimal; remaining: Decimal };
 type DocRef<S> = { id: string; number: string; status: S; createdAt: string };
 export type SalesOrder = {
@@ -39,7 +39,7 @@ export type SalesOrder = {
   quotationNumber?: string;
   replacementOf?: string;
   kind: QuotationKind;
-  status: "open" | "confirmed" | "in_ppic" | "cancelled";
+  status: "open" | "confirmed" | "in_ppic" | "ready" | "cancelled";
   displayStatus: OrderStatus;
   customerId: string;
   branchId: string;
@@ -79,13 +79,15 @@ const mapOrder = (r: RawOrder): SalesOrder => ({
   totals: mapTotals(r.totals),
 });
 export type StockCheck = { lineId: string; partId: string; name: string; uom: string; needed: Decimal; available: Decimal; short: boolean; others: { branchId: string; code: string; qty: Decimal }[] };
-export type OrderSummary = { open: number; toDeliver: number; partial: number; monthValue: Decimal };
+export type OrderSummary = { open: number; toDeliver: number; partial: number; monthValue: Decimal; statusCounts: Record<OrderStatus, number> };
 
 const O = "/sales/orders";
 export const listOrders = (query: ListQuery & { q?: string }) => getPage(O, query, mapOrder);
 export const getOrder = async (id: string) => mapOrder(await client.get<RawOrder>(`${O}/${id}`));
-export async function getOrderSummary(): Promise<OrderSummary> {
-  const r = await client.get<{ open: number; toDeliver: number; partial: number; monthValue: string }>(`${O}/summary`);
+export async function getOrderSummary(kind = ""): Promise<OrderSummary> {
+  const r = await client.get<{ open: number; toDeliver: number; partial: number; monthValue: string; statusCounts: Record<OrderStatus, number> }>(
+    `${O}/summary${kind ? `?kind=${kind}` : ""}`,
+  );
   return { ...r, monthValue: toDecimal(r.monthValue) };
 }
 export async function getOrderStock(id: string): Promise<StockCheck[]> {
@@ -93,7 +95,7 @@ export async function getOrderStock(id: string): Promise<StockCheck[]> {
   const rows = await client.get<Raw[]>(`${O}/${id}/stock`);
   return rows.map((r) => ({ ...r, needed: toDecimal(r.needed), available: toDecimal(r.available), others: r.others.map((o) => ({ ...o, qty: toDecimal(o.qty) })) }));
 }
-export const orderAction = async (id: string, action: "confirm" | "cancel", payload: object) => mapOrder(await client.post<RawOrder>(`${O}/${id}/${action}`, payload));
+export const orderAction = async (id: string, action: "confirm" | "cancel" | "ready", payload: object) => mapOrder(await client.post<RawOrder>(`${O}/${id}/${action}`, payload));
 
 // ── Surat jalan ─────────────────────────────────────────────────────────────
 export type DeliveryStatus = "waiting" | "picking" | "in_transit" | "received" | "returned" | "cancelled";
@@ -195,7 +197,7 @@ export async function getCustomerOverview(id: string): Promise<CustomerOverview>
 export const useOrders = (query: ListQuery & { q?: string }) =>
   useQuery({ queryKey: ["sales", "orders", "list", query], queryFn: () => listOrders(query), placeholderData: keepPreviousData });
 export const useOrder = (id: string | undefined) => useQuery({ queryKey: ["sales", "orders", "detail", id], queryFn: () => getOrder(id!), enabled: !!id });
-export const useOrderSummary = () => useQuery({ queryKey: ["sales", "orders", "summary"], queryFn: getOrderSummary });
+export const useOrderSummary = (kind = "") => useQuery({ queryKey: ["sales", "orders", "summary", kind], queryFn: () => getOrderSummary(kind) });
 export const useOrderStock = (id: string | undefined, enabled: boolean) =>
   useQuery({ queryKey: ["sales", "orders", "stock", id], queryFn: () => getOrderStock(id!), enabled: !!id && enabled });
 export const useDeliveries = (query: ListQuery & { q?: string }) =>
@@ -216,7 +218,7 @@ function useSalesMutation<A, R>(fn: (args: A) => Promise<R>) {
     },
   });
 }
-export const useOrderAction = () => useSalesMutation(({ id, action, payload }: { id: string; action: "confirm" | "cancel"; payload: object }) => orderAction(id, action, payload));
+export const useOrderAction = () => useSalesMutation(({ id, action, payload }: { id: string; action: "confirm" | "cancel" | "ready"; payload: object }) => orderAction(id, action, payload));
 export const useCreateDelivery = () => useSalesMutation(createDelivery);
 export const useDeliveryAction = () => useSalesMutation(({ id, action, payload }: { id: string; action: DeliveryAction; payload?: object }) => deliveryAction(id, action, payload));
 export const useCreateReturn = () => useSalesMutation(createReturn);

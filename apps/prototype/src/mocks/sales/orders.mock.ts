@@ -12,9 +12,9 @@ import { issueNumber } from "../settings.mock";
 import { pageOf, postError } from "../inventory/inventory.mock";
 import { post, qtyOf } from "../inventory/state";
 import { branchOfUser, canSee, isSuperadmin, withTotals, type Activity } from "./core";
-import { displayStatus, isPhysical, lineProgress, orderFromQuotation, returnedOnDelivery, type DeliveryRow, type SalesOrderRow, type SalesReturnRow } from "./orders";
+import { displayStatus, isPhysical, lineProgress, orderFromQuotation, returnedOnDelivery, type DeliveryRow, type OrderDisplayStatus, type SalesOrderRow, type SalesReturnRow } from "./orders";
 import { deliveries, orders, quotations, salesReturns } from "./state";
-import { createOrderRequestForOrder, createInvoiceForDelivery } from "../erp/link";
+import { createOrderRequestForOrder, createInvoiceForDelivery, activateInvoiceForDelivery } from "../erp/link";
 
 const nameOf = (u: DemoUser) => users.find(u.id)?.name ?? u.name;
 const act = (u: DemoUser, action: string, note?: string): Activity => ({ at: new Date().toISOString(), userId: u.id, userName: nameOf(u), action, note });
@@ -52,13 +52,16 @@ export function orderHandlers(base: string) {
     http.get(`${url}/summary`, ({ request }) => {
       const guard = requireAuth(request, "sales.order.read");
       if (guard.response) return guard.response;
-      const rows = orders.where((o) => canSee(guard.user, o)).map(presentOrder);
+      const f = readListQuery(request).filter ?? {};
+      const rows = orders.where((o) => canSee(guard.user, o) && (!f.kind || o.kind === f.kind)).map(presentOrder);
       const month = new Date().toISOString().slice(0, 7);
+      const statuses: OrderDisplayStatus[] = ["open", "confirmed", "in_ppic", "ready", "partially_delivered", "delivered", "cancelled"];
       return ok({
         open: rows.filter((o) => o.displayStatus === "open").length,
-        toDeliver: rows.filter((o) => o.displayStatus === "confirmed" || o.displayStatus === "partially_delivered").length,
+        toDeliver: rows.filter((o) => o.displayStatus === "ready" || o.displayStatus === "partially_delivered").length,
         partial: rows.filter((o) => o.displayStatus === "partially_delivered").length,
         monthValue: sumDecimals(rows.filter((o) => o.status !== "cancelled" && o.date.startsWith(month)).map((o): string => o.totals.total).concat("0")),
+        statusCounts: Object.fromEntries(statuses.map((s) => [s, rows.filter((o) => o.displayStatus === s).length])),
       });
     }),
 
@@ -126,6 +129,22 @@ export function orderHandlers(base: string) {
       return ok(presentOrder(updated));
     }),
 
+    /**
+     * Gudang cabang menyatakan "barang siap diambil" (SD). Baru setelah ini surat jalan boleh
+     * dibuat; SO tetap terbuka sampai barang benar-benar diambil.
+     */
+    http.post(`${url}/:id/ready`, ({ request, params }) => {
+      const s = say(request);
+      const guard = requireAuth(request, "warehouse.movement.write");
+      if (guard.response) return guard.response;
+      const so = load(s, guard.user, String(params.id));
+      if (so instanceof Response) return so;
+      if (!isWarehouseOf(guard.user, so.branchId)) return forbidden(s, "Hanya gudang cabang SO ini yang bisa menandai barang siap.", "Only this order's branch warehouse can mark it ready.");
+      if (so.status !== "confirmed" && so.status !== "in_ppic") return conflict("invalid_status", s("Hanya SO yang sudah dikonfirmasi Sales yang bisa ditandai siap diambil.", "Only confirmed orders can be marked ready."));
+      const at = new Date().toISOString();
+      return ok(presentOrder(orders.update(so.id, { status: "ready", readyAt: at, activity: [...so.activity, act(guard.user, "ready")] })!));
+    }),
+
     http.post(`${url}/:id/cancel`, async ({ request, params }) => {
       const s = say(request);
       const guard = requireAuth(request, "sales.order.write");
@@ -184,7 +203,7 @@ export function deliveryHandlers(base: string) {
       const so = orders.find(body.soId ?? "");
       if (!so || !canSee(guard.user, so)) return notFound(s("Sales Order tidak ditemukan.", "Sales Order not found."));
       const view = presentOrder(so);
-      if (!["confirmed", "partially_delivered", "in_ppic"].includes(view.displayStatus)) return conflict("invalid_status", s("Surat jalan hanya untuk SO yang sudah dikonfirmasi.", "Delivery notes are only for confirmed orders."));
+      if (!["ready", "partially_delivered"].includes(view.displayStatus)) return conflict("invalid_status", s("Surat jalan hanya bisa dibuat setelah gudang menyatakan barang siap diambil.", "A delivery note can only be created after the warehouse marks the goods ready."));
       const errors: Record<string, string[]> = {};
       const lines = (body.lines ?? []).filter((l) => l.qty && Number(l.qty) > 0);
       if (!lines.length) errors.lines = [s("Pilih minimal satu baris dengan qty.", "Choose at least one line with a qty.")];
@@ -226,7 +245,7 @@ export function deliveryHandlers(base: string) {
       return update(d, { status: "picking", activity: [...d.activity, act(guard.user, "confirmed")] });
     }),
 
-    /** Warehouse cabang SJ mengambil barang → stok keluar. */
+    /** Warehouse cabang SJ mengambil barang → stok & nilainya berkurang, draft AR disiapkan. */
     http.post(`${url}/:id/pick`, ({ request, params }) => {
       const s = say(request);
       const guard = requireAuth(request);
@@ -234,7 +253,7 @@ export function deliveryHandlers(base: string) {
       const d = load(s, guard.user, String(params.id));
       if (d instanceof Response) return d;
       if (!isWarehouseOf(guard.user, d.branchId)) return forbidden(s, "Hanya gudang cabang surat jalan ini yang bisa mengambil barang.", "Only this delivery's branch warehouse can pick the goods.");
-      if (d.status !== "picking") return conflict("invalid_status", s("Surat jalan belum dikonfirmasi Sales atau sudah diambil.", "The delivery note is not confirmed by Sales or was already picked."));
+      if (d.status !== "waiting" && d.status !== "picking") return conflict("invalid_status", s("Surat jalan sudah diambil atau dibatalkan.", "The delivery note was already picked or cancelled."));
       // Jalur Engineering mengambil stok FG project; jalur Customer mengambil stok biasa.
       const parentSO = orders.find(d.soId);
       const store = parentSO?.kind === "engineering" ? "fg" : "stock";
@@ -247,6 +266,15 @@ export function deliveryHandlers(base: string) {
         );
         if (!Array.isArray(result)) return postError(result);
       }
+      // Accounting menerima draft AR untuk persiapan — AR resmi baru setelah customer menerima.
+      createInvoiceForDelivery({
+        soNumber: d.soNumber,
+        customerName: customers.find(d.customerId)?.name ?? "Customer",
+        branchId: d.branchId,
+        branchName: branches.find(d.branchId)?.name ?? d.branchId,
+        total: parentSO?.totals.total ?? "0",
+        receivedAt: new Date().toISOString(),
+      });
       return update(d, { status: "in_transit", activity: [...d.activity, act(guard.user, "picked")] });
     }),
 
@@ -269,9 +297,9 @@ export function deliveryHandlers(base: string) {
         pod: { receiverName: body.receiverName!.trim(), receivedAt, photo: body.photo!, note: body.note || undefined },
         activity: [...d.activity, act(guard.user, "received", body.receiverName)],
       })!;
-      // Surat jalan diterima → draft invoice (AR) di Accounting (010).
+      // Barang diterima customer → draft AR menjadi AR resmi (Accounting).
       const parentSO = orders.find(d.soId);
-      createInvoiceForDelivery({
+      activateInvoiceForDelivery({
         soNumber: d.soNumber,
         customerName: customers.find(d.customerId)?.name ?? "Customer",
         branchId: d.branchId,
@@ -429,7 +457,7 @@ export function returnHandlers(base: string) {
       const so = orders.insert({
         ...src,
         id: undefined,
-        number: issueNumber("salesOrder", "", now) ?? "SO",
+        number: issueNumber("salesOrder", branches.find(src.branchId)?.code ?? "", now) ?? "SO",
         quotationId: undefined,
         quotationNumber: undefined,
         replacementOf: r.number,

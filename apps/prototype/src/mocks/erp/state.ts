@@ -9,6 +9,7 @@ import { orders } from "../sales/state";
 import { orderRequestFromOrder } from "./link";
 import { buildProductionSeed, type ErpProductionSeed } from "./production";
 import { buildPurchaseSeed, type ErpPurchaseSeed } from "./purchase";
+import { buildQuoteSeed, type QuoteRound, type QuoteSubmission, type QuoteConclusion } from "./quote";
 import { buildAccountingSeed, type ErpAccountingSeed } from "./accounting";
 import { buildDashboardSeed, type ErpDashboardSeed } from "./dashboard";
 import type { MachineStatus, ProductionWorkOrder } from "@/features/production/production.api";
@@ -19,10 +20,20 @@ import type {
 } from "@/features/purchase/purchase.api";
 import type { Invoice, Payable, Reimbursement } from "@/features/accounting/accounting.api";
 import type { Approval, AuditEntry, Notification } from "@/features/dashboard/dashboard.api";
-import type { MachineLoad, OrderRequest, WorkOrder } from "@/features/ppic/ppic.api";
+import type { OrderRequest, PpicRevision, WorkOrder } from "@/features/ppic/ppic.api";
 
-/** Baris bon (pengambilan / simpan FG). `approvedQty` hanya terisi setelah gudang menyetujui/disetujui sebagian. */
-export type BonLine = { partCode: string; partName: string; qty: string; approvedQty?: string; unitCost?: string };
+/** Baris bon (pengambilan / simpan FG). */
+export type BonLine = {
+  partCode: string;
+  partName: string;
+  qty: string;
+  uom?: string;
+  unitCost?: string;
+  /** 013: qty yang disetujui gudang (boleh < qty diminta) — setujui sebagian. */
+  approvedQty?: string;
+  /** WIP: qty yang benar-benar dikeluarkan gudang (sama dengan approvedQty saat disetujui). */
+  issuedQty?: string;
+};
 export type BonProof = { name: string; size: number; type: string };
 export type BonPengambilan = {
   id: string;
@@ -30,7 +41,7 @@ export type BonPengambilan = {
   woNumber: string;
   projectNumber: string;
   branchId: string;
-  status: "submitted" | "approved" | "rejected";
+  status: "submitted" | "approved" | "rejected" | "cancelled";
   lines: BonLine[];
   requestedBy: string;
   rejectedReason?: string;
@@ -41,7 +52,57 @@ export type BonPengambilan = {
   receiverName?: string;
   proof?: BonProof[];
   note?: string;
+  /** WIP: saat barang benar-benar dikeluarkan gudang. */
+  issuedAt?: string;
+  issuedBy?: string;
+  cancel?: { reason: string; by: string; at: string };
   createdAt: string;
+};
+
+/** Retur sisa bahan dari produksi ke gudang (kebalikan bon pengambilan). */
+export type MaterialReturnLine = { partCode: string; partName: string; qty: string; uom?: string };
+export type MaterialReturn = {
+  id: string;
+  number: string;
+  bonId: string;
+  bonNumber: string;
+  woNumber: string;
+  projectNumber: string;
+  branchId: string;
+  status: "submitted" | "received" | "cancelled";
+  lines: MaterialReturnLine[];
+  note?: string;
+  requestedBy: string;
+  receivedAt?: string;
+  receivedBy?: string;
+  cancel?: { reason: string; by: string; at: string };
+  createdAt: string;
+};
+/** Retur barang reject pembelian ke vendor (dari Goods Receipt). */
+export type VendorReturnLine = {
+  partCode: string;
+  partName: string;
+  uom?: string;
+  /** Qty reject pada GR asal. */
+  qtyRejected: string;
+  /** Qty yang dikembalikan ke vendor. */
+  qty: string;
+};
+export type VendorReturn = {
+  id: string;
+  number: string;
+  grId: string;
+  grNumber: string;
+  poNumber: string;
+  vendorName: string;
+  branchId: string;
+  status: "draft" | "sent";
+  lines: VendorReturnLine[];
+  note?: string;
+  createdBy: string;
+  createdAt: string;
+  sentAt?: string;
+  sentBy?: string;
 };
 export type BonSimpan = {
   id: string;
@@ -70,6 +131,7 @@ export type TaskMeta = {
 
 type Bundle = {
   ppic: ErpPpicSeed;
+  quote: ReturnType<typeof buildQuoteSeed>;
   production: ErpProductionSeed;
   purchase: ErpPurchaseSeed;
   accounting: ErpAccountingSeed;
@@ -81,10 +143,16 @@ let seeded: Bundle | null = null;
 function fresh(): Bundle {
   const ppic = buildPpicSeed();
   const purchase = buildPurchaseSeed(ppic);
+  const quote = buildQuoteSeed(purchase.requests, purchase.orders);
+  // Tautkan PO contoh ke permintaan yang sudah selesai (terminal menampilkan nomor PO).
+  quote.links.forEach((l) => {
+    const po = purchase.orders.find((o) => o.id === l.poId);
+    if (po) Object.assign(po, { requestId: l.requestId, requestNumber: purchase.requests.find((r) => r.id === l.requestId)?.number });
+  });
   const production = buildProductionSeed(ppic);
   const accounting = buildAccountingSeed(purchase);
   const dashboard = buildDashboardSeed(ppic, purchase, accounting);
-  return (seeded = { ppic, production, purchase, accounting, dashboard });
+  return (seeded = { ppic, quote, production, purchase, accounting, dashboard });
 }
 const take = () => seeded ?? fresh();
 
@@ -110,12 +178,12 @@ export const ppicWorkOrders = createCollection<WorkOrder>(
   () => take().ppic.workOrders,
   { searchFields: ["number", "subAssembly"], idPrefix: "wo" },
 );
-export const machineLoad = createCollection<MachineLoad & { id: string }>(
-  "erp-machine-load",
-  () => take().ppic.machineLoad.map((m) => ({ ...m })),
-  { idPrefix: "ml" },
+/** Riwayat revisi BOM & routing — append-only, revisi lama nonaktif tapi tetap tersimpan. */
+export const ppicRevisions = createCollection<PpicRevision>(
+  "erp-ppic-revisions",
+  () => [],
+  { searchFields: ["orderRequestId", "kind"], idPrefix: "rev" },
 );
-void machineLoad;
 
 // Production
 export const productionWorkOrders = createCollection<ProductionWorkOrder>(
@@ -130,22 +198,83 @@ export const machineStates = createCollection<MachineStatus>(
 );
 
 // Bon pabrik (007/008): pengambilan bahan (PPIC→Warehouse) & simpan FG (Production→PPIC→Warehouse).
+/**
+ * Contoh bon pengambilan bahan yang benar-benar terhubung ke Work Order & BOM seed:
+ * tiap WO yang sudah berjalan mendapat satu bon berisi komponen `buy` dari Order Request-nya.
+ * Status disebar (menunggu gudang / disetujui / ditolak) supaya layar punya data untuk diuji.
+ */
 function seedBonPengambilan(): BonPengambilan[] {
-  const mk = (i: number, partCode: string, partName: string, qty: string): BonLine => ({ partCode, partName, qty });
-  return [
-    {
-      id: "bp-1", number: "BPB/2026/10/0001", woNumber: "WO-2610-001", projectNumber: "SO/2026/10/0012",
-      branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
-      lines: [mk(0, "BEA-0001", "Bearing UCP 205", "5"), mk(1, "BEA-0002", "Bearing UCF 206", "5")],
-      createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
-    },
-    {
-      id: "bp-2", number: "BPB/2026/10/0002", woNumber: "WO-2610-003", projectNumber: "SO/2026/10/0011",
-      branchId: "br-jkt", status: "submitted", requestedBy: "Lina Marlina",
-      lines: [mk(0, "BEA-0005", "Pillow Block UCP 208", "5")],
-      createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
-    },
-  ];
+
+  const { requests, workOrders } = take().ppic;
+  const statuses: BonPengambilan["status"][] = ["approved", "submitted", "approved", "rejected", "submitted", "approved", "submitted", "approved"];
+  const reasons = ["Stok fisik tidak sesuai permintaan", "Bon duplikat dengan pengambilan sebelumnya"];
+  const candidates = workOrders.filter((w) => w.status !== "created").slice(0, 8);
+  let rejected = 0;
+  return candidates.flatMap((w, i) => {
+    const request = requests.find((r) => r.id === w.orderRequestId);
+    const buys = (request?.bom ?? []).filter((l) => l.type === "buy").slice(0, 4);
+    if (!buys.length) return [];
+    const at = new Date(Date.now() - (10 - i) * 86_400_000);
+    const status = statuses[i % statuses.length]!;
+    // Satu bon disetujui sebagian supaya layar punya contoh qty keluar < qty diminta.
+    const partial = i === 2;
+    const lines = buys.map((l, li) => {
+      const qty = l.gross || l.qtyPer;
+      if (status !== "approved") return { partCode: l.code, partName: l.name, qty };
+      const issued = partial && li === 0 ? String(Math.max(0, Math.floor(Number(qty) / 2))) : qty;
+      // 013: approvedQty sejajar dengan issuedQty (qty yang disetujui gudang).
+      return { partCode: l.code, partName: l.name, qty, issuedQty: issued, approvedQty: issued };
+    });
+    const decidedAt = new Date(at.getTime() + 4 * 3_600_000).toISOString();
+    return [
+      {
+        id: `bp-${i + 1}`,
+        number: `BPB/${at.getFullYear()}/${String(at.getMonth() + 1).padStart(2, "0")}/${String(i + 1).padStart(4, "0")}`,
+        woNumber: w.number,
+        projectNumber: request?.soNumber ?? w.orderRequestId,
+        branchId: "br-jkt",
+        status,
+        lines,
+        requestedBy: "Lina Marlina",
+        rejectedReason: status === "rejected" ? reasons[rejected++ % reasons.length] : undefined,
+        issuedAt: status === "approved" ? decidedAt : undefined,
+        issuedBy: status === "approved" ? "Agus Santoso" : undefined,
+        // 013: keputusan gudang + bukti terima (bon approved punya penerima & alasan bila sebagian).
+        approvedBy: status === "approved" || status === "rejected" ? "Agus Santoso" : undefined,
+        approvedAt: status === "approved" || status === "rejected" ? decidedAt : undefined,
+        partialReason: status === "approved" && partial ? "Stok rak terbatas" : undefined,
+        receiverName: status === "approved" ? "Wawan Setiawan" : undefined,
+        proof: status === "approved" ? [{ name: "bukti-terima.jpg", size: 204_800, type: "image/jpeg" }] : undefined,
+        createdAt: at.toISOString(),
+      },
+    ];
+  });
+}
+
+/** Contoh retur sisa bahan: satu sudah diterima gudang, satu masih menunggu. */
+function seedMaterialReturns(bons: BonPengambilan[]): MaterialReturn[] {
+  const approved = bons.filter((b) => b.status === "approved");
+  return approved.slice(0, 2).map((b, i) => {
+    const line = b.lines[0]!;
+    const at = new Date(new Date(b.createdAt).getTime() + (i + 2) * 86_400_000);
+    return {
+      id: `mret-${i + 1}`,
+      number: `RTR/${at.getFullYear()}/${String(at.getMonth() + 1).padStart(2, "0")}/${String(i + 1).padStart(4, "0")}`,
+      bonId: b.id,
+      bonNumber: b.number,
+      woNumber: b.woNumber,
+      projectNumber: b.projectNumber,
+      branchId: b.branchId,
+      status: i === 0 ? "received" : "submitted",
+      lines: [{ partCode: line.partCode, partName: line.partName, qty: "1" }],
+      note: "Sisa potong tidak terpakai",
+      requestedBy: "Lina Marlina",
+      receivedAt: i === 0 ? new Date(at.getTime() + 86_400_000).toISOString() : undefined,
+      receivedBy: i === 0 ? "Agus Santoso" : undefined,
+      createdAt: at.toISOString(),
+    };
+  });
+
 }
 function seedBonSimpan(): BonSimpan[] {
   return [
@@ -167,6 +296,45 @@ export const bonPengambilan = createCollection<BonPengambilan>(
   "erp-bon-pengambilan",
   seedBonPengambilan,
   { searchFields: ["number", "woNumber", "projectNumber"], idPrefix: "bp" },
+);
+/**
+ * Contoh retur reject ke vendor: dibuat dari Goods Receipt yang punya baris reject.
+ * Satu masih draft (menunggu dikirim), satu sudah dikirim ke vendor.
+ */
+function seedVendorReturns(): VendorReturn[] {
+  const receipts = take().purchase.receipts.filter((g) => g.lines.some((l) => Number(l.reject) > 0));
+  const statuses: VendorReturn["status"][] = ["draft", "sent"];
+  return receipts.slice(0, 2).map((g, i) => {
+    const at = new Date(Date.now() - (6 - i * 3) * 86_400_000);
+    const lines = g.lines
+      .filter((l) => Number(l.reject) > 0)
+      .map((l) => ({ partCode: l.partCode ?? l.partName, partName: l.partName, qtyRejected: l.reject, qty: l.reject }));
+    return {
+      id: `vret-${i + 1}`,
+      number: `RRV/JKT/${at.getFullYear()}/${String(at.getMonth() + 1).padStart(2, "0")}/${String(i + 1).padStart(4, "0")}`,
+      grId: g.id,
+      grNumber: g.number,
+      poNumber: g.poNumber,
+      vendorName: g.vendorName,
+      branchId: g.destinationBranchId ?? "br-jkt",
+      status: statuses[i % statuses.length]!,
+      lines,
+      note: "Barang reject dikembalikan untuk diganti",
+      createdBy: "Agus Santoso",
+      createdAt: at.toISOString(),
+      sentAt: statuses[i % statuses.length] === "sent" ? new Date(at.getTime() + 86_400_000).toISOString() : undefined,
+      sentBy: statuses[i % statuses.length] === "sent" ? "Agus Santoso" : undefined,
+    };
+  });
+}
+export const vendorReturns = createCollection<VendorReturn>(
+  "erp-vendor-returns",
+  seedVendorReturns,
+  { searchFields: ["number", "poNumber", "vendorName"], idPrefix: "vret" },
+);export const materialReturns = createCollection<MaterialReturn>(
+  "erp-material-returns",
+  () => seedMaterialReturns(bonPengambilan.all()),
+  { searchFields: ["number", "bonNumber", "woNumber"], idPrefix: "mret" },
 );
 export const bonSimpan = createCollection<BonSimpan>(
   "erp-bon-simpan",
@@ -199,6 +367,23 @@ export const goodsReceipts = createCollection<GoodsReceipt>(
   "erp-goods-receipts",
   () => take().purchase.receipts,
   { searchFields: ["number", "poNumber", "vendorName"], idPrefix: "gr" },
+);
+
+// Terminal penawaran vendor (009)
+export const quoteRounds = createCollection<QuoteRound>(
+  "erp-quote-rounds",
+  () => take().quote.rounds,
+  { searchFields: ["requestId", "token"], idPrefix: "qr" },
+);
+export const quoteSubmissions = createCollection<QuoteSubmission>(
+  "erp-quote-submissions",
+  () => take().quote.submissions,
+  { searchFields: ["vendorName", "requestId"], idPrefix: "qs" },
+);
+export const quoteConclusions = createCollection<QuoteConclusion>(
+  "erp-quote-conclusions",
+  () => take().quote.conclusions,
+  { searchFields: ["requestId"], idPrefix: "qc" },
 );
 
 // Accounting

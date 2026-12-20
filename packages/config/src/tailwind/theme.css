@@ -455,3 +455,72 @@ select {
   border-left: 1px solid var(--border-strong);
   content: "";
 }
+
+/* =============================================================================
+   PPIC SCHEDULE — calendar tones & flow rail
+   =============================================================================
+   The calendar library colours an event only through a class, so the product
+   supplies the class and the theme supplies the colour from tokens. Same rule
+   as the tree chart: the component carries no palette of its own.
+   ============================================================================= */
+.cal-tone-default {
+  background: color-mix(in oklch, var(--chart-1) 18%, var(--surface)) !important;
+  border-color: var(--chart-1) !important;
+  border-left-width: 3px !important;
+  color: var(--foreground) !important;
+}
+.cal-tone-success {
+  background: color-mix(in oklch, var(--success) 16%, var(--surface)) !important;
+  border-color: var(--success) !important;
+  border-left-width: 3px !important;
+  color: var(--foreground) !important;
+}
+.cal-tone-warning {
+  background: color-mix(in oklch, var(--warning) 22%, var(--surface)) !important;
+  border-color: var(--warning) !important;
+  border-left-width: 3px !important;
+  color: var(--foreground) !important;
+}
+.cal-tone-danger {
+  background: color-mix(in oklch, var(--danger) 16%, var(--surface)) !important;
+  border-color: var(--danger) !important;
+  border-left-width: 3px !important;
+  color: var(--foreground) !important;
+}
+.rbc-event {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 1px 4px;
+  font-size: 11px;
+}
+.rbc-today {
+  background: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+.rbc-off-range-bg {
+  background: var(--surface-muted);
+}
+.rbc-header {
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  border-color: var(--border) !important;
+}
+.rbc-time-header-content,
+.rbc-time-content,
+.rbc-time-view,
+.rbc-month-view,
+.rbc-day-bg + .rbc-day-bg,
+.rbc-header + .rbc-header,
+.rbc-time-header-gutter {
+  border-color: var(--border) !important;
+}
+.rbc-timeslot-group {
+  border-color: color-mix(in oklch, var(--border) 60%, transparent) !important;
+}
+.rbc-current-time-indicator {
+  background: var(--primary);
+  height: 2px;
+}

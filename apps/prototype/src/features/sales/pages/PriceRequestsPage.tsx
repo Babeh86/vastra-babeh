@@ -14,6 +14,7 @@ import { MessageStrip } from "@ozwals/platform-ui";
 import { toast } from "sonner";
 import { usePriceRequests, useQuotePriceRequest, type PriceRequest, type PriceRequestStatus } from "../sales.api";
 import { PriceRequestFormModal } from "../components/PriceRequestFormModal";
+import { PriceRequestDetail } from "../components/PriceRequestDetail";
 import { useCustomers, useSalesLabels, useSalesRole } from "../lib";
 
 type Tab = "all" | PriceRequestStatus;
@@ -27,8 +28,42 @@ export function PriceRequestsPage() {
   const customers = useCustomers();
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<PriceRequest | null>(null);
   const query = usePriceRequests({ q: search, filter: { status: tab === "all" ? "" : tab }, sort: [{ field: "createdAt", direction: "desc" }] });
   const quote = useQuotePriceRequest();
+
+  /** Satu tombol aksi dipakai di baris tabel dan di detail (klik baris). */
+  const renderAction = (row: PriceRequest) =>
+    row.quotationId ? (
+      <Button
+        size="sm"
+        variant={row.status === "estimated" ? "default" : "ghost"}
+        onClick={(e) => {
+          e.stopPropagation();
+          navigate(`/sales/quotations/${row.quotationId}`);
+        }}
+      >
+        <FileText />
+        {row.status === "estimated" ? t("priceRequest.continueQuotation") : t("priceRequest.openQuotation")}
+      </Button>
+    ) : row.status === "estimated" && role.canWrite ? (
+      <Button
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          quote.mutate(row.id, {
+            onSuccess: (q) => {
+              toast.success(t("toast.quoted", { number: q.displayNumber }));
+              navigate(`/sales/quotations/${q.id}`);
+            },
+          });
+        }}
+        disabled={quote.isPending}
+      >
+        {t("priceRequest.proceed")}
+        <ArrowRight />
+      </Button>
+    ) : null;
 
   const columns = useMemo<DataTableColumn<PriceRequest>[]>(
     () => [
@@ -74,32 +109,10 @@ export function PriceRequestsPage() {
       {
         id: "action",
         header: "",
-        cell: ({ row }) =>
-          row.original.status === "estimated" && role.canWrite ? (
-            <Button
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                quote.mutate(row.original.id, {
-                  onSuccess: (q) => {
-                    toast.success(t("toast.quoted", { number: q.displayNumber }));
-                    navigate(`/sales/quotations/${q.id}`);
-                  },
-                });
-              }}
-              disabled={quote.isPending}
-            >
-              {t("priceRequest.proceed")}
-              <ArrowRight />
-            </Button>
-          ) : row.original.quotationId ? (
-            <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); navigate(`/sales/quotations/${row.original.quotationId}`); }}>
-              <FileText />
-              {t("priceRequest.openQuotation")}
-            </Button>
-          ) : null,
+        cell: ({ row }) => renderAction(row.original),
       },
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- renderAction memakai deps yang sama
     [t, customers, labels, role.canWrite, quote, navigate],
   );
 
@@ -136,11 +149,13 @@ export function PriceRequestsPage() {
         isLoading={query.isPending}
         isError={query.isError}
         getRowId={(row) => row.id}
+        onRowClick={(row) => setSelected(row)}
         enablePagination
         bordered={false}
         labels={{ noRecordsTitle: t("priceRequest.empty"), noRecordsDescription: t("priceRequest.emptyHint") }}
       />
       <PriceRequestFormModal open={params.get("new") === "1"} onClose={() => setParams({})} />
+      <PriceRequestDetail pr={selected} onClose={() => setSelected(null)} footer={selected ? renderAction(selected) : null} />
     </PageShell>
   );
 }

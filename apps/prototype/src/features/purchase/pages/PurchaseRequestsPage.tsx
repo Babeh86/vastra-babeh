@@ -7,8 +7,9 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { ClipboardText, Hourglass, ShoppingCart, WarningCircle } from "@phosphor-icons/react";
+import { ClipboardText, FileMagnifyingGlass, Hourglass, ShoppingCart, WarningCircle } from "@phosphor-icons/react";
 import {
+  Button,
   Code,
   DataTable,
   DateValue,
@@ -94,6 +95,11 @@ export function PurchaseRequestsPage() {
   return (
     <PageShell
       title={t("requests.title")}
+      action={
+        <Button size="sm" variant="outline" onClick={() => navigate("/purchase/quotes")}>
+          <FileMagnifyingGlass /> {t("terminal.title")}
+        </Button>
+      }
       searchValue={search}
       onSearchChange={setSearch}
       searchPlaceholder={t("requests.search")}
@@ -110,18 +116,21 @@ export function PurchaseRequestsPage() {
           value: String(summary?.pendingApproval ?? "—"),
           icon: Hourglass,
           tone: "warning",
+          onClick: () => navigate("/purchase/orders"),
         },
         {
           label: t("cards.openPo"),
           value: String(summary?.openPo ?? "—"),
           icon: ShoppingCart,
           tone: "info",
+          onClick: () => navigate("/purchase/orders"),
         },
         {
           label: t("cards.overdue"),
           value: String(summary?.overdue ?? "—"),
           icon: WarningCircle,
           tone: summary?.overdue ? "danger" : "neutral",
+          onClick: () => navigate("/purchase/orders"),
         },
       ]}
       filterBar={
